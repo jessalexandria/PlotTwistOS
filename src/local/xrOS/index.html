@@ -3731,6 +3731,10 @@ html.is-zinc #romsWindow.full, html.is-zinc .roms-clone.full{ left:0; top:0; wid
 .roms-side-item.on{ color:#fff; font-weight:600; }
 .roms-side-item.on::after{ content:''; position:absolute; right:9px; top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%; background:#8b5cf6; }
 .roms-main{ flex:1; min-width:0; background:#0e0e10; border-radius:14px; margin:2px 10px 0 0; padding:18px; overflow-y:auto; }
+.roms-main.dash-on{ padding:0; overflow:hidden; }
+.roms-dash{ display:none; width:100%; height:100%; border:0; background:#0e0e10; }
+.roms-main.dash-on .roms-dash{ display:block; }
+.roms-main.dash-on .roms-list{ display:none; }
 .roms-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:18px 10px; }
 .roms-tile{ display:flex; flex-direction:column; align-items:center; gap:7px; background:none; border:0; padding:8px 2px 6px; border-radius:10px; cursor:pointer; font:inherit; }
 .roms-tile:hover{ background:rgba(255,255,255,.07); }
@@ -5078,8 +5082,17 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
       <button class="d3" id="romsClose" title="close"></button>
     </div>
   </div>
-  <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><div class="roms-list" id="romsList"></div></div></div>
+  <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
 </div>
+<script>
+  /* the file explorer dashboard loads with the page, so the
+     window opens on it instead of waiting for it */
+  (function(){
+    if (document.documentElement.classList.contains('embed-xrOS')) return;
+    var f = document.querySelector('#romsWindow .roms-dash');
+    if (f) f.src = '/dashboard/';
+  })();
+</script>
 <div id="uniWindow">
   <div class="uni-head" id="uniHead">
     <span class="uni-q" id="uniQuery"></span>
@@ -7315,7 +7328,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1127</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1128</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13237,12 +13250,49 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       win.dataset.wiKey = key;
       if (window.__attachCornerResize) window.__attachCornerResize(win);
       var listEl = win.querySelector('.roms-list');
+      var mainEl = win.querySelector('.roms-main');
+      var dashEl = win.querySelector('.roms-dash');
+      var dashAway = false;
+      function resetDash(){
+        if (!dashEl) return;
+        dashAway = false;
+        dashEl.removeAttribute('src');
+        dashEl.src = '/dashboard/';
+      }
+      function wireDash(){
+        var doc = null;
+        try { doc = dashEl.contentDocument; } catch (e){}
+        if (!doc || !doc.location || doc.location.pathname.indexOf('/dashboard') !== 0){
+          dashAway = true;
+        } else {
+          dashAway = false;
+          /* every dashboard app opens in this inner window,
+             never a new tab or window */
+          try { dashEl.contentWindow.open = function(url){ if (url) dashEl.src = url; return null; }; } catch (e){}
+          doc.addEventListener('click', function(e){
+            var a = e.target.closest ? e.target.closest('a[href]') : null;
+            if (!a || !/^https?:/i.test(a.href)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            dashEl.src = a.href;
+          }, true);
+          doc.addEventListener('submit', function(e){
+            if (e.target) e.target.removeAttribute('target');
+          }, true);
+        }
+        if (window.shSyncNav) window.shSyncNav();
+      }
+      if (dashEl){
+        dashEl.addEventListener('load', wireDash);
+        /* it may already have loaded with the page */
+        try { if (dashEl.contentDocument && dashEl.contentDocument.readyState === 'complete' && dashEl.contentDocument.location.pathname.indexOf('/dashboard') === 0) wireDash(); } catch (e){}
+      }
       var cur = { path: '', name: 'Applications' };
       var backStack = [], fwdStack = [], myTitles = [];
       var inst = { el: win, key: key, isTemplate: false };
       function titleFor(path){ return path ? path.split('/').pop() : 'Applications'; }
       function serverPath(path){ var lp = path.toLowerCase(); if (lp === 'downloads') return ''; if (lp.indexOf('downloads/') === 0) return path.slice(10); return path; }
-      function addrFor(path){ return 'totl.us/games/roms' + (path ? '/' + path : ''); }
+      function addrFor(path){ return path ? 'totl.us/games/roms/' + path : 'totl.us/dashboard/'; }
       function isCurrent(){
         var w = window.shCurWin ? window.shCurWin() : null;
         return !!w && w.t === titleFor(cur.path) && myTitles.length > 0;
@@ -13386,7 +13436,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (addBtn) addBtn.addEventListener('click', function(){ addTab(); });
       function load(){
         syncChrome();
-        if (cur.path === ''){ render([]); return; }
+        if (mainEl) mainEl.classList.toggle('dash-on', cur.path === '');
+        if (cur.path === ''){
+          if (dashEl && !dashEl.getAttribute('src')) dashEl.src = '/dashboard/';
+          return;
+        }
         listEl.innerHTML = '<div class="roms-msg">loading\u2026</div>';
         fetch('/games/roms/list.php?path=' + encodeURIComponent(serverPath(cur.path)), { headers: { 'Accept': 'application/json' } })
           .then(function(r){ return r.json(); })
@@ -13402,6 +13456,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         load();
       }
       function goBack(){
+        if (cur.path === '' && dashAway){ resetDash(); if (window.shSyncNav) window.shSyncNav(); return; }
         if (!backStack.length) return;
         fwdStack.push(cur);
         popTitle();
@@ -13436,7 +13491,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       inst.api = {
         isCurrent: isCurrent,
-        canBack: function(){ return backStack.length > 0; },
+        canBack: function(){ return backStack.length > 0 || (cur.path === '' && dashAway); },
         canFwd: function(){ return fwdStack.length > 0; },
         back: goBack, fwd: goFwd, refresh: load, goTo: goTo
       };
@@ -13448,6 +13503,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           return;
         }
         if (win.classList.contains('open')) return;
+        win.classList.add('side-off');
+        if (dashAway) resetDash();
         win.classList.add('open');
         tabs = [{ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [] }];
         activeTab = 0;
@@ -15799,4 +15856,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1127 -->
+<!-- deploy retrigger 1119-1128 -->

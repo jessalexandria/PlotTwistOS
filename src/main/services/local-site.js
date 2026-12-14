@@ -191,17 +191,26 @@ function createLocalSiteHandler(root, upstreamFetch) {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         return new Response(null, { status: 307, headers: { location: online } });
       }
-      if (isNavigation(request) || !upstreamFetch) {
+      /* the dashboard stays on this origin instead of redirecting,
+         so the file explorer can keep its app clicks inside its
+         own inner window */
+      const dashboard = u.pathname === '/dashboard' || u.pathname === '/dashboard/' || u.pathname === '/dashboard/index.html';
+      if ((isNavigation(request) && !dashboard) || !upstreamFetch) {
         return new Response(null, { status: 302, headers: { location: online } });
       }
       const upstream = await upstreamFetch(online, {
         method: request.method,
-        headers: { accept: (request.headers && request.headers.get('accept')) || '*/*' }
+        headers: {
+          accept: (request.headers && request.headers.get('accept')) || '*/*',
+          'user-agent': (request.headers && request.headers.get('user-agent')) || 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+        }
       });
       const headers = new Headers(upstream.headers);
       headers.set('access-control-allow-origin', '*');
       headers.delete('content-encoding');
       headers.delete('content-length');
+      headers.delete('x-frame-options');
+      headers.delete('content-security-policy');
       return new Response(request.method === 'HEAD' ? null : upstream.body, {
         status: upstream.status,
         headers

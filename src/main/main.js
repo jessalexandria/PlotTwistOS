@@ -97,7 +97,30 @@ async function createWindow () {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
+/* apps clicked in the file explorer dashboard open inside its
+   inner window: sites that refuse to be framed have only that
+   refusal removed, and only for subframes */
+function allowAppsInExplorer() {
+    electron.session.defaultSession.webRequest.onHeadersReceived(function (details, callback) {
+        if (details.resourceType !== 'subFrame') { callback({}); return; }
+        var headers = Object.assign({}, details.responseHeaders);
+        Object.keys(headers).forEach(function (name) {
+            var lower = name.toLowerCase();
+            if (lower === 'x-frame-options') delete headers[name];
+            if (lower === 'content-security-policy') {
+                headers[name] = headers[name].map(function (value) {
+                    return value.split(';').filter(function (part) {
+                        return part.trim().toLowerCase().indexOf('frame-ancestors') !== 0;
+                    }).join(';');
+                });
+            }
+        });
+        callback({ responseHeaders: headers });
+    });
+}
+
 app.on('ready', function () {
+    allowAppsInExplorer()
     registerLocalSite()
     buildAppMenu()
     createWindow()
