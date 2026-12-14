@@ -1,39 +1,14 @@
 # Plot Twist OS
 
-### 1. Install Node.js
-
-Download and install the **LTS** version of [Node.js](https://nodejs.org/). You only need to do this once.
-
-### 2. Download Plot Twist
-
-At the top of this GitHub page, press the green **Code** button, then choose **Download ZIP**.
-
-Open the downloaded ZIP file to unzip it. You should now have a folder called `plot-twist-main`.
-
-### 3. Open a terminal in the folder
-
-**Mac:** Open the **Terminal** app. Type `cd ` with a space after it, drag the `plot-twist-main` folder into the Terminal window, then press **Return**.
-
-**Windows:** Open the `plot-twist-main` folder, right-click an empty area inside it, then choose **Open in Terminal**.
-
-### 4. Install Plot Twist
-
-Copy this into the terminal and press **Enter**:
+1. Install the **LTS** version of [Node.js](https://nodejs.org/).
+2. [Download Plot Twist](https://github.com/jessalexandria/plot-twist/archive/refs/heads/main.zip) and unzip it.
+3. Open a terminal in the unzipped folder:
+   - **Mac:** Open **Terminal**, type `cd `, drag the folder into the window and press **Return**.
+   - **Windows:** Right-click inside the folder and choose **Open in Terminal**.
+4. Paste this and press **Enter**:
 
 ```bash
-npm install
+npm install && npm start
 ```
 
-This downloads Electron and everything else Plot Twist needs. It may take a few minutes the first time.
-
-### 5. Run Plot Twist
-
-When the installation has finished, run:
-
-```bash
-npm start
-```
-
-Plot Twist should now open.
-
-Next time, you only need to open a terminal in the folder and run `npm start` again.
+That is it. The first run may take a few minutes. After that, just run `npm start`.
