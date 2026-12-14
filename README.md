@@ -1,7 +1,8 @@
 # Plot Twist OS
 
 
-## Installing
+
+## Installing Plot Twist
 
 1. Install the **LTS** version of [Node.js](https://nodejs.org/) and [Git](https://git-scm.com/downloads).
 2. Open **Terminal** on Mac, or **Terminal** on Windows.
@@ -26,7 +27,8 @@ npm install
 Installing may take a few minutes.
 
 
-## Running
+
+## Running Plot Twist
 
 Open a terminal in the Plot Twist folder and run:
 
@@ -35,7 +37,8 @@ npm start
 ```
 
 
-## Pulling updates
+
+## Updating Plot Twist
 
 ```bash
 git pull
