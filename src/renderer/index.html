@@ -169,7 +169,9 @@
             </div>
             <div id="activityTrigger"></div>
             <div id="activityNotch"><img id="activityNotchIcon" src="../assets/images/activityIcon.png" /></div>
-            <webview id="activityCenter" src="https://totl.us/xrOS/lifestyle-wallet/" autosize="on" allowpopups preload="../main/preload.js"></webview>
+            <!-- the native wallet panel is hidden and the visible wallet
+                 lives inside the local page, so this loads nothing -->
+            <webview id="activityCenter" src="about:blank" autosize="on" allowpopups preload="../main/preload.js"></webview>
             <!-- <webview id="activityCenter" src="https://www.google.com/" autosize="on"></webview> -->
             <div id="partyHostNotification">
                 <img id="partyHostPic" src="../assets/images/partyHost.png" />
@@ -334,6 +336,11 @@
             
         // }
 
+        // the desktop, xrOS window and lifestyle wallet ship with
+        // the app and run from disk (src/local, served by the main
+        // process); only uncopied pages still come from totl.us
+        var PLOT_TWIST_HOME_URL = "plot-twist://totl/xrOS/";
+
         let activeSession = 0;
         let sessions = {
             0: {
@@ -402,15 +409,17 @@
 
         createNewTab();
 
-        // The room page lives at exactly https://totl.us/xrOS. Match it
-        // exactly (after stripping query/hash and one trailing slash) so
-        // /xrOS/* subpages (verse, lifestyle-wallet, browser-play, ...)
-        // never count as the home tab.
+        // The room page is the local plot-twist://totl/xrOS (the old
+        // online address still counts, for a tab that navigated
+        // there). Match it exactly (after stripping query/hash and
+        // one trailing slash) so /xrOS/* subpages (verse,
+        // lifestyle-wallet, browser-play, ...) never count as the
+        // home tab.
         function isTotlHomeUrl(u) {
             if (!u) return false;
             var s = String(u).split('#')[0].split('?')[0];
             if (s.charAt(s.length - 1) === '/') s = s.slice(0, -1);
-            return s === 'https://totl.us/xrOS';
+            return s === 'plot-twist://totl/xrOS' || s === 'https://totl.us/xrOS';
         }
 
         // Home tab: always pinned as visual tab #1 (last in array = rendered on top).
@@ -420,7 +429,7 @@
                 var tabs = sessions[activeSession].tabs;
                 if (!tabs) return;
                 var homeIdx = tabs.findIndex(t => isTotlHomeUrl(t.url));
-                var homeUrl = "https://totl.us/xrOS";
+                var homeUrl = PLOT_TWIST_HOME_URL;
                 if (homeIdx === -1) {
                     tabs.push({ id: Date.now(), img: null, title: "Home", url: homeUrl, pinned: true });
                 } else {
@@ -487,7 +496,7 @@
         function tabOriginOf(url) {
             try {
                 var u = new URL(String(url || ''));
-                if (u.protocol === 'http:' || u.protocol === 'https:') return u.origin;
+                if (u.protocol === 'http:' || u.protocol === 'https:' || u.protocol === 'plot-twist:') return u.origin;
             } catch (e) {}
             return '';
         }
@@ -539,11 +548,7 @@
             var tabTitle = url ? "New Tab" : "New Tab";
 
             if(!sessions[activeSession].tabs.length) {
-                var _homeUrl = "https://totl.us/xrOS";
-                try {
-                    var _base = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-                    _homeUrl = "https://totl.us/xrOS";
-                } catch (e) {}
+                var _homeUrl = PLOT_TWIST_HOME_URL;
                 sessions[activeSession].tabs.unshift({
                     id: sessions[activeSession].tabs.length + 1,
                     img: null,
@@ -770,10 +775,9 @@
             if (isTotlHomeUrl(tabUrl)) {
               try { wv.setUserAgent(navigator.userAgent + ' Zinc/1.0'); } catch(e){}
             }
-            // the home page is fetched fresh on every launch: the
-            // webview cache otherwise holds an old copy of it for
-            // hours and site changes never show up
-            wv.src = isTotlHomeUrl(tabUrl) ? tabUrl + '?z=' + Date.now() : tabUrl
+            // the home page runs from disk, served no-store, so it
+            // is always the copy that shipped with the app
+            wv.src = tabUrl
             if (isTotlHomeUrl(tabUrl)) { try { window.__ptHomeWebview = wv; } catch(e){} }
             wv.style.position = "absolute"
             wv.style.width = "100%"

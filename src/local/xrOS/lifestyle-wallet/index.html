@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:100" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:200" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:300" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:400" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:500" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:600" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:700" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Montserrat:800" rel="stylesheet">
+    <script src="vendor/jquery.min.js"></script>
+    <script src="./homeFunctions.js"></script>
+    <script src="./exploreFunctions.js"></script>
+    <script src="./walletFunctions.js"></script>
+    <link rel="stylesheet" href="main.css">
+    <title>Totl</title>
+</head>
+<body>
+    <div id="appContainer">
+        <div id="joinContainer"></div>
+        <div id="experienceContainer">
+            <div id="experienceTopBar" class="topBar">
+                <div id="searchIcon">
+                    <img src="./images/neon_search.png" width="100%" height="100%"/>
+                </div>
+                <div id="menuIcon">
+                    <img src="./images/neon_menu.png" width="100%" height="100%"/>
+                </div>
+            </div>
+            <div id="searchContainer">
+                <div class="topBar">
+                    <div id="closeSearch"></div>
+                </div>
+            </div>
+            <div id="menuContainer">
+                <div class="topBar">
+                    <div id="closeMenu"></div>
+                </div>
+            </div>
+            <div id="homeContainer">
+                <div id="topHome" class="topBar">
+                    <h1 id="homeHeader1">Chats</h1>
+                    <div id="homeHeader1Bubble"></div>
+                    <h1 id="homeHeader2">Groups</h1>
+                    <div id="homeHeader2Bubble"></div>
+                </div>
+                <div id="storyList">
+                    <div id="yourStory">
+                        <img src="https://i.quotev.com/oe6axmd7fklq.jpg" id="yourStoryPic" />
+                        <img id="yourStoryRing" src="./images/ring.png" />
+                    </div>
+                    <h3 id="yourStoryText">Your Story</h3>
+                    <div id="story1"></div>
+                    <h3 id="storyText1">username</h3>
+                    <div id="story2"></div>
+                    <h3 id="storyText2">username</h3>
+                    <div id="story3"></div>
+                    <h3 id="storyText3">username</h3>
+                    <div id="story4"></div>
+                    <h3 id="storyText4">username</h3>
+                </div>
+                <img class="backgroundShadow1" src="./images/shadow.png" />
+                <img class="backgroundShadow3" src="./images/shadow.png" />
+                <button id="newChat">New +</button>
+                <div id="conversations"></div>
+                <div id="groupList"></div>
+            </div>
+            <div id="messagingContainer">
+                <img class="backgroundShadow4" src="./images/shadow.png" />
+                <img class="backgroundShadow4" src="./images/shadow.png" />
+                <img class="backgroundShadow1" src="./images/shadow.png" />
+                <img class="backgroundShadow5" src="./images/shadow.png" />
+                <div id="topMessaging" class="topBar">
+                    <div id="messagingBackIcon">
+                        <img id="messagingBackImg" src="./images/neon_back.png" />
+                    </div>
+                    <h1 id="messagingHeader">User Name</h1>
+                    <div id="messagingStatusDiv">
+                        <div id="messagingStatusBubble"></div>
+                        <h3 id="messagingStatus">Watching Netflix</h3>
+                    </div>
+                    <div id="callIcon">
+                        <img src="./images/callIcon.png" width="100%" height="100%"/>
+                    </div>
+                    <div id="partyIcon">
+                        <img src="./images/partyIcon.png" width="100%" height="100%"/>
+                    </div>
+                </div>
+                <div id="messageInputDiv">
+                    <input id="messageInput" type="text" name="messageInput" placeholder="Send A Message..."></input>
+                    <img id="messageButtonInput" src="./images/neon_messageButton_purple.png" />
+                </div>
+            </div>
+            <div id="userProfileContainer1">
+                    <div class="topBar">
+                        <div id="userProfileBackIcon1">
+                            <img id="userProfileBackImg1" src="./images/neon_back.png" />
+                        </div>
+                        <div class="followingIcon">
+                            <img src="./images/neon_verified.png" width="100%" height="100%"/>
+                        </div>
+                    </div>
+                    <h1 id="userProfileName1">Adam Appleseed</h1>
+                    <img class="vibeButton" src="./images/vibeButton.png" />
+                    <img class="boutiqueButton" src="./images/boutiqueButton.png" />
+                    <img class="messageButton" src="./images/neon_messageButton_purple.png" />
+                    <div id="userProfileStatusDiv1">
+                        <div id="userProfileStatusBubble1"></div>
+                        <h3 id="userProfileStatus1">Watching Netflix</h3>
+                    </div>
+                    <div id="userProfileAboutBox1"></div>
+                    <div id="userProfilePicBubble1">
+                         <img src="https://i.quotev.com/oe6axmd7fklq.jpg" id="userProfilePicBubblePic1" />
+                         <img id="userProfilePicBubbleRing1" src="./images/ring.png" />
+                    </div>
+                    <img id="userAvatarShadow1" src="./images/shadow.png" />
+                    <img id="userAvatarShadow1" src="./images/shadow.png" />
+                    <img id="userProfileAvatar1" src="./images/profileAvatar.png" />
+                    <img id="userProfileShadow1" src="./images/shadow.png" />
+                    <div id="userProfileBackdropFilter1"></div>
+                    <img id="userProfilePicBackdrop1" src="https://i.quotev.com/oe6axmd7fklq.jpg" />
+            </div>
+            <div id="userProfileContainer2">
+                    <div class="topBar">
+                        <div id="userProfileBackIcon2">
+                            <img id="userProfileBackImg2" src="./images/neon_back.png" />
+                        </div>
+                        <div class="followingIcon">
+                            <img src="./images/neon_verified.png" width="100%" height="100%"/>
+                        </div>
+                    </div>
+                    <h1 id="userProfileName2">Adam Appleseed</h1>
+                    <img class="vibeButton" src="./images/vibeButton.png" />
+                    <img class="boutiqueButton" src="./images/boutiqueButton.png" />
+                    <img class="messageButton" src="./images/neon_messageButton_purple.png" />
+                    <div id="userProfileStatusDiv2">
+                        <div id="userProfileStatusBubble2"></div>
+                        <h3 id="userProfileStatus2">Watching Netflix</h3>
+                    </div>
+                    <div id="userProfileAboutBox2"></div>
+                    <div id="userProfilePicBubble2">
+                         <img src="https://i.quotev.com/oe6axmd7fklq.jpg" id="userProfilePicBubblePic2" />
+                         <img id="userProfilePicBubbleRing2" src="./images/ring.png" />
+                    </div>
+                    <img id="userAvatarShadow2" src="./images/shadow.png" />
+                    <img id="userAvatarShadow2" src="./images/shadow.png" />
+                    <img id="userProfileAvatar2" src="./images/profileAvatar.png" />
+                    <img id="userProfileShadow2" src="./images/shadow.png" />
+                    <div id="userProfileBackdropFilter2"></div>
+                    <img id="userProfilePicBackdrop2" src="https://i.quotev.com/oe6axmd7fklq.jpg" />
+            </div>
+            <div id="exploreContainer">
+                <div id="topExplore" class="topBar">
+                    <h1 id="exploreHeader1">Activity</h1>
+                    <h1 id="exploreHeader2">New</h1>
+                    <div id="exploreHeader2Bubble"></div>
+                </div>
+                <img class="backgroundShadow1" src="./images/shadow.png" />
+                <img class="backgroundShadow3" src="./images/shadow.png" />
+                <button id="invite">Invite +</button>
+                <div id="activity1"></div>
+                <div id="activity2"></div>
+            </div>
+            <div id="socialContainer">
+                <audio id="joinSound" src="./Join.mp3"></audio>
+                <audio id="leaveSound" src="./Leave.mp3"></audio>
+                <audio id="callingSound" loop src="./Calling.mp3"></audio>
+                <div id="socialPortal1">
+                    <div class="topBar">
+                        <h1 id="socialHeader">Party Room</h1>
+                        <div id="closeSocial">
+                            <img id="closeSocialImg" src="./images/neon_down.png" />
+                        </div>
+                        <div id="partyChatIcon">
+                            <img src="./images/partyChatIcon.png" width="100%" height="100%"/>
+                        </div>
+                        <div id="addCallersIcon">
+                            <img src="./images/neon_plus.png" width="100%" height="100%"/>
+                        </div>
+                    </div>
+                    <img id="startPartyGraphic" src="./images/startPartyGraphic.png" />
+                    <!--<img id="startPartyButton" src="./images/startPartyButton.png" />-->
+                    <div id="yourSocialTile"da>
+                        <img src="https://i.quotev.com/oe6axmd7fklq.jpg" id="yourSocialTilePic" />
+                        <div id="yourSocialTileRing"></div>
+                    </div>
+                    <!--<div id="callerSocialTile">-->
+                    <!--    <img src="https://i.quotev.com/oe6axmd7fklq.jpg" id="callerSocialTilePic" />-->
+                    <!--    <div id="callerSocialTileRing"></div>-->
+                    <!--</div>-->
+                </div>
+                <div id="socialPortal2">
+                    <div class="topBar">
+                        <h1 id="socialHeader">Add Friends</h1>
+                        <div id="backSocial">
+                            <img id="closeSocialImg" src="./images/neon_back.png" />
+                        </div>
+                    </div>
+                    <div id="socialList"></div>
+                </div>
+                <img id="socialBackground" src="./images/zincBackground.gif" />
+                <img class="backgroundShadow1" src="./images/shadow.png" style="opacity: 1" />
+                <img class="backgroundShadow3" src="./images/shadow.png" style="opacity: 1" />
+                <div id="bottomBarSocial">
+                        <div id="micIcon">
+                            <img src="./images/micIcon.png" width="100%" height="100%"/>
+                            <h3 id="micIconText">Mic</h3>
+                        </div>
+                        <div id="deafenIcon">
+                            <img src="./images/deafenIcon.png" width="100%" height="100%" />
+                            <h3 id="deafenIconText">Audio</h3>
+                        </div>
+                        <div id="rocketIcon">
+                            <img src="./images/plus.png" width="90%" height="90%" style="position: absolute; top: 5%; left: 5%; transform: rotate(45deg)" />
+                            <h3 id="rocketIconText">Leave</h3>
+                        </div>
+                        <div id="cameraIcon">
+                            <img src="./images/cameraIcon.png" width="100%" height="100%" />
+                            <h3 id="cameraIconText">Camera</h3>
+                        </div>
+                        <div id="screenshareIcon">
+                            <img src="./images/screenshareIcon.png" width="100%" height="100%" />
+                            <h3 id="screenshareIconText">Screen</h3>
+                        </div>
+                </div>
+            </div>
+            <div id="walletContainer">
+                <div id="topWallet" class="topBar">
+                    <!--<h1 id="walletHeader">Balances</h1>-->
+                    <h1 id="walletHeader1">Wallet</h1>
+                    <h1 id="walletHeader2">dApps</h1>
+                    <!--<div id="walletArrow">-->
+                    <!--    <img id="walletArrowImg" src="./images/neon_down.png" />-->
+                    <!--</div>-->
+                </div>
+                <div id="wallet"></div>
+                <button id="addTokens">Add +</button>
+                <!--<iframe id="montecrypto" src="https://totl.us/montecrypto"></iframe>-->
+                <img class="backgroundShadow1" src="./images/shadow.png" />
+                <img class="backgroundShadow2" src="./images/shadow.png" />
+                <img id="walletBackground" src="./images/walletBackground.gif" />
+            </div>
+            <div id="profileContainer">
+                <div class="topBar">
+                    <div id="profileStoryIcon">
+                        <img id="userProfileBackImg1" src="./images/neon_plus.png" />
+                    </div>
+                </div>
+                <h1 id="profileName">Jessica Appleseed</h1>
+                <div id="profileStatusDiv">
+                    <div id="profileStatusBubble"></div>
+                    <h3 id="profileStatus">Watching Netflix</h3>
+                </div>
+                <div id="profileAboutBox"></div>
+                <!--<button id="editProfile">Edit</button>-->
+                <div id="profilePicBubble">
+                    <img src="https://i.quotev.com/oe6axmd7fklq.jpg" id="profilePicBubblePic" />
+                    <img id="profilePicBubbleRing" src="./images/ring.png" />
+                </div>
+                <img id="avatarShadow" src="./images/shadow.png" />
+                <img id="avatarShadow" src="./images/shadow.png" />
+                <img id="profileAvatar" src="./images/profileAvatarG.png" />
+                <img id="profileShadow" src="./images/shadow.png" />
+                <div id="profileBackdropFilter"></div>
+                <img id="profilePicBackdrop" src="https://i.quotev.com/oe6axmd7fklq.jpg" />
+            </div>
+            <div id="bottomBar">
+                <div id="bottomTick"></div>
+                <div id="homeIcon">
+                    <img src="./images/neon_home.png" width="100%" height="100%"/>
+                    <div id="homeIconBubble"></div>
+                </div>
+                <div id="exploreIcon">
+                    <img src="./images/neon_explore_white.png" width="100%" height="100%" />
+                    <div id="exploreIconBubble"></div>
+                </div>
+                <div id="socialIcon">
+                    <img id="socialIconImg" src="./images/neon_capture.png" width="100%" height="100%" />
+                </div>
+                <div id="walletIcon">
+                    <img src="./images/neon_wallet_white.png" width="100%" height="100%" />
+                </div>
+                <div id="profileIcon">
+                    <img src="./images/neon_profile_white.png" width="100%" height="100%" />
+                </div>
+            </div>
+            <img id="appBackground" src="./images/homeGif.gif" />
+            <!--<img id="appBackground1" src="./images/homeGif.gif" />-->
+            <!--<img id="appBackground2" src="./images/exploreBackground.gif" />-->
+        </div>
+    </div>
+</body>
+<script type="module">
+
+    let messagingOpen = false;
+    let userProfile1Open = false;
+    let userProfile2Open = false;
+    
+    let inCall = false;
+    
+    joinSound.volume = 0.25;
+    leaveSound.volume = 0.25;
+    callingSound.volume = 0.25;
+    
+    window.onload = () => {
+        window.parent.postMessage({status: "activity-loaded"}, "*");
+        window.addEventListener('message', async function(event) {
+            console.log("Message received from the parent: " + event.data);
+            if(event.data.sender === "ActivityCenter") {
+                let eventData = event.data.message;
+                if(eventData === "room") {
+                    inCall = true;
+                    joinSound.play();
+                    socialContainer.style.bottom = "0%";
+                    socialIconImg.src = "./images/neon_capture_inCall.png"
+                    yourSocialTile.style.opacity = 1;
+                }
+            }
+        });
+    }
+
+    let chats = window.getChats();
+    chats.forEach((chat, idx) => {
+        let opacity1 = 0.9;
+        let opacity2 = 0.7;
+        let fontWeightName = 700;
+        let fontWeightMessage = 600;
+        if(chat.toDate) {
+            opacity1 = 0.9;
+            opacity2 = 0.8;
+            fontWeightName = 400;
+            fontWeightMessage = 300;
+        }
+        let picDivLeft = "7%";
+        let nameMessageLeft = "26%"
+        let conversation = document.createElement("div");
+        conversation.style.cssText = `position: absolute; height: 13.5%; width: 100%; top: ${(idx * 13.5)}%; background-color: transparent; opacity: 1; cursor: pointer`
+        if(!chat.toDate) {
+            picDivLeft = "7%";
+            nameMessageLeft = "26%"
+            let statusDot = document.createElement("div");
+            statusDot.style.cssText = `position: absolute; height: 10px; width: 10px; top: calc(50% - 5px); left: 2.25%; background-color: #8742f5; border-radius: 999px`
+            conversation.appendChild(statusDot);
+        }
+        let profilePicDiv = document.createElement("div");
+        profilePicDiv.style.cssText = `position: absolute; height: 55%; width: 15%; top: 22.5%; left: ${picDivLeft}; border-radius: 15px`
+        if(!chat.group) {
+            let profilePic = document.createElement("img");
+            profilePic.style.cssText = `position: absolute; height: 100%; width: 100%; object-fit: cover; border-radius: 15px`
+            profilePic.src = chat.profilePic;
+            profilePicDiv.appendChild(profilePic);
+        } else {
+            let profilePic1 = document.createElement("img");
+            profilePic1.style.cssText = `position: absolute; height: 60%; width: 60%; top: 0%; left: 0%; object-fit: cover; border-radius: 10px; z-index: 1`
+            profilePic1.src = chat.profilePic1;
+            profilePicDiv.appendChild(profilePic1);
+            let profilePic2 = document.createElement("img");
+            profilePic2.style.cssText = `position: absolute; height: 60%; width: 60%; bottom: 0%; right: 0%; object-fit: cover; border-radius: 10px; z-index: 2`
+            profilePic2.src = chat.profilePic2;
+            profilePicDiv.appendChild(profilePic2);
+        }
+        conversation.appendChild(profilePicDiv);
+        let name = document.createElement("h3");
+        name.style.cssText = `position: absolute; width: 70%; top: 6.5%; left: ${nameMessageLeft}; color: #fff; font-size: 1.1rem; font-family: Montserrat; font-weight: ${fontWeightName}; opacity: ${opacity1}`
+        name.innerText = chat.user;
+        conversation.appendChild(name);
+        let message = document.createElement("h3");
+        message.style.cssText = `position: absolute; width: 70%; top: 35%; left: ${nameMessageLeft}; color: #fff; font-size: 0.95rem; font-family: Montserrat; font-weight: ${fontWeightMessage}; white-space: nowrap; text-overflow: ellipsis; opacity: ${opacity2}`;
+        message.innerText = chat.messages[chat.messages.length - 1].message;
+        conversation.appendChild(message);
+        conversation.addEventListener("click", () => {
+            conversation.style.opacity = 0.2;
+            setTimeout(() => {
+                conversation.style.opacity = 1;
+            }, 250);
+        
+            messagingOpen = true;
+            homeContainer.style.left = "-100%";
+            messagingContainer.style.left = "0%";
+            messagingHeader.innerText = chat.user;
+            messagingHeader.addEventListener("click", () => {
+                messagingHeader.style.opacity = 0.2;
+                setTimeout(() => {
+                    messagingHeader.style.opacity = 1;
+                }, 250);
+                
+                userProfile1Open = true;
+                userProfileContainer1.style.left = "0%";
+                userProfileName1.innerText = chat.user;
+                userProfilePicBackdrop1.src = chat.profilePic;
+                userProfilePicBubblePic1.src = chat.profilePic;
+                userProfileAvatar1.src = chat.avatar;
+            })
+            let messageList = document.createElement("div");
+            messageList.id = "messageList"
+            messageList.style.cssText = "position: absolute; height: 78.5%; width: 90%; top: 0%; left: 5%; margin: 0px; padding: 0px; background-color: transparent; overflow-y: auto; overflow-x: hidden; border-radius: 30px; transition: left 0.5s; z-index: 3";
+            chat.messages.forEach((message, idx2) => {
+                if(idx2 < chat.messages.length) {
+                    let showPic = true;
+                    if(message.from) {
+                        let messageItem = document.createElement("p");
+                        messageItem.innerText = message.message;
+                        messageItem.style.cssText = `position: absolute; top: ${15 + (idx2 * 9)}%; left: 55px; background-color: rgba(255, 255, 255, 0.1); border-radius: 25px; opacity: 1; display: inline-block; color: #fff; font-family: Montserrat; font-weight: 500; text-align: left; padding-left: 6.5%; padding-right: 7%; padding-top: 4%; padding-bottom: 5%; max-width: 60%`
+                        messageList.appendChild(messageItem);
+                        if(idx2 > 0 && chat.messages[idx2-1].from) showPic = false;
+                        if(showPic) {
+                            let messagePic = document.createElement("img");
+                            messagePic.src = chat.profilePic;
+                            messagePic.style.cssText = `position: absolute; height: 40px; width: 40px; top: ${18 + (idx2 * 9)}%; left: 0%; border-radius: 999px; opacity: 1; cursor: pointer`
+                            messagePic.addEventListener("click", () => {
+                                messagePic.style.opacity = 0.2;
+                                setTimeout(() => {
+                                    messagePic.style.opacity = 1;
+                                }, 250);
+                                
+                                userProfile1Open = true;
+                                userProfileContainer1.style.left = "0%";
+                                userProfileName1.innerText = chat.user;
+                                userProfilePicBackdrop1.src = chat.profilePic;
+                                userProfilePicBubblePic1.src = chat.profilePic;
+                                userProfileAvatar1.src = chat.avatar;
+                            })
+                            messageList.appendChild(messagePic);
+                        }
+                    } else {
+                        let showPic = true;
+                        let messageItem = document.createElement("p");
+                        messageItem.innerText = message.message;
+                        messageItem.style.cssText = `position: absolute; top: ${15 + (idx2 * 9)}%; right: 0%; background-color: rgba(96, 26, 217, 0.5); border-radius: 25px; opacity: 1; display: inline-block; color: #fff; font-family: Montserrat; font-weight: 500; text-align: right; padding-left: 6.5%; padding-right: 7%; padding-top: 4%; padding-bottom: 5%; max-width: 70%`
+                        messageList.appendChild(messageItem);
+                    }
+                } else {
+                    // let blank = document.createElement("div");
+                    // blank.style.cssText = `position: absolute; height: 40%; width: 100%; top: ${(idx2 * 10.5)}%; background-color: transparent`
+                    // document.getElementById("conversations").appendChild(blank);
+                }
+            })
+            document.getElementById("messagingContainer").appendChild(messageList);
+            document.getElementById("messageList").scrollTop = document.getElementById("messageList").scrollHeight;
+        })
+        document.getElementById("conversations").appendChild(conversation);
+        if(idx !== chats.length - 1) {
+            let line = document.createElement("div");
+            line.style.cssText = `position: absolute; height: 0.5px; width: 85%; top: ${13.5 + (idx * 13.5)}%; right: 0px; background-color: #fff; opacity: 0.15`
+            document.getElementById("conversations").appendChild(line);
+        } else {
+            let blank = document.createElement("div");
+            blank.style.cssText = `position: absolute; height: 50%; width: 100%; top: ${(idx + 1) * 15}%; background-color: transparent`
+            document.getElementById("conversations").appendChild(blank);
+        }
+    })
+    
+    let groups = window.getGroups();
+    groups.forEach((group, idx) => {
+        let opacity = 0.9;
+        let fontWeightName = 700;
+        let fontWeightMessage = 600;
+        if(group.toDate) {
+            opacity = 0.9;
+            fontWeightName = 400;
+            fontWeightMessage = 300;
+        }
+        let picDivLeft = "7%";
+        let nameMessageLeft = "26%"
+        let singleGroup = document.createElement("div");
+        singleGroup.style.cssText = `position: absolute; height: 13.5%; width: 100%; top: ${(idx * 13.5)}%; background-color: transparent; opacity: 1; cursor: pointer`
+        if(!group.toDate) {
+            picDivLeft = "7%";
+            nameMessageLeft = "26%"
+            let statusDot = document.createElement("div");
+            statusDot.style.cssText = `position: absolute; height: 10px; width: 10px; top: calc(50% - 5px); left: 2.25%; background-color: #8742f5; border-radius: 999px`
+            singleGroup.appendChild(statusDot);
+        }
+        let groupPicDiv = document.createElement("div");
+        groupPicDiv.style.cssText = `position: absolute; height: 55%; width: 15%; top: 22.5%; left: ${picDivLeft}; border-radius: 15px`
+        let groupPic = document.createElement("img");
+        groupPic.style.cssText = `position: absolute; height: 100%; width: 100%; object-fit: cover; border-radius: 15px`
+        groupPic.src = group.groupPic;
+        groupPicDiv.appendChild(groupPic);
+        singleGroup.appendChild(groupPicDiv);
+        let name = document.createElement("h3");
+        name.style.cssText = `position: absolute; width: 70%; top: 6.5%; left: ${nameMessageLeft}; color: #fff; font-size: 1.1rem; font-family: Montserrat; font-weight: ${fontWeightName}; opacity: ${opacity}`
+        name.innerText = group.name;
+        singleGroup.appendChild(name);
+        let message = document.createElement("h3");
+        message.style.cssText = `position: absolute; width: 70%; top: 35%; left: ${nameMessageLeft}; color: #fff; font-size: 0.95rem; font-family: Montserrat; font-weight: ${fontWeightMessage}; white-space: nowrap; text-overflow: ellipsis; opacity: 0.7`;
+        message.innerText = group.messages[group.messages.length - 1].message;
+        singleGroup.appendChild(message);
+        singleGroup.addEventListener("click", () => {
+            singleGroup.style.opacity = 0.2;
+            setTimeout(() => {
+                singleGroup.style.opacity = 1;
+            }, 250);
+            
+            messagingOpen = true;
+            homeContainer.style.left = "-100%";
+            messagingContainer.style.left = "0%";
+            messagingHeader.innerText = group.name;
+            messagingHeader.addEventListener("click", () => {
+                messagingHeader.style.opacity = 0.2;
+                setTimeout(() => {
+                    messagingHeader.style.opacity = 1;
+                }, 250);
+            
+                userProfile1Open = true;
+                userProfileContainer1.style.left = "0%";
+                userProfileName1.innerText = group.name;
+                userProfilePicBackdrop1.src = group.groupPic;
+                userProfilePicBubblePic1.src = group.groupPic;
+            })
+            let messageList = document.createElement("div");
+            messageList.id = "messageList"
+            messageList.style.cssText = "position: absolute; height: 78.5%; width: 85%; top: 0%; left: 7.5%; margin: 0px; padding: 0px; background-color: transparent; overflow-y: auto; overflow-x: hidden; border-radius: 30px; transition: left 0.5s; z-index: 3";
+            group.messages.forEach((message, idx2) => {
+                if(idx2 < group.messages.length) {
+                    let showPic = true;
+                    if(message.from) {
+                        let messageItem = document.createElement("p");
+                        messageItem.innerText = message.message;
+                        messageItem.style.cssText = `position: absolute; top: ${15 + (idx2 * 9)}%; left: 0%; background-color: rgba(255, 255, 255, 0.1); border-radius: 25px; opacity: 1; display: inline-block; color: #fff; font-family: Montserrat; font-weight: 500; text-align: left; padding-left: 6.5%; padding-right: 7%; padding-top: 4%; padding-bottom: 5%; max-width: 70%`
+                        messageList.appendChild(messageItem);
+                    } else {
+                        let messageItem = document.createElement("p");
+                        messageItem.innerText = message.message;
+                        messageItem.style.cssText = `position: absolute; top: ${15 + (idx2 * 9)}%; right: 0%; background-color: rgba(96, 26, 217, 0.5); border-radius: 25px; opacity: 1; display: inline-block; color: #fff; font-family: Montserrat; font-weight: 500; text-align: right; padding-left: 6.5%; padding-right: 7%; padding-top: 4%; padding-bottom: 5%; max-width: 70%`
+                        messageList.appendChild(messageItem);
+                    }
+                } else {
+                    // let blank = document.createElement("div");
+                    // blank.style.cssText = `position: absolute; height: 40%; width: 100%; top: ${(idx2 * 10.5)}%; background-color: transparent`
+                    // document.getElementById("conversations").appendChild(blank);
+                }
+            })
+            document.getElementById("messagingContainer").appendChild(messageList);
+            document.getElementById("messageList").scrollTop = document.getElementById("messageList").scrollHeight;
+        })
+        document.getElementById("groupList").appendChild(singleGroup);
+        if(idx !== groups.length - 1) {
+            let line = document.createElement("div");
+            line.style.cssText = `position: absolute; height: 0.5px; width: 85%; top: ${13.5 + (idx * 13.5)}%; right: 0px; background-color: #fff; opacity: 0.15`
+            document.getElementById("groupList").appendChild(line);
+        } else {
+            let blank = document.createElement("div");
+            blank.style.cssText = `position: absolute; height: 30%; width: 100%; top: ${(idx + 1) * 15}%; background-color: transparent`
+            document.getElementById("groupList").appendChild(blank);
+        }
+    })
+    
+    let allActivity = window.getAllActivity();
+    allActivity.forEach((user, idx) => {
+        let opacity1 = 0.9;
+        let opacity2 = 0.7;
+        let opacity3 = 1;
+        let opacity4 = 0.65;
+        let statusColor = "#74ff5e"
+        let statusText = user.status;
+        if(!user.online) {
+            opacity1 = 0.5;
+            opacity2 = 0.5;
+            opacity3 = 0.5;
+            opacity4 = 0.65;
+            statusColor = "#444"
+            statusText = "Offline"
+        }
+        let activeUser = document.createElement("div");
+        activeUser.style.cssText = `position: absolute; height: 13.5%; width: 100%; top: ${(idx * 13.5)}%; background-color: transparent; cursor: pointer`
+        let profilePicDiv = document.createElement("div");
+        profilePicDiv.style.cssText = `position: absolute; height: 55%; width: 15%; top: 22.5%; left: 5%; border-radius: 15px`
+        let profilePic = document.createElement("img");
+        profilePic.style.cssText = `position: absolute; height: 100%; width: 100%; object-fit: cover; border-radius: 15px; opacity: ${opacity3}`
+        profilePic.src = user.profilePic;
+        profilePicDiv.appendChild(profilePic);
+        let statusDot = document.createElement("div");
+        statusDot.style.cssText = `position: absolute; height: 10px; width: 10px; right: -2.5px; bottom: -2.5px; background-color: ${statusColor}; border-radius: 999px`
+        profilePicDiv.appendChild(statusDot);
+        activeUser.appendChild(profilePicDiv);
+        let name = document.createElement("h3");
+        name.style.cssText = `position: absolute; width: 70%; top: 9.5%; left: 25%; color: #fff; font-size: 1.05rem; font-family: Montserrat; font-weight: 400; opacity: ${opacity1}`
+        name.innerText = user.user;
+        activeUser.appendChild(name);
+        let status = document.createElement("h3");
+        status.style.cssText = `position: absolute; width: 70%; top: 39.5%; left: 25%; color: #fff; font-size: 0.8rem; font-family: Montserrat; font-weight: 300; opacity: ${opacity2}`;
+        status.innerText = statusText;
+        activeUser.appendChild(status);
+        let messageButton = document.createElement("img");
+        messageButton.src = "./images/neon_messageButton.png"
+        messageButton.style.cssText = `position: absolute; height: 60px; width: 60px; top: calc(50% - 30px); right: 3.5%; opacity: ${opacity4}`
+        activeUser.appendChild(messageButton);
+        activeUser.addEventListener("click", () => {
+            activeUser.style.opacity = 0.2;
+            setTimeout(() => {
+                activeUser.style.opacity = 1;
+            }, 250);
+            
+            userProfile2Open = true;
+            userProfileContainer2.style.left = "0%";
+            userProfileName2.innerText = user.user;
+            userProfilePicBackdrop2.src = user.profilePic;
+            userProfilePicBubblePic2.src = user.profilePic;
+            userProfileAvatar2.src = user.avatar;
+        })
+        document.getElementById("activity1").appendChild(activeUser);
+        if(idx !== allActivity.length - 1) {
+            let line = document.createElement("div");
+            line.style.cssText = `position: absolute; height: 0.5px; width: 85%; top: ${13.5 + (idx * 13.5)}%; left: 0px; background-color: #fff; opacity: 0.15`
+            document.getElementById("activity1").appendChild(line);
+        } else {
+            let blank = document.createElement("div");
+            blank.style.cssText = `position: absolute; height: 60%; width: 100%; top: ${(idx + 1) * 13.5}%; background-color: transparent`
+            document.getElementById("activity1").appendChild(blank);
+        }
+    })
+    
+    let newActivity = window.getNewActivity();
+    newActivity.forEach((user, idx) => {
+        let activeUser = document.createElement("div");
+        activeUser.style.cssText = `position: absolute; height: 13.5%; width: 100%; top: ${(idx * 13.5)}%; background-color: transparent; cursor: pointer`
+        let profilePicDiv = document.createElement("div");
+        profilePicDiv.style.cssText = `position: absolute; height: 55%; width: 15%; top: 22.5%; left: 5%; border-radius: 15px`
+        let profilePic = document.createElement("img");
+        profilePic.style.cssText = `position: absolute; height: 100%; width: 100%; object-fit: cover; border-radius: 15px`
+        profilePic.src = user.profilePic;
+        profilePicDiv.appendChild(profilePic);
+        if(!user.outgoing) {
+            let statusDot = document.createElement("div");
+            statusDot.style.cssText = `position: absolute; height: 12.5px; width: 12.5px; right: -2.5px; top: -2.5px; background-color: #8742f5; border-radius: 999px`
+            profilePicDiv.appendChild(statusDot);
+        }
+        activeUser.appendChild(profilePicDiv);
+        let name = document.createElement("h3");
+        name.style.cssText = `position: absolute; width: 70%; top: 9.5%; left: 25%; color: #fff; font-size: 1.05rem; font-family: Montserrat; font-weight: 400; opacity: 0.9`
+        name.innerText = user.user;
+        activeUser.appendChild(name);
+        let status = document.createElement("h3");
+        status.style.cssText = `position: absolute; width: 70%; top: 39.5%; left: 25%; color: #fff; font-size: 0.8rem; font-family: Montserrat; font-weight: 300; opacity: 0.7`;
+        status.innerText = user.status;
+        activeUser.appendChild(status);
+        if(!user.outgoing) {
+            let confirmButton = document.createElement("img");
+            confirmButton.src = "./images/neon_verified_white.png"
+            confirmButton.style.cssText = `position: absolute; height: 40px; width: 40px; top: calc(50% - 20px); right: 13.5%; opacity: 0.75`
+            activeUser.appendChild(confirmButton);
+        }
+        let closeButton = document.createElement("img");
+        closeButton.src = "./images/plus.png"
+        closeButton.style.cssText = `position: absolute; height: 40px; width: 40px; top: calc(50% - 20px); right: 2.5%; transform: rotate(45deg); opacity: 0.75`
+        activeUser.appendChild(closeButton);
+        activeUser.addEventListener("click", () => {
+            activeUser.style.opacity = 0.2;
+            setTimeout(() => {
+                activeUser.style.opacity = 1;
+            }, 250);
+            
+            userProfile2Open = true;
+            userProfileContainer2.style.left = "0%";
+            userProfileName2.innerText = user.user;
+            userProfilePicBackdrop2.src = user.profilePic;
+            userProfilePicBubblePic2.src = user.profilePic;
+            userProfileAvatar2.src = user.avatar;
+        })
+        document.getElementById("activity2").appendChild(activeUser);
+        if(idx !== newActivity.length - 1) {
+            let line = document.createElement("div");
+            line.style.cssText = `position: absolute; height: 0.5px; width: 85%; top: ${13.5 + (idx * 13.5)}%; left: 0px; background-color: #fff; opacity: 0.15`
+            document.getElementById("activity2").appendChild(line);
+        } else {
+            let blank = document.createElement("div");
+            blank.style.cssText = `position: absolute; height: 30%; width: 100%; top: ${(idx + 1) * 15}%; background-color: transparent`
+            document.getElementById("activity2").appendChild(blank);
+        }
+    })
+    
+    let token = window.getTokens();
+    tokens.forEach((token, idx) => {
+        let overflow = false;
+        if(idx < 4) {
+            let tokenTab = document.createElement("div");
+            tokenTab.style.cssText = `position: absolute; height: 16.5%; width: 90%; top: ${(idx * 18.5)}%; left: 5%; background-color: rgba(255, 255, 255, 0.075); border-radius: 30px; cursor: pointer; box-shadow: 0px 10px 20px 20px rgb(0 0 0 / 10%);`
+            let tokenPicBC = document.createElement("div");
+            tokenPicBC.style.cssText = `position: absolute; height: 75%; width: 25%; top: 12.5%; left: 5%; border-radius: 25px; background-color: rgba(0, 0, 0, 0.1)`
+            let tokenPic = document.createElement("img");
+            tokenPic.style.cssText = `position: absolute; height: 100%; width: 100%; object-fit: cover`;
+            tokenPic.src = token.tokenPic;
+            tokenPicBC.appendChild(tokenPic);
+            tokenTab.appendChild(tokenPicBC);
+            // let name = document.createElement("h3");
+            // name.style.cssText = `position: absolute; width: 70%; top: 37.5%; left: 25.5%; color: #fff; font-size: 0.9rem; font-family: Montserrat; font-weight: 100`
+            // name.innerText = token.tokenName;
+            // tokenTab.appendChild(name);
+            let symbol = document.createElement("h3");
+            symbol.style.cssText = `position: absolute; width: 70%; top: 44%; right: 10%; color: #fff; font-size: 0.8rem; font-family: Montserrat; font-weight: 300; text-align: right`;
+            symbol.innerText = token.symbol;
+            tokenTab.appendChild(symbol);
+            let amount = document.createElement("h3");
+            amount.style.cssText = `position: absolute; width: 70%; top: -4.5%; right: 10%; color: #fff; font-size: 1.65rem; font-family: Montserrat; font-weight: 800; text-align: right`
+            let splitAmount = token.amount.split(".");
+            let wholes = splitAmount[0];
+            let decimals = "<sup style='font-weight: 300; font-size: 1rem'>" + splitAmount[1] + "</sup>";
+            amount.innerHTML = wholes + "." + decimals;
+            tokenTab.appendChild(amount);
+            tokenTab.addEventListener("click", () => {
+                tokenTab.style.opacity = 0.2;
+                setTimeout(() => {
+                    tokenTab.style.opacity = 1;
+                }, 250);
+            })
+            document.getElementById("wallet").appendChild(tokenTab);
+        } else {
+            if(!overflow) {
+                overflow = true;
+                let viewAll = document.createElement("h3");
+                viewAll.style.cssText = `position: absolute; width: 25%; top: ${(idx  * 18.5) - 1}%; right: 37.5%; color: #fff; font-size: 0.95rem; font-family: Montserrat; font-weight: 200; text-align: center; opacity: 0.7`;
+                viewAll.innerText = "View All"
+                document.getElementById("wallet").appendChild(viewAll);
+            }
+        }
+    })
+    
+    let allFriends = window.getAllActivity();
+    allFriends.forEach((user, idx) => {
+        let opacity1 = 0.9;
+        let opacity2 = 0.7;
+        let opacity3 = 1;
+        let opacity4 = 0.65;
+        let statusColor = "#74ff5e"
+        let statusText = user.status;
+        if(!user.online) {
+            opacity1 = 0.9;
+            opacity2 = 0.7;
+            opacity3 = 1;
+            opacity4 = 0.65;
+            statusColor = "#444"
+            statusText = "Offline"
+        }
+        let activeUser = document.createElement("div");
+        activeUser.style.cssText = `position: absolute; height: 13.5%; width: 100%; top: ${(idx * 13.5)}%; background-color: transparent; cursor: pointer`
+        let profilePicDiv = document.createElement("div");
+        profilePicDiv.style.cssText = `position: absolute; height: 55%; width: 15%; top: 22.5%; left: 5%; border-radius: 15px`
+        let profilePic = document.createElement("img");
+        profilePic.style.cssText = `position: absolute; height: 100%; width: 100%; object-fit: cover; border-radius: 15px; opacity: ${opacity3}`
+        profilePic.src = user.profilePic;
+        profilePicDiv.appendChild(profilePic);
+        let statusDot = document.createElement("div");
+        statusDot.style.cssText = `position: absolute; height: 10px; width: 10px; right: -2.5px; bottom: -2.5px; background-color: ${statusColor}; border-radius: 999px`
+        profilePicDiv.appendChild(statusDot);
+        activeUser.appendChild(profilePicDiv);
+        let name = document.createElement("h3");
+        name.style.cssText = `position: absolute; width: 70%; top: 9.5%; left: 25%; color: #fff; font-size: 1.05rem; font-family: Montserrat; font-weight: 400; opacity: ${opacity1}`
+        name.innerText = user.user;
+        activeUser.appendChild(name);
+        let status = document.createElement("h3");
+        status.style.cssText = `position: absolute; width: 70%; top: 39.5%; left: 25%; color: #fff; font-size: 0.8rem; font-family: Montserrat; font-weight: 300; opacity: ${opacity2}`;
+        status.innerText = statusText;
+        activeUser.appendChild(status);
+        let messageButton = document.createElement("img");
+        messageButton.src = "./images/plus.png"
+        messageButton.style.cssText = `position: absolute; height: 30px; width: 30px; top: calc(50% - 15px); right: 5%; opacity: ${opacity4}`
+        activeUser.appendChild(messageButton);
+        activeUser.addEventListener("click", () => {
+            activeUser.style.opacity = 0.2;
+            setTimeout(() => {
+                activeUser.style.opacity = 1;
+            }, 250);
+            
+            userProfile2Open = true;
+            userProfileContainer2.style.left = "0%";
+            userProfileName2.innerText = user.user;
+            userProfilePicBackdrop2.src = user.profilePic;
+            userProfilePicBubblePic2.src = user.profilePic;
+            userProfileAvatar2.src = user.avatar;
+        })
+        document.getElementById("socialList").appendChild(activeUser);
+        if(idx !== allActivity.length - 1) {
+            let line = document.createElement("div");
+            line.style.cssText = `position: absolute; height: 0.5px; width: 85%; top: ${13.5 + (idx * 13.5)}%; left: 0px; background-color: #fff; opacity: 0.15`
+            document.getElementById("socialList").appendChild(line);
+        } else {
+            let blank = document.createElement("div");
+            blank.style.cssText = `position: absolute; height: 30%; width: 100%; top: ${(idx + 1) * 15}%; background-color: transparent`
+            document.getElementById("socialList").appendChild(blank);
+        }
+    })
+    
+    let calling = () => {
+        socialContainer.style.bottom = "0%";
+        socialIconImg.src = "./images/neon_capture_inCall.png"
+        if(!inCall) {
+            inCall = true;
+            joinSound.play()
+        }
+        callingSound.play();
+        setTimeout(() => {
+            callingSound.stop()
+        }, 10000)
+    }
+
+    //Top Bar Functions
+    searchIcon.addEventListener("click", () => {
+        searchIcon.style.opacity = 0.2;
+        setTimeout(() => {
+            searchIcon.style.opacity = 1;
+        }, 250);
+        
+        searchContainer.style.left = "0%";
+    })
+    closeSearch.addEventListener("click", () => {
+        closeSearch.style.opacity = 0.2;
+        setTimeout(() => {
+            closeSearch.style.opacity = 1;
+        }, 250);
+        
+        searchContainer.style.left = "100%";
+    })
+    menuIcon.addEventListener("click", () => {
+        menuIcon.style.opacity = 0.2;
+        setTimeout(() => {
+            menuIcon.style.opacity = 1;
+        }, 250);
+        
+        menuContainer.style.left = "0%";
+    })
+    closeMenu.addEventListener("click", () => {
+        closeMenu.style.opacity = 0.2;
+        setTimeout(() => {
+            closeMenu.style.opacity = 1;
+        }, 250);
+        
+        menuContainer.style.left = "100%";
+    })
+    
+    //Home Container Functions
+    homeHeader1.addEventListener("click", () => {
+        homeHeader1.style.opacity = 0.2;
+        setTimeout(() => {
+            homeHeader1.style.opacity = 1;
+        }, 250);
+        
+        homeHeader1.style.opacity = "1";
+        homeHeader2.style.opacity = "0.3";
+        document.getElementById("conversations").style.left = "0%";
+        document.getElementById("groupList").style.left = "100%";
+        homeHeader1Bubble.style.opacity = "0";
+        homeHeader2Bubble.style.opacity = "1";
+    })
+    homeHeader2.addEventListener("click", () => {
+        homeHeader2.style.opacity = 0.2;
+        setTimeout(() => {
+            homeHeader2.style.opacity = 1;
+        }, 250);
+        
+        homeHeader1.style.opacity = "0.3";
+        homeHeader2.style.opacity = "1";
+        document.getElementById("conversations").style.left = "-100%";
+        document.getElementById("groupList").style.left = "0%";
+        homeHeader1Bubble.style.opacity = "1";
+        homeHeader2Bubble.style.opacity = "0";
+    })
+    
+    //Messaging Container Functions
+    messagingBackIcon.addEventListener("click", () => {
+        messagingBackIcon.style.opacity = 0.2;
+        setTimeout(() => {
+            messagingBackIcon.style.opacity = 1;
+        }, 250);
+        
+        messagingOpen = false;
+        homeContainer.style.left = "-0%";
+        messagingContainer.style.left = "100%";
+        setTimeout(() => {
+            document.getElementById("messageList").remove();
+        }, 500);
+    })
+    callIcon.addEventListener("click", () => {
+        //calling();
+    })
+    
+    //Explore Container Functions
+    exploreHeader1.addEventListener("click", () => {
+        exploreHeader1.style.opacity = 0.2;
+        setTimeout(() => {
+            exploreHeader1.style.opacity = 1;
+        }, 250);
+        
+        exploreHeader1.style.opacity = "1";
+        exploreHeader2.style.opacity = "0.3";
+        activity1.style.left = "0%";
+        activity2.style.left = "100%";
+        exploreHeader2Bubble.style.opacity = "1";
+    })
+    exploreHeader2.addEventListener("click", () => {
+        exploreHeader2.style.opacity = 0.2;
+        setTimeout(() => {
+            exploreHeader2.style.opacity = 1;
+        }, 250);
+        
+        exploreHeader1.style.opacity = "0.3";
+        exploreHeader2.style.opacity = "1";
+        activity1.style.left = "-100%";
+        activity2.style.left = "0%";
+        exploreHeader2Bubble.style.opacity = "0";
+    })
+
+    //Social Container Functions
+    closeSocial.addEventListener("click", () => {
+        closeSocial.style.opacity = 0.2;
+        setTimeout(() => {
+            closeSocial.style.opacity = 1;
+        }, 250);
+        
+        socialContainer.style.bottom = "-100%";
+    })
+    addCallersIcon.addEventListener("click", () => {
+        socialPortal1.style.left = "-100%";
+        socialPortal2.style.left = "0%";
+    })
+    backSocial.addEventListener("click", () => {
+        socialPortal1.style.left = "0%";
+        socialPortal2.style.left = "100%";
+    })
+    rocketIcon.addEventListener("click", () => {
+        rocketIcon.style.opacity = 0.2;
+        setTimeout(() => {
+            rocketIcon.style.opacity = 1;
+        }, 250);
+        
+        leaveSound.play();
+        yourSocialTile.style.opacity = 0.2;
+        setTimeout(() => {
+            socialIconImg.src = "./images/neon_capture.png"
+            inCall = false;
+            socialContainer.style.bottom = "-100%";
+            window.parent.postMessage({status: "room-closed"}, "*");
+        }, 350)
+    })
+    
+    //User Profile Functions
+    userProfileBackIcon1.addEventListener("click", () => {
+        userProfileBackIcon1.style.opacity = 0.2;
+        setTimeout(() => {
+            userProfileBackIcon1.style.opacity = 1;
+        }, 250);
+        
+        userProfile1Open = false;
+        userProfileContainer1.style.left = "100%";
+    })
+    userProfileBackIcon2.addEventListener("click", () => {
+        userProfileBackIcon2.style.opacity = 0.2;
+        setTimeout(() => {
+            userProfileBackIcon2.style.opacity = 1;
+        }, 250);
+        
+        userProfile2Open = false;
+        userProfileContainer2.style.left = "100%";
+    })
+    let clicked = false;
+    let dragX = 0;
+    let dragY = 0;
+    let backswipe = false;
+    userProfileContainer1.addEventListener("touchstart", (event) => {
+        clicked = true;
+        dragX = event.clientX;
+        dragY = event.clientY;
+        console.log(dragX, dragY)
+    });
+    userProfileContainer1.addEventListener("touchmove", (event) => {
+        if(clicked) {
+            console.log("moving: ", event.clientX - dragX, event.clientY - dragY)
+            if(event.clientX - dragX > 20 && (event.clientY - dragY > -10 && event.clientY - dragY < 10)) {
+                backswipe = true;
+                userProfileContainer1.style.left = "10%";
+            } else {
+                backswipe = false;
+                userProfileContainer1.style.left = "0%";
+            }
+        }
+    });
+    userProfileContainer1.addEventListener("touchend", (event) => {
+        clicked = false;
+        if(backswipe) userProfileContainer1.style.left = "100%";
+    });
+    
+    //Wallet Container Functions
+    // walletHeader2.addEventListener("click", () => {
+        
+    // }
+
+    //Bottom Bar Functions
+    homeIcon.addEventListener("click", () => {
+        homeIcon.style.opacity = 0.2;
+        setTimeout(() => {
+            homeIcon.style.opacity = 1;
+        }, 250);
+        
+        // appBackground1.style.left = "0%";
+        // appBackground2.style.left = "100%";
+        
+        if(!messagingOpen) homeContainer.style.left = "0%";
+        else homeContainer.style.left = "-100%";
+        exploreContainer.style.left = "100%";
+        walletContainer.style.left = "100%";
+        profileContainer.style.left = "100%";
+
+        homeIcon.children[0].src = "./images/neon_home.png"
+        exploreIcon.children[0].src = "./images/neon_explore_white.png"
+        walletIcon.children[0].src = "./images/neon_wallet_white.png"
+        profileIcon.children[0].src = "./images/neon_profile_white.png"
+        
+        bottomTick.style.left = "calc(13% - 5px)"
+        bottomTick.style.backgroundColor = "#ffa5ff"
+        
+        if(messagingOpen) messagingContainer.style.left = "0%";
+        if(userProfile1Open) userProfileContainer1.style.left = "0%";
+        if(userProfile2Open) userProfileContainer2.style.left = "100%";
+    })
+    exploreIcon.addEventListener("click", () => {
+        exploreIcon.style.opacity = 0.2;
+        setTimeout(() => {
+            exploreIcon.style.opacity = 1;
+        }, 250);
+        
+        // appBackground1.style.left = "-100%";
+        // appBackground2.style.left = "0%";
+        
+        if(!messagingOpen) homeContainer.style.left = "-100%";
+        exploreContainer.style.left = "0%";
+        walletContainer.style.left = "100%";
+        profileContainer.style.left = "100%";
+
+        homeIcon.children[0].src = "./images/neon_home_white.png"
+        exploreIcon.children[0].src = "./images/neon_explore.png"
+        walletIcon.children[0].src = "./images/neon_wallet_white.png"
+        profileIcon.children[0].src = "./images/neon_profile_white.png"
+        
+        bottomTick.style.left = "calc(30.25% - 5px)"
+        bottomTick.style.backgroundColor = "#74fef4"
+        
+        if(messagingOpen) messagingContainer.style.left = "-100%";
+        if(userProfile1Open) userProfileContainer1.style.left = "-100%";
+        if(userProfile2Open) userProfileContainer2.style.left = "0%";
+    })
+    socialIcon.addEventListener("click", () => {
+        socialIcon.style.opacity = 0.2;
+        setTimeout(() => {
+            socialIcon.style.opacity = 1;
+        }, 250);
+        
+        socialContainer.style.bottom = "0%";
+        socialIconImg.src = "./images/neon_capture_inCall.png"
+        if(!inCall) {
+            inCall = true;
+            setTimeout(() => {
+                joinSound.play()
+                yourSocialTile.style.opacity = 1;
+            }, 350)
+        }
+    })
+    walletIcon.addEventListener("click", () => {
+        walletIcon.style.opacity = 0.2;
+        setTimeout(() => {
+            walletIcon.style.opacity = 1;
+        }, 250);
+        
+        // appBackground1.style.left = "-100%";
+        // appBackground2.style.left = "-100%";
+        
+        if(!messagingOpen) homeContainer.style.left = "-100%";
+        exploreContainer.style.left = "-100%";
+        walletContainer.style.left = "0%";
+        profileContainer.style.left = "100%";
+
+        homeIcon.children[0].src = "./images/neon_home_white.png"
+        exploreIcon.children[0].src = "./images/neon_explore_white.png"
+        walletIcon.children[0].src = "./images/neon_wallet.png"
+        profileIcon.children[0].src = "./images/neon_profile_white.png"
+        
+        bottomTick.style.left = "calc(69.75% - 5px)"
+        bottomTick.style.backgroundColor = "#ffff7c"
+        
+        if(messagingOpen) messagingContainer.style.left = "-100%";
+        if(userProfile1Open) userProfileContainer1.style.left = "-100%";
+        if(userProfile2Open) userProfileContainer2.style.left = "-100%";
+    })
+    profileIcon.addEventListener("click", () => {
+        profileIcon.style.opacity = 0.2;
+        setTimeout(() => {
+            profileIcon.style.opacity = 1;
+        }, 250);
+        
+        // appBackground1.style.left = "-100%";
+        // appBackground2.style.left = "-100%";
+        
+        if(!messagingOpen) homeContainer.style.left = "-100%";
+        exploreContainer.style.left = "-100%";
+        walletContainer.style.left = "-100%";
+        profileContainer.style.left = "0%";
+
+        homeIcon.children[0].src = "./images/neon_home_white.png"
+        exploreIcon.children[0].src = "./images/neon_explore_white.png"
+        walletIcon.children[0].src = "./images/neon_wallet_white.png"
+        profileIcon.children[0].src = "./images/neon_profile.png"
+        
+        bottomTick.style.left = "calc(87% - 5px)"
+        bottomTick.style.backgroundColor = "#ffb56d"
+        
+        if(messagingOpen) messagingContainer.style.left = "-100%";
+        if(userProfile1Open) userProfileContainer1.style.left = "-100%";
+        if(userProfile2Open) userProfileContainer2.style.left = "-100%";
+    })
+</script>
+</html>

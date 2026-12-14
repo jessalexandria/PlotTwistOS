@@ -13,17 +13,36 @@ const { createIconService } = require('./services/app-icons')
 const { scanSteamGames, scanRoms, normalizeLibraryConfig, findCod4Install, buildCod4Manifest, buildCod4FileTree, hasJunkSegment } = require('./services/library-scanner')
 const { createArtService } = require('./services/art-resolver')
 const { findNativeApp } = require('./services/open-router')
+const { createLocalSiteHandler } = require('./services/local-site')
 
 // zinc-cod4:// serves the local Call of Duty 4 steam install to the cod4
 // verse page so it can seed its own OPFS (see registerCod4Protocol). The
 // scheme must be marked privileged before the app is ready: standard +
 // secure so the https page may fetch it, supportFetchAPI + corsEnabled
-// so fetch() from the page works.
+// so fetch() from the page works. plot-twist://totl/ is the copy of
+// totl.us/xrOS that ships with the app (src/local, see
+// services/local-site.js): standard + secure so it is a real origin
+// with local storage, fetch and streamed media, exactly like the site.
 try {
   electron.protocol.registerSchemesAsPrivileged([
-    { scheme: 'zinc-cod4', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }
+    { scheme: 'zinc-cod4', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
+    { scheme: 'plot-twist', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true, codeCache: true } }
   ]);
-} catch (e) { console.error('zinc-cod4 scheme registration failed:', e); }
+} catch (e) { console.error('scheme registration failed:', e); }
+
+let localSiteRegistered = false;
+function registerLocalSite() {
+  if (localSiteRegistered) return;
+  localSiteRegistered = true;
+  try {
+    electron.protocol.handle('plot-twist', createLocalSiteHandler(
+      path.join(__dirname, '../local'),
+      function (url, init) { return electron.net.fetch(url, init); }
+    ));
+  } catch (e) {
+    console.error('plot-twist protocol registration failed:', e);
+  }
+}
 
 // Keep a global reference of the window object, if you don't, the window will
 // be closed automatically when the JavaScript object is garbage collected.
@@ -78,6 +97,7 @@ async function createWindow () {
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.on('ready', function () {
+    registerLocalSite()
     buildAppMenu()
     createWindow()
 })
@@ -515,7 +535,7 @@ app.on('web-contents-created', (event, contents) => {
 
 // The preload road: the shell asks what to do with a guest url.
 electron.ipcMain.handle('zinc-route-url', async (event, url) => {
-  if (!url || !/^https?:\/\//i.test(String(url))) return { action: 'ignore' };
+  if (!url || !/^(https?:\/\/|plot-twist:\/\/totl\/)/i.test(String(url))) return { action: 'ignore' };
   const hit = await nativeAppForUrl(url);
   if (hit) {
     await launchNativeApp(hit);

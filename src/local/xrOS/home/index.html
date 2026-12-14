@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://totl.us/xrOS/home/">
+<title>xrOS</title>
+<style>
+  html, body { margin:0; height:100%; background:#000; overflow:hidden; }
+  #oldFrame { position:absolute; inset:0; width:100%; height:100%; border:0; opacity:0; transition:opacity .5s ease; }
+  /* the same loading animation the avatar dock icon plays:
+     black screen, the xrOS logo and the purple spinner, held
+     until the home scene reports it is built */
+  #oldLoading { position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; background:#000; transition:opacity .5s ease; }
+  #oldLoading.hide { opacity:0; pointer-events:none; }
+  #oldLoading img { height:76px; }
+  .old-load-spin { width:36px; height:36px; border-radius:50%; border:3px solid rgba(255,255,255,.18); border-top-color:#c084fc; animation:oldSpin 1s linear infinite; }
+  @keyframes oldSpin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<iframe id="oldFrame" src="/xrOS-old/home.html?embed=xrOS&v=12" title="xrOS home" allowfullscreen></iframe>
+<div id="oldLoading"><img src="/xrOS-old/xros-logo.png" alt="xrOS"><div class="old-load-spin"></div></div>
+<script>
+  var f = document.getElementById('oldFrame');
+  var l = document.getElementById('oldLoading');
+  var tries = 0;
+  var iv = setInterval(function(){
+    tries++;
+    var ready = false;
+    try { ready = !!(f.contentWindow && f.contentWindow._themeApplied); } catch(e){}
+    if (ready || tries > 25) {
+      clearInterval(iv);
+      window._themeApplied = true;
+      f.style.opacity = '1';
+      l.classList.add('hide');
+    }
+  }, 200);
+</script>
+</body>
+</html>

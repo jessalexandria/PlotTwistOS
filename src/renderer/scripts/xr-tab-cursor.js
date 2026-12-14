@@ -224,14 +224,15 @@ function clearHover() {
 }
 
 let tabDrawerOpenByXr = false;
-// The room page lives at exactly https://totl.us/xrOS. Match it exactly
-// (after stripping query/hash and one trailing slash) so /xrOS/* subpages
-// never count as the room page.
+// The room page is the local plot-twist://totl/xrOS (the old online
+// address still counts). Match it exactly (after stripping query/hash
+// and one trailing slash) so /xrOS/* subpages never count as the
+// room page.
 function isTotlHomeUrl(u) {
   if (!u) return false;
   var s = String(u).split('#')[0].split('?')[0];
   if (s.charAt(s.length - 1) === '/') s = s.slice(0, -1);
-  return s === 'https://totl.us/xrOS';
+  return s === 'plot-twist://totl/xrOS' || s === 'https://totl.us/xrOS';
 }
 // Send XR cursor position to totl.us/xrOS webview via direct JS injection (reliable)
 function sendCursorToTotlApp(x, y, handActive) {
