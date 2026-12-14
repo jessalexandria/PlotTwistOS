@@ -215,7 +215,9 @@ function createLocalSiteHandler(root, upstreamFetch) {
         /* the dashboard tiles all say target=_blank, which electron
            turns into a whole new tab; without it they navigate the
            file explorer inner window they were clicked in */
-        const html = (await upstream.text()).replace(/\s+target=("|')(?:_blank|_top)\1/gi, '');
+        const html = (await upstream.text())
+          .replace(/\s+target=("|')(?:_blank|_top)\1/gi, '')
+          .replace('</head>', '<style id="ptDashPad">#container{ top:2.75vw !important; }</style></head>');
         return new Response(html, { status: upstream.status, headers });
       }
       return new Response(request.method === 'HEAD' ? null : upstream.body, {
