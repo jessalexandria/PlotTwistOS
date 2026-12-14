@@ -896,3 +896,39 @@ body.zinc-xr-active, body.zinc-xr-active * { cursor: none !important; }
 }
 #zincDwellRing svg{ display:block; }
 .zinc-xr-hover{ outline:2px solid rgba(255,255,255,0.55); outline-offset:2px; }
+
+/* Plot Twist OS is one full-screen page. The old browser panels
+   stay in the code for now, but none of their panels, triggers,
+   notches, icons or indicators can appear or receive the mouse. */
+#tabContainer,
+#tabTrigger,
+#tabNotch,
+#tabNotchIcon,
+#activityCenter,
+#activityTrigger,
+#activityNotch,
+#activityNotchIcon,
+#headerContainer,
+#headerTriggerWide,
+#headerTriggerLine,
+#footerContainer,
+#footerTrigger,
+#footerTriggerWide,
+#footerTriggerLine,
+#partyBar,
+#totlRing,
+#totlRing2,
+#marginFrame {
+    display: none !important;
+    pointer-events: none !important;
+}
+
+#webviewContainer {
+    width: 100vw !important;
+    height: 100vh !important;
+    left: 0 !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    border-radius: 0 !important;
+}
