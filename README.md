@@ -5,20 +5,38 @@
 3. Open in Terminal:
    - **Mac:** Open **Terminal**, type `cd `, drag the folder into the window and press **Return**.
    - **Windows:** Right-click inside the folder and choose **Open in Terminal**.
-4. Paste this and press **Enter**:
+4. Install Plot Twist. You only need to do this once after downloading it:
 
 ```bash
-npm install && npm start
+npm install
 ```
 
-That is it. The first run may take a few minutes. After that, just run `npm start`.
+5. Run Plot Twist:
+
+```bash
+npm start
+```
+
+That is it. Installing may take a few minutes. After that, just run `npm start` whenever you want to open it.
 
 ## Pulling updates
 
-If you cloned the repository, open a terminal in the Plot Twist folder and run:
+If you cloned the repository, open a terminal in the Plot Twist folder and pull the update:
 
 ```bash
-git pull && npm install && npm start
+git pull
 ```
 
-If you downloaded the ZIP, download and unzip the latest version, then run `npm install && npm start` in the new folder.
+Then install once after pulling the update:
+
+```bash
+npm install
+```
+
+Then run Plot Twist:
+
+```bash
+npm start
+```
+
+If you downloaded the ZIP, download and unzip the latest version. Run `npm install` once in the new folder, then run `npm start`.
