@@ -1,7 +1,5 @@
 # Plot Twist OS
 
-## Download and run
-
 ### 1. Install Node.js
 
 Download and install the **LTS** version of [Node.js](https://nodejs.org/). You only need to do this once.
@@ -39,12 +37,3 @@ npm start
 Plot Twist should now open.
 
 Next time, you only need to open a terminal in the folder and run `npm start` again.
-
-## Project structure
-
-```text
-src/
-  main/       Electron main process, preload and native services
-  renderer/   Interface, scripts, styles and vendor files
-  assets/     Images
-```
