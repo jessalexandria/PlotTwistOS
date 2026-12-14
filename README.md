@@ -12,3 +12,13 @@ npm install && npm start
 ```
 
 That is it. The first run may take a few minutes. After that, just run `npm start`.
+
+## Pulling updates
+
+If you cloned the repository, open a terminal in the Plot Twist folder and run:
+
+```bash
+git pull && npm install && npm start
+```
+
+If you downloaded the ZIP, download and unzip the latest version, then run `npm install && npm start` in the new folder.
