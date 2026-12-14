@@ -1,6 +1,4 @@
-# Plot Twist
-
-Operating System
+# Plot Twist OS
 
 ## Download and run
 
