@@ -23,8 +23,7 @@ cd PlotTwistOS
 npm install
 ```
 
-Installing may take a few minutes.
-
+---
 
 ## Running Plot Twist
 
@@ -34,6 +33,7 @@ Open a terminal in the Plot Twist folder and run:
 npm start
 ```
 
+---
 
 ## Updating Plot Twist
 
