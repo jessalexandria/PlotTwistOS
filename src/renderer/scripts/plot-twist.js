@@ -266,7 +266,7 @@
     { name: 'Spider-Man', icon: 'fox', glb: 'spidey', img: null },
     { name: 'Tikal', icon: 'owl', glb: 'tikal', img: null },
     { name: 'Solomon', icon: 'dove', glb: 'solomon', img: null },
-    { name: 'Spider-Gwen', icon: 'turtle', glb: 'gwen', img: 'gwen-standing.png' },
+    { name: 'Spider-Gwen', icon: 'turtle', glb: 'gwen', img: '../assets/images/gwen-standing.png' },
     { name: 'Fury', icon: 'cat', glb: 'fury', img: null },
     { name: 'Zuck', icon: 'deer', glb: 'zuck-running', img: null }
   ];

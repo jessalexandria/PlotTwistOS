@@ -8,11 +8,11 @@ const path = require('path')
 const url = require('url')
 const fs = require('fs')
 const { Readable } = require('stream')
-const { getInstalledApps } = require('./app-scanner')
-const { createIconService } = require('./app-icons')
-const { scanSteamGames, scanRoms, normalizeLibraryConfig, findCod4Install, buildCod4Manifest, buildCod4FileTree, hasJunkSegment } = require('./library-scanner')
-const { createArtService } = require('./art-resolver')
-const { findNativeApp } = require('./open-router')
+const { getInstalledApps } = require('./services/app-scanner')
+const { createIconService } = require('./services/app-icons')
+const { scanSteamGames, scanRoms, normalizeLibraryConfig, findCod4Install, buildCod4Manifest, buildCod4FileTree, hasJunkSegment } = require('./services/library-scanner')
+const { createArtService } = require('./services/art-resolver')
+const { findNativeApp } = require('./services/open-router')
 
 // zinc-cod4:// serves the local Call of Duty 4 steam install to the cod4
 // verse page so it can seed its own OPFS (see registerCod4Protocol). The
@@ -34,7 +34,7 @@ async function createWindow () {
     mainWindow = new BrowserWindow({width: 1200,
                                     height: 800,
                                     fullscreen: true,
-                                    icon: path.join(__dirname, 'images/favicon.png'),
+                                    icon: path.join(__dirname, '../assets/images/favicon.png'),
                                     webPreferences: {
                                         nodeIntegration: true,
                                         webviewTag: true,
@@ -45,7 +45,7 @@ async function createWindow () {
 
     // and load the index.html of the app.
     mainWindow.loadURL(url.format({
-        pathname: path.join(__dirname, 'index.html'),
+        pathname: path.join(__dirname, '../renderer/index.html'),
         protocol: 'file:',
         slashes: true
     }))

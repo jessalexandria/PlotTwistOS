@@ -17,10 +17,10 @@
                                           plus #frame os-shell overrides at 2802/2806/2829-2830
                                           and html.is-zinc overrides at 2831/2837/2899)
      - #themePanel / .tp-* (inline <style>) : 3071-3104
-   url(...) rewrites (file paths -> ./images/<filename>; data: URIs untouched):
-     - partyBar.png  -> ./images/partyBar.png   (#shellBar background, line 2702)
-     - sh-avatar.jpg -> ./images/sh-avatar.jpg  (.sh-avatar background, line 2744)
-     - uni-collage.jpg -> ./images/uni-collage.jpg (.uni-stage background, line 2920)
+   url(...) rewrites (file paths -> ../../assets/images/<filename>; data: URIs untouched):
+     - partyBar.png  -> ../../assets/images/partyBar.png   (#shellBar background, line 2702)
+     - sh-avatar.jpg -> ../../assets/images/sh-avatar.jpg  (.sh-avatar background, line 2744)
+     - uni-collage.jpg -> ../../assets/images/uni-collage.jpg (.uni-stage background, line 2920)
      - #shellBg hex-pattern background (line 2692) is an inline data:image/svg+xml URI — kept as-is, no file.
    Image filenames referenced by this CSS: partyBar.png, sh-avatar.jpg, uni-collage.jpg
    (HTML image files are listed in pt-shell.html: plot-logo.png, xros-logo.png,
@@ -177,7 +177,7 @@ body.os-shell #shellBg{ display:block; }
 /* the shell bar: profile, add, home, browser search, tiles */
 #shellBar{ display:none; position:absolute; left:0; right:0; bottom:0; height:100px; z-index:9600;
   box-sizing:border-box; align-items:center; gap:16px; padding:6px 20px 18px;
-  background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('./images/partyBar.png') center bottom / 100% 100px no-repeat;
+  background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('../../assets/images/partyBar.png') center bottom / 100% 100px no-repeat;
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#e8e8ea;
   transition:transform .45s ease; }
 /* the dock is the bottom shadow itself: partyBar.png as its backdrop,
@@ -219,7 +219,7 @@ body.os-shell #shellDeskIcons{ display:flex; }
 body.os-shell #shellBar{ display:flex; }
 .sh-avatar{ position:absolute; left:20px; bottom:34px; z-index:9600; display:none;
   width:44px; height:44px; border-radius:50%; cursor:pointer;
-  background:url('./images/sh-avatar.jpg') center/cover;
+  background:url('../../assets/images/sh-avatar.jpg') center/cover;
   border:0; padding:0; }
 body.os-shell .sh-avatar{ display:block; }
 .sh-avatar-ph{ width:44px; height:44px; flex:none; }
@@ -395,7 +395,7 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
 .uni-nav button:nth-child(6){ color:rgba(255,255,255,.36); }
 .uni-nav button.on{ color:#fff; }
 .uni-stage{ flex:1; position:relative; min-width:0;
-  background:url('./images/uni-collage.jpg') right center/cover no-repeat; }
+  background:url('../../assets/images/uni-collage.jpg') right center/cover no-repeat; }
 .uni-tile{ position:absolute; border-radius:10px; display:grid; place-items:center;
   font-weight:200; letter-spacing:.14em; color:rgba(255,255,255,.85); text-align:center;
   box-shadow:0 18px 40px rgba(0,0,0,.5); padding:8px; }

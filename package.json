@@ -3,7 +3,7 @@
   "productName": "Totl Zinc",
   "version": "1.0.0",
   "description": "The future of web browsing.",
-  "main": "main.js",
+  "main": "src/main/main.js",
   "scripts": {
     "start": "electron ."
   },

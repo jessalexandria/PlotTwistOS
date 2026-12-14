@@ -7,15 +7,15 @@
         <meta name="description" content="A front-end template that helps you build fast, modern mobile web apps.">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
         <title>Totl Zinc</title>
-        <script type = "text/javascript" src="getScreenshot.js"></script>  
+        <script type = "text/javascript" src="scripts/getScreenshot.js"></script>
         <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
-        <link rel="stylesheet" href="node_modules/material-design-icons/iconfont/material-icons.css">
-        <link rel="stylesheet" href="css/material.min.css">
-        <link rel="stylesheet" href="css/main.css">
-        <link rel="stylesheet" href="dashboard.css">
-        <!-- <link rel="stylesheet" href="css/plot-twist.css"> -->
+        <link rel="stylesheet" href="../../../node_modules/material-design-icons/iconfont/material-icons.css">
+        <link rel="stylesheet" href="vendor/material.min.css">
+        <link rel="stylesheet" href="styles/main.css">
+        <link rel="stylesheet" href="styles/dashboard.css">
+        <!-- <link rel="stylesheet" href="styles/plot-twist.css"> -->
         <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-        <script type="module" src="js/xr-tab-cursor.js"></script>
+        <script type="module" src="scripts/xr-tab-cursor.js"></script>
     </head>
     <body class="os-shell ps-minimized">
         <div id="windowContainer">
@@ -46,12 +46,12 @@
   </div>
 
   <!-- #shellBg / #plotLogo — source 3386 -->
-  <div id="shellBg"><img id="plotLogo" src="./images/plot-logo.png" alt="Plot Twist"></div>
+  <div id="shellBg"><img id="plotLogo" src="../assets/images/plot-logo.png" alt="Plot Twist"></div>
 
   <!-- #profileSelect / .ps-window — source 3387-3401; #psXrosFrame has no src in source (see header) -->
   <div id="profileSelect">
     <div class="ps-window minimized">
-      <img class="ps-logo" src="./images/xros-logo.png" alt="xrOS">
+      <img class="ps-logo" src="../assets/images/xros-logo.png" alt="xrOS">
       <div class="ps-body">
         
         <div class="ps-title">Choose an Avatar</div>
@@ -71,7 +71,7 @@
     <div class="sh-searchwrap-ph"></div>
     <div class="sh-spacer"></div>
     <div class="sh-tray">
-    <button id="shRingBtn" class="sh-ring-btn" title="open apps"><img src="./images/totlRing.png" alt="totl"></button>
+    <button id="shRingBtn" class="sh-ring-btn" title="open apps"><img src="../assets/images/totlRing.png" alt="totl"></button>
     <button id="shMuteBtn" class="sh-ctrl" title="mute site sounds" aria-pressed="false"><svg class="mb-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><svg class="mb-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></button>
     <button id="shFsBtn" class="sh-ctrl" title="fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
     </div>
@@ -83,7 +83,7 @@
   <button id="shJoinBar">Join Server</button>
 
   <!-- #shellDeskIcons — source 3416-3421 -->
-  <!-- desktop files: filled in by js/plot-twist.js from the user's Desktop folder. no app icons. -->
+  <!-- desktop files: filled in by scripts/plot-twist.js from the user's Desktop folder. no app icons. -->
   <div id="shellDeskIcons"></div>
 
   <!-- #deskSelBox — source 3422, drag-select box (extra, see header) -->
@@ -124,7 +124,7 @@
        it cannot load (no internet) the shell shows this card instead. -->
   <div id="ptXrosOffline">
     <div class="pt-off-card">
-      <img src="./images/xros-logo.png" alt="xrOS">
+      <img src="../assets/images/xros-logo.png" alt="xrOS">
       <div class="pt-off-title">xrOS is offline</div>
       <div class="pt-off-sub">Connect to the internet to open xrOS. The Plot Twist desktop still works offline.</div>
       <button id="ptXrosRetry" type="button">Retry</button>
@@ -132,12 +132,12 @@
   </div>
 </div>
 </template>
-            <!-- <div id="socialBrowseBubble"><img id="browseIcon" src="./images/browseButton.png" /></div> -->
+            <!-- <div id="socialBrowseBubble"><img id="browseIcon" src="../assets/images/browseButton.png" /></div> -->
             <div id="dashboardTab">
                 <!-- <div id="dashboardHeaderContainer">
-                    <img id="browseButtonDashboard" src="./images/browseButtonDashboard.png" />
+                    <img id="browseButtonDashboard" src="../assets/images/browseButtonDashboard.png" />
                 </div> -->
-                <img id="dashboardBackground" src="./images/dashboardPic2.png" />
+                <img id="dashboardBackground" src="../assets/images/dashboardPic2.png" />
                 <!-- <webview id="dashboardWebview" src="https://www.lifestylewallet.io/retrOS" autosize="on"></webview> -->
             </div>
             <div id="webviewContainer">
@@ -150,35 +150,35 @@
             <div id="headerTriggerWide"></div>
             <div id="headerTriggerLine"></div>
             <div id="headerContainer">
-                <img id="backIcon" class="icon" src="./images/backIcon.png" />
-                <img id="nextIcon" class="icon" src="./images/nextIcon.png" />
-                <img id="refreshIcon" class="icon" src="./images/refreshIcon.png" />
+                <img id="backIcon" class="icon" src="../assets/images/backIcon.png" />
+                <img id="nextIcon" class="icon" src="../assets/images/nextIcon.png" />
+                <img id="refreshIcon" class="icon" src="../assets/images/refreshIcon.png" />
                 <input type="text" id="searchBar" placeholder="Search Google or Type a URL">
-                <!-- <img id="profileNav" src="./images/profile.jpeg" /> -->
+                <!-- <img id="profileNav" src="../assets/images/profile.jpeg" /> -->
             </div>
             <div id="tabTrigger"></div>
-            <div id="tabNotch"><img id="tabNotchIcon" src="./images/tabIcon.png" /></div>
+            <div id="tabNotch"><img id="tabNotchIcon" src="../assets/images/tabIcon.png" /></div>
             <div id="tabContainer">
-                    <img id="topTab" src="./images/topTab.png" />
-                    <!-- <img id="idleTab1" class="idleTab" src="./images/tab-totl.png" />
-                    <img id="idleTab2" class="idleTab" src="./images/tab-spotify.png" />
-                    <img id="idleTab3" class="idleTab" src="./images/tab-apple.png" />
-                    <img id="idleTab4" class="idleTab" src="./images/tab-youtube.png" />
-                    <img id="idleTab5" class="idleTab" src="./images/tab-amazon.png" /> -->
+                    <img id="topTab" src="../assets/images/topTab.png" />
+                    <!-- <img id="idleTab1" class="idleTab" src="../assets/images/tab-totl.png" />
+                    <img id="idleTab2" class="idleTab" src="../assets/images/tab-spotify.png" />
+                    <img id="idleTab3" class="idleTab" src="../assets/images/tab-apple.png" />
+                    <img id="idleTab4" class="idleTab" src="../assets/images/tab-youtube.png" />
+                    <img id="idleTab5" class="idleTab" src="../assets/images/tab-amazon.png" /> -->
                     <div id="tabBackground"></div>
             </div>
             <div id="activityTrigger"></div>
-            <div id="activityNotch"><img id="activityNotchIcon" src="./images/activityIcon.png" /></div>
-            <webview id="activityCenter" src="https://totl.us/xrOS/lifestyle-wallet/" autosize="on" allowpopups preload="./preload.js"></webview>
+            <div id="activityNotch"><img id="activityNotchIcon" src="../assets/images/activityIcon.png" /></div>
+            <webview id="activityCenter" src="https://totl.us/xrOS/lifestyle-wallet/" autosize="on" allowpopups preload="../main/preload.js"></webview>
             <!-- <webview id="activityCenter" src="https://www.google.com/" autosize="on"></webview> -->
             <div id="partyHostNotification">
-                <img id="partyHostPic" src="./images/partyHost.png" />
+                <img id="partyHostPic" src="../assets/images/partyHost.png" />
                 <div id="partyHostConfirmation"></div>
                 <div id="partyHostCancel"></div>
             </div>
-            <img id="partyBar" src="./images/partyBar.png" />
-            <img id="totlRing" src="./images/totlRing.png" />
-            <img id="totlRing2" src="./images/browseButtonDashboard.png" />
+            <img id="partyBar" src="../assets/images/partyBar.png" />
+            <img id="totlRing" src="../assets/images/totlRing.png" />
+            <img id="totlRing2" src="../assets/images/browseButtonDashboard.png" />
             <div id="appLauncher" class="hidden">
                 <div id="launcherBackdrop"></div>
                 <div id="launcherPanel">
@@ -362,7 +362,7 @@
 
         // tab entry layout in the drawer: the preview img is 10vw
         // tall, the favicon/title/url block sits beneath it (16px
-        // gap, 46px tall, matching .tab-meta in css/main.css), so
+        // gap, 46px tall, matching .tab-meta in styles/main.css), so
         // each entry consumes an extra 62px of vertical stack per
         // slot on top of the old 10vw + 2.5vw pitch.
         var TAB_META_STEP_PX = 62;
@@ -385,7 +385,7 @@
             return s;
         }
 
-        // hook for the xr tab cursor module (js/xr-tab-cursor.js)
+        // hook for the xr tab cursor module (scripts/xr-tab-cursor.js)
         window.zincXR = window.zincXR || {};
         window.zincXR.tabCount = function(){
             try { return sessions[activeSession].tabs.length; } catch(e){ return 0; }
@@ -585,7 +585,7 @@
                 sessions[activeSession].openTab = sessions[activeSession].tabs.length;
 
                 let newTab = document.createElement("img");
-                newTab.src = "./images/zincDashboard.png"
+                newTab.src = "../assets/images/zincDashboard.png"
                 newTab.id = `idleTab${sessions[activeSession].tabs.length}`
                 newTab.style.position = "absolute"
                 //if(splitStatus === "quarter") {}
@@ -758,9 +758,8 @@
             // denied with a permissions error
             wv.setAttribute('allowfullscreen', '');
             try {
-                var basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-                wv.setAttribute('preload', basePath + 'preload.js');
-            } catch(e) { wv.setAttribute('preload', './preload.js'); }
+                wv.setAttribute('preload', new URL('../main/preload.js', window.location.href).href);
+            } catch(e) { wv.setAttribute('preload', '../main/preload.js'); }
             // set zinc ua for totl.us/xrOS so it can hide drawer/inset
             var _wt = sessions[activeSession].tabs;
             var tabEntry = (_wt.length > 1 ? _wt[_wt.length - 2] : _wt[0]);
@@ -1459,7 +1458,7 @@
         function connectLW() {
             connected = true;
             dashboardBackground.style.opacity = 0;
-            activityBackground.src = "./images/activityBackground.png"
+            activityBackground.src = "../assets/images/activityBackground.png"
             activityCenter.style.right = "0vw";
         }
 
@@ -1860,7 +1859,7 @@
            those reads as closed and clears the lockout, so a
            missed close signal cannot leave it stuck on. The xrOS
            window is full screen (see #webviewContainer in
-           css/main.css), so the lockout resizes nothing: it only
+           styles/main.css), so the lockout resizes nothing: it only
            lowers the ring and party bar while the apps window is open. */
         function setFooterTriggerDisabled(disabled, reason) {
             if (disabled) footerDisableReasons[reason] = true;
@@ -2277,6 +2276,6 @@
             orbScene = null; orbCamera = null; orbGroup = null;
         }
     </script>
-    <script src="dashboard.js"></script>
+    <script src="scripts/dashboard.js"></script>
 
 </html>
