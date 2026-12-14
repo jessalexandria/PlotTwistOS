@@ -28,9 +28,8 @@ npm start
 
 That is it. Installing may take a few minutes. After that, just run `npm start` whenever you want to open it.
 
-## Pulling updates
 
-Open a terminal in the Plot Twist folder and pull the update:
+## Pulling updates
 
 ```bash
 git pull
