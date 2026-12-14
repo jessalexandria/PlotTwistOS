@@ -1,0 +1,488 @@
+<!doctype html>
+
+<html lang="en">
+    <head>
+<link rel="icon" href="/favicon.ico">
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="description" content="totl xrOS">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+        <title>xrOS</title>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+        <link href="https://fonts.googleapis.com/css?family=Montserrat:400" rel="stylesheet">
+        <link rel="stylesheet" href="./popout.css?v=34">
+        <style>
+            /* app launcher, rewritten 2026-09-21. appearance kept from popout.css.
+               every app uses the one mini window below (unified 2026-11-21):
+               it shows whichever app was opened last until it is closed */
+            #appMini { -webkit-user-select:none; user-select:none;
+                position: absolute;
+                width: 25vw;
+                height: 25vh;
+                border-radius: 12px;
+                overflow: hidden;
+                border: none;
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.5s, width 0.5s, height 0.5s, top 0.5s, left 0.5s, right 0.5s, border-radius 0.5s;
+                z-index: 10000;
+                box-shadow: 0px 10px 30px 10px rgb(0 0 0 / 40%);
+            }
+            #appMini.show { opacity: 1; pointer-events: auto; }
+            #appMini.fullscreen {
+                width: 97.5vw;
+                height: calc(100vh - 2.5vw);
+                top: 1.25vw;
+                left: 1.25vw;
+                border-radius: 36px;
+                box-shadow: none;
+            }
+            #appMini.dragging { transition: opacity 0.5s; cursor: grabbing; }
+            #appMini.mini { cursor: pointer; }
+            /* opening: fade in at fullscreen size like the other apps, no grow-from-corner */
+            #appMini.noanim { transition: opacity 0.5s; }
+            /* embed mode (?embed=1): no inset margin, no wallet tab/drawer — for framing inside verse */
+            body.embed #webviewContainer { width:100vw; height:100vh; left:0; top:0; border-radius:0; }
+            body.embed #appMini.fullscreen { width:100vw; height:100vh; top:0; left:0; border-radius:0; }
+            body.embed #walletNotch, body.embed #walletHoverZone, body.embed #walletDrawer { display:none !important; }
+            body.embed #totlLogo { display:none !important; }
+            body.embed .appTile h2 { font-size:8px; }
+            body.embed .appTile.is-open { opacity:.3; }
+            #appWindowFrame {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                border: none;
+                padding: 0px;
+                margin: 0px;
+            }
+            /* liquid glass, like the x on the mini totl.us/apps window */
+            #appClose {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                width: 34px;
+                height: 34px;
+                border-radius: 999px;
+                border: 1px solid rgba(255,255,255,.18);
+                background: rgba(255,255,255,.08);
+                backdrop-filter: blur(20px) saturate(1.4);
+                -webkit-backdrop-filter: blur(20px) saturate(1.4);
+                box-shadow: 0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+                color: #fff;
+                font-size: 17px;
+                line-height: 1;
+                cursor: pointer;
+                opacity: 0;
+                transition: opacity 0.25s, background 0.2s;
+                z-index: 2;
+            }
+            #appClose:hover { background: rgba(255,255,255,.15); }
+            #appMini.mini #appClose { opacity: 1; }
+            /* top right liquid glass module, fullscreen only: minimize
+               on the left, close on the right in a darkened circle.
+               in the mini state the module fades out and the glass x
+               fades in, same as every other mini window */
+            #appModule {
+                position: absolute;
+                top: 10px;
+                right: 10px;
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                padding: 4px;
+                border-radius: 999px;
+                border: 1px solid rgba(255,255,255,.18);
+                background: rgba(255,255,255,.08);
+                backdrop-filter: blur(20px) saturate(1.4);
+                -webkit-backdrop-filter: blur(20px) saturate(1.4);
+                box-shadow: 0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.25s;
+                z-index: 2;
+            }
+            #appMini.fullscreen #appModule { opacity: 1; pointer-events: auto; }
+            #appModule button {
+                width: 34px;
+                height: 34px;
+                border-radius: 999px;
+                border: 0;
+                background: transparent;
+                color: #fff;
+                font-size: 15px;
+                line-height: 1;
+                cursor: pointer;
+                display: grid;
+                place-items: center;
+                padding: 0;
+            }
+            #appModule button:hover { background: rgba(255,255,255,.14); }
+            #appModule #appModClose { background: rgba(0,0,0,.18); }
+            #appModule #appModClose:hover { background: rgba(255,255,255,.20); }
+            /* wallet drawer notch: built in on the right side, not connected yet.
+               when the mobile app is adapted for web this opens an iframe of
+               https://totl.us/xrOS/lifestyle-wallet.html */
+            #walletNotch {
+                position: absolute;
+                width: 15px;
+                height: 10%;
+                top: 42.5%;
+                right: 1.25vw;
+                background-color: rgba(0, 0, 0);
+                border-radius: 15px 0px 0px 15px;
+                z-index: 10002; /* above the fullscreen shared-browser window (10000) */
+            }
+            #walletNotchIcon {
+                position: absolute;
+                width: 30px;
+                height: 30px;
+                right: -15px;
+                top: 28.5%;
+                opacity: 0.7;
+            }
+            @media only screen and (max-width: 600px) {
+                #walletNotch { display: none; }
+            }
+            /* lifestyle wallet drawer: slides out from the right edge on hover */
+            #walletHoverZone {
+                position: fixed;
+                top: 0; right: 0;
+                width: 30px; height: 100vh;
+                z-index: 10002; /* above the fullscreen shared-browser window (10000) */
+            }
+            #walletDrawer {
+                position: fixed;
+                top: 0; right: 0;
+                width: min(360px, 85vw); height: 100vh;
+                transform: translateX(105%);
+                transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+                z-index: 10003; /* above the fullscreen shared-browser window (10000) */
+                background: rgba(12, 10, 24, 0.92);
+                backdrop-filter: blur(14px);
+                border-left: 1px solid rgba(150, 120, 255, 0.25);
+                border-top-left-radius: 20px;
+                border-bottom-left-radius: 20px;
+                box-shadow: -20px 0 60px rgba(0, 0, 0, 0.5);
+                overflow: hidden;
+            }
+            #walletDrawer.open { transform: translateX(0); }
+            #walletDrawer iframe {
+                position: absolute; inset: 0;
+                width: 100%; height: 100%; border: none;
+                display: none;
+            }
+            #walletDrawer.ready iframe { display: block; }
+            #walletPlaceholder {
+                position: absolute; inset: 0;
+                display: flex; flex-direction: column;
+                align-items: center; justify-content: center;
+                gap: 14px; padding: 30px; text-align: center;
+                font-family: Montserrat; color: rgba(255, 255, 255, 0.75);
+            }
+            #walletDrawer.ready #walletPlaceholder { display: none; }
+            #walletPlaceholder .ring {
+                width: 74px; height: 74px; border-radius: 999px;
+                border: 3px solid transparent;
+                background: linear-gradient(#0c0a18, #0c0a18) padding-box,
+                    conic-gradient(from 287deg, #ff5d5d, #ff5da2, #a06bff, #5dc9ff, #5dff8f, #ffee55, #ff9d44, #ff5d5d) border-box;
+                display: flex; align-items: center; justify-content: center;
+                font-size: 30px; color: #fff;
+                box-shadow: 0 0 22px rgba(160, 107, 255, 0.45), 0 0 8px rgba(93, 201, 255, 0.35);
+            }
+            #walletPlaceholder h3 {
+                margin: 0; font-weight: 400; letter-spacing: 3px; font-size: 15px;
+                text-transform: uppercase;
+            }
+            #walletPlaceholder p {
+                margin: 0; font-size: 12px; line-height: 1.7; opacity: 0.55;
+            }
+            @media only screen and (max-width: 600px) {
+                #walletHoverZone, #walletDrawer { display: none; }
+            }
+        </style>
+    </head>
+    <body>
+        <img id="totlLogo" src="/xrOS/totl-logo-rainbow.png" alt="Logo" />
+        <div id="loaderContainer">
+			<img id="loadGif" src="../img/load-site.gif" alt="Black" />
+		</div>
+        <div id="windowContainer">
+            <div id="webviewContainer">
+                <div id="backgroundOverlay"></div>
+                <img id="background" src="/xrOS/lifestyle-wallet/images/zincBackground.gif" alt="Background" />
+                <div id="appsContainer">
+                    <div class="appTile"><img id="appIcon1" src="../img/appIcon1.png" data-app="social" /><h2 id="appIconText1">Shared Browser</h2></div>
+                    <div class="appTile"><img id="appIcon2" src="../img/appIcon2.png" data-app="mediacenter" /><h2 id="appIconText2">Media Center</h2></div>
+                    <div class="appTile"><img id="appIcon3" src="../img/appIcon3.png" data-app="game" /><h2 id="appIconText3">Mini Games</h2></div>
+                    <div class="appTile"><img id="appIcon4" src="../img/appIcon4.png" data-app="developer" /><h2 id="appIconText4">Developer Tools</h2></div>
+                </div>
+            </div>
+            <div id="appsBlackout"></div>
+            <div id="appMini">
+                <iframe id="appWindowFrame" title="app" allow="autoplay; fullscreen; gamepad" allowfullscreen webkitallowfullscreen></iframe>
+                <button id="appClose" aria-label="close app">&times;</button>
+                <div id="appModule"><button id="appModMin" aria-label="minimize app"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button id="appModClose" aria-label="close app">&#10005;</button></div>
+            </div>
+            <div id="walletNotch"><img id="walletNotchIcon" src="/xrOS/activityIcon.png" /></div>
+        </div>
+        <div id="walletHoverZone"></div>
+        <div id="walletDrawer">
+            <div id="walletPlaceholder">
+                <div class="ring">$</div>
+                <h3>lifestyle wallet</h3>
+                <p>the wallet web app is on its way.<br>this drawer will slide it in when it ships.</p>
+            </div>
+            <iframe id="walletFrame" title="lifestyle wallet"></iframe>
+        </div>
+    
+    <script>
+    /* the mini keeps its relative position when the screen changes size */
+    (function(){
+        var lastW = innerWidth, lastH = innerHeight, t = null;
+        window.addEventListener('resize', function(){
+            if (t) return;
+            t = setTimeout(function(){
+                t = null;
+                var fx = lastW ? innerWidth / lastW : 1, fy = lastH ? innerHeight / lastH : 1;
+                lastW = innerWidth; lastH = innerHeight;
+                if (fx === 1 && fy === 1) return;
+                var m = document.getElementById('appMini');
+                if (!m || !m.classList.contains('mini') || !m.style.left || !m.style.top) return;
+                var r = m.getBoundingClientRect();
+                m.style.left = Math.round(r.left * fx) + 'px';
+                m.style.top = Math.round(r.top * fy) + 'px';
+            }, 120);
+        });
+    })();
+    </script>
+</body>
+    <script>
+        if (new URLSearchParams(location.search).has('embed')) document.body.classList.add('embed');
+        if (document.body.classList.contains('embed') && window.parent !== window) {
+            addEventListener('message', function(e){
+                if (e.data && e.data.totlOpenApps){
+                    document.querySelectorAll('#appsContainer img[data-app]').forEach(function(img){
+                        var tile = img.closest('.appTile');
+                        if (tile) tile.classList.toggle('is-open', e.data.totlOpenApps.indexOf(img.dataset.app) !== -1);
+                    });
+                }
+            });
+            window.parent.postMessage({ totlOpenAppsRequest: 1 }, '*');
+        }
+        const appUrls = {
+            social: "https://totl.us/apps/social-browser",
+            livetv: "https://totl.us/apps/live-tv/guide",
+            game: "https://totl.us/apps/mini-games",
+            music: "https://totl.us/apps/music-player",
+            mediacenter: "https://totl.us/apps/media-center/",
+            developer: "https://totl.us/xrOS/"
+        };
+        const miniMargin = 12;
+
+        const loaderContainer = document.getElementById("loaderContainer");
+        const totlLogo = document.getElementById("totlLogo");
+        const appMini = document.getElementById("appMini");
+        const appWindowFrame = document.getElementById("appWindowFrame");
+        const appClose = document.getElementById("appClose");
+        // every app uses the one mini window: it displays whichever app
+        // was opened last and keeps it loaded until the window is closed
+        let currentApp = null;      // app shown fullscreen right now, or null
+        let loadedApp = null;       // app loaded in the mini window, or null
+
+        loaderContainer.style.opacity = 0;
+
+        function showLoader() { loaderContainer.style.opacity = 1; }
+        function hideLoader() { loaderContainer.style.opacity = 0; }
+
+
+        function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+        function openApp(app) {
+            // inside the shell the app opens in its own shell window
+            if (document.body.classList.contains("embed") && window.parent !== window) {
+                window.parent.postMessage({ totlAppOpen: app }, "*");
+                return;
+            }
+            showLoader();
+            if (loadedApp !== app) {
+                appWindowFrame.src = appUrls[app];
+                loadedApp = app;
+            }
+            currentApp = app;
+            // open at fullscreen geometry instantly, then fade in
+            appMini.classList.add("noanim");
+            appMini.classList.add("show", "fullscreen");
+            appMini.classList.remove("mini");
+            appMini.style.left = "";
+            appMini.style.top = "";
+            void appMini.offsetWidth;
+            appMini.classList.remove("noanim");
+            appWindowFrame.style.pointerEvents = "auto";
+            totlLogo.style.opacity = 0;
+            setTimeout(hideLoader, 800);
+        }
+
+        function minimizeWindow() {
+            // drop the window into a small one at the top left; the app
+            // inside stays loaded and keeps running. an app that needs
+            // a moment before the window shrinks (live tv slides its
+            // buttons out first) asks for it through the hook below:
+            // it returns how long to wait and the shrink runs after
+            let delay = 0;
+            try {
+                const w = appWindowFrame.contentWindow;
+                if (w && typeof w.__totlBeforeMinimize === "function") delay = w.__totlBeforeMinimize() || 0;
+            } catch (e) {}
+            const shrink = () => {
+                appMini.classList.remove("fullscreen");
+                appMini.classList.add("mini");
+                appMini.style.left = miniMargin + "px";
+                appMini.style.top = miniMargin + "px";
+                // the iframe would swallow clicks meant for the mini window
+                appWindowFrame.style.pointerEvents = "none";
+            };
+            if (delay > 0) setTimeout(shrink, delay); else shrink();
+        }
+
+
+        // a dragged mini keeps its px spot: if the viewport narrows
+        // under it, pull it back inside instead of stranding it off
+        // the edge
+        window.addEventListener("resize", () => {
+            if (!appMini.classList.contains("mini")) return;
+            const w = appMini.offsetWidth, h = appMini.offsetHeight;
+            if (!w || !h) return;
+            let l = parseFloat(appMini.style.left), t = parseFloat(appMini.style.top);
+            if (!isNaN(l)) appMini.style.left = clamp(l, 0, Math.max(0, window.innerWidth - w)) + "px";
+            if (!isNaN(t)) appMini.style.top = clamp(t, 0, Math.max(0, window.innerHeight - h)) + "px";
+        });
+
+        function closeWindow() {
+            pinnedEdge = null;
+            setTimeout(function(){ if (!appMini.classList.contains("show")) appWindowFrame.src = "about:blank"; }, 480);
+            loadedApp = null;
+            appMini.classList.remove("show", "fullscreen", "mini");
+            appMini.style.left = "";
+            appMini.style.top = "";
+            if (currentApp) {
+                currentApp = null;
+                totlLogo.style.opacity = 1;
+            }
+        }
+
+        appClose.addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeWindow();
+        });
+        document.getElementById("appModMin").addEventListener("click", (e) => {
+            e.stopPropagation();
+            minimizeWindow();
+        });
+        document.getElementById("appModClose").addEventListener("click", (e) => {
+            e.stopPropagation();
+            closeWindow();
+        });
+
+        // back to apps, called by the room window's pill button:
+        // minimise the open app into its mini window, show the tile
+        // menu and the logo again
+        window.__totlAppsBack = function() {
+            minimizeWindow();
+            currentApp = null;
+            totlLogo.style.opacity = 1;
+        };
+
+        // mini window: click restores fullscreen, drag moves it, release snaps to nearest edge
+        let drag = null;
+        let pinnedEdge = null;   // edge the mini snapped to: it stays glued there on resize
+        appMini.addEventListener("pointerdown", (e) => {
+            if (e.target === appClose) return;
+            if (!appMini.classList.contains("mini")) return;
+            const r = appMini.getBoundingClientRect();
+            drag = {
+                startX: e.clientX, startY: e.clientY,
+                origLeft: r.left, origTop: r.top,
+                moved: false
+            };
+            appMini.setPointerCapture(e.pointerId);
+        });
+        appMini.addEventListener("pointermove", (e) => {
+            if (!drag) return;
+            const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+            if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+            if (!drag.moved) {
+                drag.moved = true;
+                pinnedEdge = null;
+                appMini.classList.add("dragging");
+            }
+            const w = appMini.offsetWidth, h = appMini.offsetHeight;
+            appMini.style.left = clamp(drag.origLeft + dx, 16, window.innerWidth - w - 16) + "px";
+            appMini.style.top = clamp(drag.origTop + dy, 16, window.innerHeight - h - 16) + "px";
+        });
+        appMini.addEventListener("pointerup", (e) => {
+            if (!drag) return;
+            const wasDrag = drag.moved;
+            drag = null;
+            appMini.classList.remove("dragging");
+            if (!wasDrag) {
+                // plain click: reopen fullscreen with the app last opened
+                pinnedEdge = null;
+                currentApp = loadedApp;
+                appMini.classList.remove("mini");
+                appMini.classList.add("fullscreen");
+                appMini.style.left = "";
+                appMini.style.top = "";
+                appWindowFrame.style.pointerEvents = "auto";
+                    totlLogo.style.opacity = 0;
+                return;
+            }
+        });
+        appMini.addEventListener("pointercancel", () => {
+            drag = null;
+            appMini.classList.remove("dragging");
+        });
+
+        document.querySelectorAll("#appsContainer img[data-app]").forEach((icon) => {
+            icon.addEventListener("click", () => openApp(icon.dataset.app));
+        });
+        document.querySelectorAll("#appsContainer h2").forEach((label, i) => {
+            const app = document.querySelectorAll("#appsContainer img[data-app]")[i].dataset.app;
+            label.style.cursor = "pointer";
+            label.addEventListener("click", () => openApp(app));
+            const icon = document.querySelectorAll("#appsContainer img[data-app]")[i];
+            icon.addEventListener("mouseover", () => { label.style.opacity = 0.5; });
+            icon.addEventListener("mouseout", () => { label.style.opacity = 1; });
+        });
+
+
+        // lifestyle wallet drawer: slides out when the mouse hovers the right edge
+        const walletHoverZone = document.getElementById("walletHoverZone");
+        const walletDrawer = document.getElementById("walletDrawer");
+        const walletFrame = document.getElementById("walletFrame");
+        let walletCloseTimer = null;
+        let walletProbed = false;
+        function openWalletDrawer() {
+            if (walletCloseTimer) { clearTimeout(walletCloseTimer); walletCloseTimer = null; }
+            walletDrawer.classList.add("open");
+            if (!walletProbed) {
+                walletProbed = true;
+                // when the wallet web app ships, the drawer loads it instead of the placeholder
+                fetch("lifestyle-wallet.html", { method: "HEAD" }).then((r) => {
+                    if (r.ok) {
+                        walletFrame.src = "lifestyle-wallet.html";
+                        walletFrame.addEventListener("load", () => walletDrawer.classList.add("ready"), { once: true });
+                    }
+                }).catch(() => {});
+            }
+        }
+        function scheduleCloseWalletDrawer() {
+            if (walletCloseTimer) clearTimeout(walletCloseTimer);
+            walletCloseTimer = setTimeout(() => walletDrawer.classList.remove("open"), 350);
+        }
+        walletHoverZone.addEventListener("mouseenter", openWalletDrawer);
+        walletHoverZone.addEventListener("mouseleave", scheduleCloseWalletDrawer);
+        walletDrawer.addEventListener("mouseenter", openWalletDrawer);
+        walletDrawer.addEventListener("mouseleave", scheduleCloseWalletDrawer);
+    </script>
+</html>

@@ -5007,6 +5007,15 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
   <div id="marginFrame"></div>
 <div id="appsPop"><iframe id="appsPopFrame" title="lifestyle wallet" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe></div>
 <div id="appsPinPop"><iframe id="appsPinFrame" title="apps" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe></div>
+<script>
+  /* the apps popup loads with the rest of the page, not on
+     its first hover, from the same local shared files */
+  (function(){
+    if (document.documentElement.classList.contains('embed-xrOS')) return;
+    var f = document.getElementById('appsPinFrame');
+    if (f) f.src = '/apps/?embed=1';
+  })();
+</script>
   <div id="shellBar">
     <div class="sh-avatar-ph"></div>
     <div class="sh-searchwrap-ph"></div>
@@ -7306,7 +7315,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1126</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1127</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -15625,7 +15634,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          under them no matter its z-index */
       var dl = document.getElementById('dockLayer');
       if (dl && pinPop.parentNode !== dl) dl.appendChild(pinPop);
-      if (pinPopFrame && !pinPopFrame.getAttribute('src')) pinPopFrame.setAttribute('src', 'https://totl.us/apps/?embed=1');
+      if (pinPopFrame && !pinPopFrame.getAttribute('src')) pinPopFrame.setAttribute('src', '/apps/?embed=1');
       var r = btn.getBoundingClientRect();
       var w = pinPop.offsetWidth || Math.min(430, innerWidth * .94);
       var cx = r.left + r.width / 2;
@@ -15790,4 +15799,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1126 -->
+<!-- deploy retrigger 1119-1127 -->

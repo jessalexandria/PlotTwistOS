@@ -1,0 +1,974 @@
+html, body {
+    font-family: 'Roboto', 'Helvetica', sans-serif;
+    padding: 0px;
+    margin: 0px;
+    overflow: hidden;
+    background-color: #000;
+}
+
+#clickFirst {
+    position: absolute;
+    width: 100vw;
+    height: 100vh;
+    left: 0px;
+    top: 0px;
+    overflow: hidden;
+    padding: 0px;
+    margin: 0px;
+    background-color: transparent;
+    z-index: 999;
+}
+
+#loaderContainer {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    margin: 0px;
+    padding: 0px;
+    overflow: hidden;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    background-color: #000;
+    opacity: 1;
+    transition: opacity 0.75s;
+    pointer-events: none;
+    z-index: 800;
+}
+
+#loader {
+    position: absolute;
+    height: 50vh;
+    width: 50vw;
+    top: 25vh;
+    left: 25vw;
+}
+
+#loadGif {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    top: -7.5%;
+}
+
+#windowContainer {
+    position: absolute;
+    width: 100vw;
+    height: 100vh;
+    left: 0px;
+    top: 0px;
+    overflow: hidden;
+    padding: 0px;
+    margin: 0px;
+    background-color: #000;
+    transition: opacity 0.5s;
+}
+
+body.embed #webviewContainer {
+    transition: none;
+}
+
+#webviewContainer {
+    position: absolute;
+    width: 97.5vw;
+    height: calc(100vh - 2.5vw);
+    left: 1.25vw;
+    top: 1.25vw;
+    border-radius: 20px;
+    padding: 0px;
+    margin: 0px;
+    overflow: hidden;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    z-index: 9;
+}
+
+#socialRoom {
+    position: absolute;
+    width: 97.5vw;
+    height: calc(100vh - 2.5vw);
+    right: 1.25vw;
+    top: 1.25vw;
+    border-radius: 20px;
+    padding: 0px;
+    margin: 0px;
+    overflow: hidden;
+    border: none;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    z-index: 700;
+}
+
+#browserOverlay {
+    position: absolute;
+    width: 97.5vw;
+    height: calc(100vh - 2.5vw);
+    right: 1.25vw;
+    top: 1.25vw;
+    border-radius: 20px;
+    padding: 0px;
+    margin: 0px;
+    overflow: hidden;
+    border: none;
+    cursor: pointer;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    z-index: 701;
+}
+
+#partyMode {
+    position: absolute;
+    width: 97.55vw;
+    height: calc(100vh - 2.5vw);
+    left: 1.25vw;
+    top: 1.25vw;
+    border-radius: 20px;
+    padding: 0px;
+    margin: 0px;
+    overflow: hidden;
+    border: none;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    z-index: 702;
+}
+
+#main {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    margin: 0px;
+    padding: 0px;
+    transition: left 1s, width 1s;
+    margin: 0px;
+    padding: 0px;
+    overflow: hidden;
+    -webkit-touch-callout: none; /* iOS Safari */
+    -webkit-user-select: none; /* Safari */
+     -khtml-user-select: none; /* Konqueror HTML */
+       -moz-user-select: none; /* Old versions of Firefox */
+        -ms-user-select: none; /* Internet Explorer/Edge */
+            user-select: none; /* Non-prefixed version, currently
+                                  supported by Chrome, Edge, Opera and Firefox */
+}
+
+#background {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0px;
+    padding: 0px;
+    object-fit: cover;
+    overflow: hidden;
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+    -o-user-drag: none;
+    user-drag: none;
+    opacity: 1;
+    z-index: 1;
+}
+
+#backgroundOverlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0px;
+    padding: 0px;
+    background-color: #000;
+    opacity: 0.75;
+    z-index: 3;
+}
+
+/* while an app is full screen the main page behind it fades to
+   black; when the app minimizes it fades back in, faster. once the
+   fade lands the main page stops painting entirely, so a dropped
+   layer can never flash it through the app. */
+#appsBlackout {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+    transition: opacity 0.22s ease;
+}
+/* the app window's own fade-in waits a beat, so the home is seen
+   to fade to black first and the app fades in over the black */
+#appMini.show.fullscreen {
+    transition-delay: 0.25s, 0s, 0s, 0s, 0s, 0s, 0s;
+}
+
+body:has(#appMini.fullscreen) #appsBlackout {
+    opacity: 1;
+    transition: opacity 0.45s ease;
+}
+body:has(#appMini.fullscreen) #appsContainer,
+body:has(#appMini.fullscreen) #background,
+body:has(#appMini.fullscreen) #backgroundOverlay {
+    visibility: hidden;
+    transition: visibility 0s 0.45s;
+}
+
+#appsContainer {
+    position: absolute;
+    height: 50%;
+    width: 100%;
+    top: 25%;
+    left: 0%;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 13.5vw));
+    justify-content: center;
+    align-content: center;
+    gap: 4vw 6vw;
+    box-sizing: border-box;
+    padding: 0 4vw;
+}
+
+.appTile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.7vw;
+    width: 100%;
+    min-width: 0;
+}
+
+.appTile img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    cursor: pointer;
+    transition: opacity 0.5s;
+}
+
+.appTile img:hover {
+    opacity: 0.5;
+}
+
+/* already open apps sit dimmed in the widget and
+   do not answer the mouse */
+body.embed .appTile.is-open img:hover {
+    opacity: 1;
+}
+
+.appTile h2 {
+    color: #fff;
+    text-align: center;
+    transition: opacity 0.5s;
+    font-family: Montserrat;
+    font-weight: 400;
+    font-size: 1.5vw;
+    margin: 0;
+}
+
+ #totlLogo {
+    position: absolute;
+    height: 4.2vw;
+    width: auto;
+    top: 3vh;
+    left: 2.5vw;
+    cursor: pointer;
+    z-index: 600; /* below app windows (700+) so it never sits above them */
+} 
+
+#dashboardBackground {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+#socialContainer {
+    position: absolute;
+    width: 9vw;
+    height: 75px;
+    left: 0.35vw;
+    top: 0.85vw;
+    overflow: hidden;
+    padding: 0px;
+    margin: 0px;
+    background-color: #000;
+    border-top-left-radius: 0px;
+    border-top-right-radius: 0px;
+    border-bottom-left-radius: 0px;
+    border-bottom-right-radius: 20px;
+    cursor: pointer;
+    transition: right 0.75s;
+    z-index: 999;
+}
+
+#galleryIcon {
+    position: absolute;
+    height: 60px;
+    width: 60px;
+    left: 7.5%;
+    top: 2.5%;
+    margin: 0px;
+    padding: 0px;
+    cursor: pointer;
+    /*background-color: rgba(255, 255, 255, 0.1);*/
+    /*box-shadow: 0px 10px 20px 10px rgb(0 0 0 / 15%);*/
+    /*border-radius: 999px;*/
+    /*border: solid;*/
+    /*border-width: 0px;*/
+    /*border-color: #fff;*/
+    opacity: 0.9;
+    z-index: 1000;
+}
+
+#galleryLabel {
+    position: absolute;
+    height: 50px;
+    width: 250px;
+    top: calc(2.5% + 8px);
+    left: calc(7.5% + 65px);
+    background-color: rgba(0, 0, 0, 0);
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 300;
+    font-family: Montserrat;
+    text-align: left;
+    font-size: 0.8rem;
+    line-height: 45px;
+    padding-right: 20px;
+    border-radius: 999px;
+    opacity: 1;
+    transition: opacity 0.5s;
+    z-index: 999;
+}
+
+#playIcon {
+    position: absolute;
+    height: 60px;
+    width: 60px;
+    right: 2.5%;
+    bottom: 6.5%;
+    margin: 0px;
+    padding: 0px;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0px 10px 20px 10px rgb(0 0 0 / 15%);
+    border-radius: 999px;
+    border: solid;
+    border-width: 0px;
+    border-color: #fff;
+    opacity: 0.8;
+    z-index: 5;
+}
+
+#playIconText {
+    position: absolute;
+    width: 90px;
+    left: -15px;
+    bottom: -55%;
+    font-size: 0.65rem;
+    color: #fff;
+    font-weight: 400;
+    font-family: Montserrat;
+    text-align: center;
+}
+
+#watchIcon {
+    position: absolute;
+    height: 65px;
+    width: 65px;
+    right: calc(2.5% + 90px);
+    bottom: 6.5%;
+    margin: 0px;
+    padding: 0px;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0px 10px 20px 10px rgb(0 0 0 / 15%);
+    border-radius: 999px;
+    border: solid;
+    border-width: 1px;
+    border-color: #fff;
+    opacity: 1;
+    z-index: 5;
+}
+
+#watchIconText {
+    position: absolute;
+    width: 65px;
+    bottom: -55%;
+    font-size: 0.7rem;
+    color: #fff;
+    font-weight: 400;
+    font-family: Montserrat;
+    text-align: center;
+}
+
+#dashboardBackground {
+    position: absolute;
+    width: 100%;
+    height: 102.5%;
+    left: 0px;
+    top: -2.5%;
+    overflow: hidden;
+    object-fit: cover;
+    padding: 0px;
+    margin: 0px;
+    background-color: #000;
+    border-radius: 0;
+    transition: width 0.75s, height 0.75s, top 0.75s, left 0.75s, border-radius 0.75s;
+    border: none;
+}
+
+#webview1 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    opacity: 1;
+    padding: 0px;
+    margin: 0px;
+    border: none;
+    transition: opacity 0.75s;
+}
+
+#webview2 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.75s;
+}
+
+#webview3 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.75s;
+}
+
+#webview4 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.75s;
+}
+
+#webview5 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.75s;
+}
+
+
+
+#dashboardTab {
+    position: absolute;
+    width: 97.5vw;
+    height: 96vh;
+    right: 1.25vw;
+    bottom: 2vh;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    opacity: 0;
+    z-index: 1;
+}
+
+#dashboardWebview {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+#headerTriggerWide {
+    position: absolute;
+    width: 100%;
+    height: 2vh;
+    top: 0px;
+    z-index: 11;
+}
+
+#headerTrigger {
+    position: absolute;
+    width: 20%;
+    height: 15px;
+    top: 2vh;
+    left: 40%;
+    background-color: rgba(0, 0, 0);
+    border-radius: 0px 0px 15px 15px;
+    transition: opacity 0.75s, top 1s;
+    z-index: 12;
+}
+
+#headerTriggerLine {
+    position: absolute;
+    width: 20%;
+    height: 2.5px;
+    top: 0px;
+    left: 40%;
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 99px;
+}
+
+#footerTriggerWide {
+    position: absolute;
+    width: 100%;
+    height: 4vh;
+    bottom: 0px;
+    z-index: 11;
+}
+
+#footerTrigger {
+    position: absolute;
+    width: 20%;
+    height: 15px;
+    bottom: 2vh;
+    left: 40%;
+    background-color: rgba(0, 0, 0, 0);
+    border-radius: 15px 15px 0px 0px;
+    transition: opacity 0.75s;
+    z-index: 12;
+}
+
+#footerTriggerLine {
+    position: absolute;
+    width: 20%;
+    height: 2.5px;
+    bottom: -0.75vh;
+    left: 40%;
+    background-color: rgba(255, 255, 255, 0.35);
+    border-radius: 99px;
+}
+
+#partyBar {
+    position: absolute;
+    width: 90%;
+    height: auto;
+    left: 5%;
+    bottom: -1vh;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    z-index: 90;
+}
+
+#totlRing {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    left: calc(50vw - 50px);
+    bottom: -15vh;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    z-index: 99;
+}
+
+#totlRing2 {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    left: calc(50vw - 32.5px);
+    bottom: -15vh;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    z-index: 99;
+}
+
+#headerContainer {
+    position: absolute;
+    width: 100%;
+    height: 100px;
+    top: -100px;
+    left: 0px;
+    background-color: #000;
+    transition: top 0.75s, left 0.75s;
+    /* border-radius: 0px 0px 20px 20px; */
+    z-index: 15;
+}
+
+#dashboardHeaderContainer {
+    position: absolute;
+    width: 100%;
+    height: 100px;
+    background-color: #000;
+    transition: top 0.75s, left 0.75s;
+}
+
+#backIcon {
+    width: 30px;
+    height: 30px;
+    bottom: 22px;
+    left: 2.5vw;
+    /* opacity: 0.3; */
+    opacity: 0.75;
+}
+
+#nextIcon {
+    width: 30px;
+    height: 30px;
+    bottom: 22px;
+    left: calc(5vw + 30px);
+    /* opacity: 0.3; */
+    opacity: 0.75;
+}
+
+#refreshIcon {
+    width: 30px;
+    height: 30px;
+    bottom: 22px;
+    left: calc(7.5vw + 60px);
+    opacity: 0.75;
+}
+
+#searchBar {
+    position: absolute;
+    width: 60%;
+    height: 45px;
+    bottom: 11.5px;
+    left: calc(10vw + 90px);
+    background-color: transparent;
+    border: solid;
+    border-width: 1px;
+    border-radius: 99px;
+    border-color: #555;
+    transition: top 0.5s;
+    padding-left: 17.5px;
+    outline: none;
+    color: #fff;
+}
+
+#profileNav {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 99px;
+    object-fit: cover;
+    top: 22.5px;
+    right: 22.5px;
+}
+
+#tabTrigger {
+    position: absolute;
+    width: 1.25vw;
+    height: 100%;
+    left: 0px;
+    background-color: #000;
+    z-index: 11;
+}
+
+#tabNotch {
+    position: absolute;
+    width: 15px;
+    height: 10%;
+    top: 45%;
+    left: 1.25vw;
+    background-color: rgba(0, 0, 0);
+    border-radius: 0px 15px 15px 0px;
+    transition: opacity 0.75s, left 0.75s;
+    z-index: 999;
+}
+
+#tabNotchIcon {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    left: -15px;
+    top: 28.5%;
+    opacity: 1;
+}
+
+#tabContainer {
+    position: absolute;
+    width: 20vw;
+    height: 100vh;
+    left: -20vw;
+    transition: top 0.75s, left 0.75s, right 0.75s, bottom 0.75s;
+    pointer-events: auto;
+    background-color: #000;
+    overflow-x: none;
+    overflow-y: auto;
+}
+
+#tabContainer::-webkit-scrollbar {
+    display: none;
+  }
+
+#tabBackground {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+#topTab {
+    position: fixed;
+    width: 20vw;
+    height: auto;
+    object-fit: cover;
+    transition: top 0.75s;
+    z-index: 99;
+}
+
+.idleTab {
+    position: absolute;
+    width: 15vw;
+    height: 10vw;
+    left: 2.5vw;
+    border-radius: 1vw;
+    object-fit: cover;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: border 0.75s, border-width 0.75s, border-color 0.75s, left 0.25s;
+    z-index: 3;
+}
+
+/* #idleTab1 {
+    top: calc(2.5vw + 50px);
+    pointer-events: auto;
+    border: solid;
+    border-width: 6px;
+    border-color: rgb(63, 0, 181);
+    left: calc(2.5vw - 6px);
+}
+
+#idleTab2 {
+    top: calc(10vw + 5vw + 50px);
+    pointer-events: auto;
+    border: none;
+    border-width: 0px;
+    border-color: rgb(0, 0, 0);
+    left: 2.5vw;
+}
+
+#idleTab3 {
+    top: calc(20vw + 7.5vw + 50px);
+    pointer-events: auto;
+    border: none;
+    border-width: 0px;
+    border-color: rgb(0, 0, 0);
+    left: 2.5vw;
+}
+
+#idleTab4 {
+    top: calc(30vw + 10vw + 50px);
+    pointer-events: auto;
+    border: none;
+    border-width: 0px;
+    border-color: rgb(0, 0, 0);
+    left: 2.5vw;
+}
+
+#idleTab5 {
+    top: calc(40vw + 12.5vw + 50px);
+    pointer-events: auto;
+    border: none;
+    border-width: 0px;
+    border-color: rgb(0, 0, 0);
+    left: 2.5vw;
+    padding-bottom: 2.5vh;
+} */
+
+#activityTrigger {
+    position: absolute;
+    width: 1.25vw;
+    height: 85%;
+    top: 0%;
+    right: 0px;
+    background-color: #000;
+    z-index: 9998;
+}
+
+#activityNotch {
+    position: absolute;
+    width: 15px;
+    height: 10%;
+    top: 42.5%;
+    right: 1.25vw;
+    background-color: rgba(0, 0, 0);
+    border-radius: 15px 0px 0px 15px;
+    transition: opacity 0.75s, right 0.75s;
+    z-index: 9999;
+}
+
+#activityNotchIcon {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    right: -15px;
+    top: 28.5%;
+    /* opacity: 0.3; */
+    opacity: 0.7;
+}
+
+#activityCenter {
+    position: absolute;
+    width: 45vh;
+    height: 100vh;
+    top: 2vh;
+    right: -45vw;
+    padding: 0px;
+    margin: 0px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    object-fit: cover;
+    transition: bottom 0.75s, right 0.75s;
+    z-index: 99999;
+}
+
+#activityFrame {
+    position: absolute;
+    width: 97.6%;
+    height: 95.125%;
+    top: 2%;
+    right: 1.2%;
+    padding: 0px;
+    margin: 0px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    object-fit: cover;
+    transition: bottom 0.75s, right 0.75s;
+    z-index: 99999;
+}
+
+#browseButton {
+    position: absolute;
+    width: auto;
+    height: 40px;
+    right: 22.5px;
+    bottom: 17.5px;
+    cursor: pointer;
+    opacity: 1;
+    z-index: 2;
+}
+
+#browseButtonDashboard {
+    position: absolute;
+    width: auto;
+    height: 50px;
+    right: 18.5px;
+    bottom: 12.5px;
+    cursor: pointer;
+    opacity: 1;
+    z-index: 2;
+}
+
+#socialBrowseBubble {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    left: 1.25vw;
+    top: 25vh;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    /* transition: top 0.01s, left 0.01s, right 0.01s, bottom 0.01s; */
+    transition: top 0.75s, left 0.75s, right 0.75s, bottom 0.75s;
+    z-index: 99;
+}
+
+#browseIcon {
+    position: absolute;
+    width: 80%;
+    height: 80%;
+    top: 10%;
+    left: 10%;
+    z-index: 2;
+}
+
+#activityBackground {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#topBar {
+    position: absolute;
+    width: 100%;
+    height: 50px;
+    top: 0px;
+    z-index: 2;
+}
+
+#bottomBar {
+    position: absolute;
+    width: 100%;
+    height: 50px;
+    bottom: 0px;
+    z-index: 2;
+}
+
+.icon {
+    position: absolute;
+    cursor: pointer;
+}
+
+#homeIcon {
+    width: 40px;
+    height: 40px;
+    left: calc(16.5% - 40px);
+    bottom: 23.5px;
+}
+
+#exploreIcon {
+    width: 40px;
+    height: 40px;
+    left: calc(33% - 40px);
+    bottom: 22.5px;
+}
+
+#captureIcon {
+    width: 55px;
+    height: 55px;
+    left: calc(50% - 35px);
+    bottom: 17.5px;
+}
+
+#walletIcon {
+    width: 40px;
+    height: 40px;
+    right: calc(35% - 40px);
+    bottom: 22.5px;
+}
+
+#profileIcon {
+    width: 40px;
+    height: 40px;
+    right: calc(16.5% - 40px);
+    bottom: 22.5px;
+}
+
+@media only screen and (max-width: 600px) {
+    
+    #activityTrigger {
+        display: none;
+    }
+    
+    #activityNotch {
+        display: none;
+    }
+    
+    #activityNotchIcon {
+        display: none;
+    }
+    
+    #activityCenter {
+        display: none;
+    }
+
+}
+
+/* full screen: the vw sizing runs away, pull icons and labels back a bit */
+@media only screen and (min-width: 1280px) {
+    #appsContainer { grid-template-columns: repeat(4, minmax(0, 11.5vw)); gap: 3.4vw 5vw; }
+    .appTile h2 { font-size: 17px; }
+}
+
+/* embed (the dock popup widget): labels sized to the small tiles,
+   one line, normal app label proportion */
+body.embed .appTile h2 { font-size: 9px !important; white-space: nowrap; letter-spacing: -.2px; line-height: 1.3; }
+body.embed #appsContainer { grid-template-columns: repeat(4, minmax(0, 21%)); gap: 2.4vw 1.5vw; padding: 0 1vw; }
+body.embed #backgroundOverlay { opacity: .58; }
+body.embed .appTile img { width: 71%; }
+body.embed .appTile { gap: 1.9vw; }
