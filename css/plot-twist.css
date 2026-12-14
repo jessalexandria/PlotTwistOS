@@ -1,0 +1,458 @@
+/* Plot Twist shell (theme0 / os-shell) — CSS for zinc integration.
+   Source (READ ONLY, not edited): ~/workspace/repos/totl-cyberdeck/xros/home/index.html
+   Pulled verbatim from source lines (main <style> 20-2253, <style id="osThemesStyle"> 2263-2961,
+   inline <style> 3071-3104), except url(...) rewrites noted below:
+     - #frame geometry                 : 429-438  (base + html:not(.is-zinc) inset 1.25vw / radius 20px)
+     - #frame small-screen full-bleed  : 845-853  (whole @media block kept verbatim; only the #frame line is shell)
+     - #xrosWindow geometry (apps-window / webview pane) : 648-686
+     - os-shell hides room chrome      : 2284-2288
+     - footerTriggerWide while picker up : 2292
+     - footerTrigger z-index (os-shell in list) : 2297-2300
+     - #deskSelBox + os-shell colour   : 2565-2566
+     - #avatarSwitchBtn hidden on os-shell : 2638
+     - #deskWidgets + .dw-*            : 2665-2688
+     - theme 0 shell block             : 2689-2929  (#shellBg, #plotLogo, #shellBar, .sh-*,
+                                          #shellDeskIcons, .sh-desk-ic, #profileSelect, .ps-*,
+                                          .ps-window, #psXrosFrame, #uniWindow, .uni-*,
+                                          plus #frame os-shell overrides at 2802/2806/2829-2830
+                                          and html.is-zinc overrides at 2831/2837/2899)
+     - #themePanel / .tp-* (inline <style>) : 3071-3104
+   url(...) rewrites (file paths -> ./images/<filename>; data: URIs untouched):
+     - partyBar.png  -> ./images/partyBar.png   (#shellBar background, line 2702)
+     - sh-avatar.jpg -> ./images/sh-avatar.jpg  (.sh-avatar background, line 2744)
+     - uni-collage.jpg -> ./images/uni-collage.jpg (.uni-stage background, line 2920)
+     - #shellBg hex-pattern background (line 2692) is an inline data:image/svg+xml URI — kept as-is, no file.
+   Image filenames referenced by this CSS: partyBar.png, sh-avatar.jpg, uni-collage.jpg
+   (HTML image files are listed in pt-shell.html: plot-logo.png, xros-logo.png,
+   totlRing.png, files.png, media.png, tv.png, spotify.png.)
+   Deliberately skipped:
+     - Everything else in the two main <style> blocks: room chrome, other OS
+       themes (win7/leopard/xbox/ps3/retrOS), library (#appLauncher — only its
+       geometry comment at 1004-1005 cites the same 16px border / 36px radius
+       as .ps-window), wallet drawer, chat, verse, app dock, #ps3Profile .ps-dot
+       (line 2495, PS3 theme, not the picker), retrOS DePixel @font-face (2561).
+     - #footerTrigger rules at 2710-2714 / 2820-2825 ARE included: they are in
+       the shell block and the dock trigger is disabled on the shell per the
+       comment at 2705-2707, but zinc may need them if it re-enables the trigger.
+     - .sh-tile / .sh-clock rules (2748-2762) ARE included although no .sh-tile
+       element exists in the current HTML (legacy dock tiles); kept so the
+       port does not lose them if zinc reuses them.
+     - body.os-shell.ps-minimized #frame inset-shadow frame rule is at 2830:
+       box-shadow: 0 24px 80px rgba(0,0,0,.6), inset 0 0 0 16px #000 !important;
+       border-radius: 36px !important. (The .ps-window itself carries the same
+       16px border / 36px radius at 2833-2836; html.is-zinc .ps-window at 2837
+       removes both for zinc.)
+     - Selectors still say body.os-shell / html.is-zinc / html:not(.is-zinc):
+       in zinc, put class="os-shell" (and is-zinc on <html>) on the shell host
+       so these rules apply unchanged; or re-scope them to #ptShell.
+     - No JS included. Body classes that drive these rules (os-shell,
+       ps-minimized, ps-avatars, profile-done, dock-up, xros-window-open,
+       xros-full-open) are toggled by source JS, out of scope here.
+*/
+
+/* --- #frame geometry — source 429-438 --- */
+  /* ---------- inset app frame (like totl.us/xrOS) ---------- */
+  #frame{ position:fixed; top:0; right:0; width:100vw; height:100vh;
+    border-radius:0; overflow:hidden; background:var(--bg);
+    transform:translateZ(0); /* contain fixed descendants */
+    transition:transform var(--wallet-motion);
+    box-shadow:0 24px 80px rgba(0,0,0,.6); }
+  /* non-zinc browsers: inset frame + wallet drawer tab (default) */
+  /* inset frame + wallet drawer */
+  html:not(.is-zinc) body #frame{ top:1.25vw; right:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw);
+    border-radius:20px; }
+
+/* --- #frame small-screen full-bleed — source 845-853 (whole @media kept verbatim; only #frame is shell) --- */
+  @media (max-width:760px){
+    #chess-panel{ width:calc(100vw - 32px); bottom:12px; }
+    #appsBtn{ display:none; }
+    #walletHoverZone, #walletDrawer, #walletNotch{ display:none; }
+    #chatPanel{ display:none; }
+    #verseWindow{ width:auto; height:auto; }
+    #frame{ top:0; right:0; width:100vw; height:100vh; border-radius:0; }
+    #partyBar{ bottom:0; } /* full-bleed frame: its bottom IS the screen bottom */
+  }
+
+/* --- #xrosWindow geometry (apps-window webview pane) — source 648-686 --- */
+  #xrosWindow{ position:fixed; z-index:200000; inset:0; overflow:hidden;
+    background:#0b0b14; border:0; border-radius:0;
+    box-shadow:none; opacity:0; pointer-events:none;
+    transition:opacity .3s ease, left .45s cubic-bezier(.22,1,.36,1), top .45s cubic-bezier(.22,1,.36,1),
+      width .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1),
+      transform .45s cubic-bezier(.22,1,.36,1), border-radius .45s ease,
+      translate var(--wallet-motion); }
+  #xrosWindow.open{ opacity:1; pointer-events:auto; }
+  /* the wallet push, like #frame and the library: when the wallet
+     drawer opens this window slides left by the same --wallet-push
+     and slides back on close, in the mini and the contained full
+     state alike. the push rides the CSS translate property, NOT
+     transform: the window's own code owns its inline transform
+     (the mini's scale(.96) entrance pop, cleared on the drag and
+     on every minimize/maximize path, alongside inline left/top
+     geometry), and translate composes with that transform instead
+     of overriding or being overridden by it, so the two never
+     fight. it animates on the shared --wallet-motion timing via
+     the transition list above, matching the frame's slide. */
+  body.wallet-open #xrosWindow{ translate:calc(-1 * var(--wallet-push, 0px)) 0; }
+  /* non-zinc browsers: the full screen state is contained in the
+     room frame's window constraints, exactly like the library: same
+     inset, same radius, clipped the same way, so black padding
+     surrounds it. the mini state is inline geometry and excluded.
+     inside zinc the frame is full bleed, so the window keeps the
+     base inset 0 there. */
+  html:not(.is-zinc) body #xrosWindow{ top:16px; right:16px; left:auto; bottom:auto;
+    width:calc(100vw - 32px); height:calc(100vh - 32px); border-radius:20px; }
+  /* small screens: the frame goes full bleed, so does this window */
+  @media (max-width:760px){
+    html:not(.is-zinc) body #xrosWindow{ top:0; right:0; left:0; bottom:0;
+      width:100vw; height:100vh; border-radius:0; }
+  }
+  /* on plot twist the fullscreen apps window gets a black frame
+     instead of the desktop showing through its margin */
+  body.os-shell.xros-full-open #xrosWindow{ box-shadow:0 0 0 16px #000; }
+  #xrosWindow.mini{ border-radius:16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.65), inset 0 0 0 1px rgba(150,120,255,.45); }
+  #xrosWindow iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+/* --- os-shell hides room chrome — source 2284-2288 --- */
+/* theme 0 (plot twist shell): the room chrome and the app dock are
+   replaced by the shell bar, the pattern and the logo */
+body.os-shell #totlLogo, body.os-shell #themeToggle, body.os-shell #lockClock,
+body.os-shell #muteBtn, body.os-shell #fsBubble, body.os-shell #joinServerBtn,
+body.os-shell #appsBtn, body.os-shell #xrBtn, body.os-shell #appDockWrap{ display:none !important; }
+
+/* --- footerTriggerWide while picker up — source 2292 --- */
+body.os-shell:not(.profile-done):not(.ps-minimized) #footerTriggerWide{ display:none !important; }
+
+/* --- footerTrigger z-index — source 2297-2300 --- */
+body.os-win7 #footerTriggerWide, body.os-leopard #footerTriggerWide,
+body.os-ps3 #footerTriggerWide, body.os-shell #footerTriggerWide, body.os-retros #footerTriggerWide{ z-index:10008; }
+body.os-win7 #footerTrigger, body.os-leopard #footerTrigger,
+body.os-ps3 #footerTrigger, body.os-shell #footerTrigger, body.os-retros #footerTrigger{ z-index:10009; }
+
+/* --- #deskSelBox — source 2565-2566 (os-shell colour only; win7/leopard lines 2567-2568 skipped) --- */
+#deskSelBox{ position:absolute; display:none; z-index:100; pointer-events:none; }
+body.os-shell #deskSelBox{ background:rgba(60,199,254,.406); }
+
+/* --- #avatarSwitchBtn hidden on os-shell — source 2638 --- */
+body.os-win7 #avatarSwitchBtn, body.os-leopard #avatarSwitchBtn, body.os-shell #avatarSwitchBtn, body.os-retros #avatarSwitchBtn{ display:none !important; }
+
+/* --- #deskWidgets + .dw-* — source 2665-2688 --- */
+/* desktop widgets: transparent clock, calendar and weather, top right
+   on theme 1 and theme 2 only */
+#deskWidgets{ display:none; position:fixed; right:16px; top:16px; z-index:10005;
+  flex-direction:column; gap:10px; width:218px; pointer-events:none; }
+body.os-win7 #deskWidgets, body.os-leopard #deskWidgets{ display:flex; }
+body.os-shell.ps-minimized #deskWidgets{ display:flex; }
+body.os-shell:not(.ps-minimized) #deskWidgets{ display:none !important; }
+body.os-leopard #deskWidgets{ top:calc(1.25vw + 33px); }
+html.is-zinc body.os-leopard #deskWidgets{ top:33px; }
+.dw{ background:rgba(10,16,28,.30); border:1px solid rgba(255,255,255,.28);
+  border-radius:14px; padding:10px 12px; color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.45);
+  font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; }
+.dw-time{ font-size:34px; font-weight:200; line-height:1.05; }
+.dw-date{ font-size:12.5px; opacity:.92; margin-top:3px; }
+.dw-cal-head{ font-size:13px; font-weight:600; margin-bottom:6px; }
+.dw-cal-grid{ display:grid; grid-template-columns:repeat(7, 1fr); gap:2px;
+  font-size:11px; text-align:center; }
+.dw-cal-dow{ opacity:.65; font-weight:600; padding:1px 0; }
+.dw-cal-day{ padding:1px 0; border-radius:6px; }
+.dw-cal-day.today{ background:rgba(255,255,255,.85); color:#16283f; font-weight:700;
+  text-shadow:none; }
+.dw-wx-main{ font-size:29px; font-weight:200; line-height:1.1; }
+.dw-wx-sub{ font-size:12.5px; opacity:.92; margin-top:3px; }
+
+/* --- theme 0: plot twist shell — source 2689-2929 --- */
+/* ================= theme 0: plot twist shell ================= */
+/* hex pattern over the dark hall + the embossed logo, shell only */
+#shellBg{ display:none; position:absolute; inset:0; z-index:2; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='8' fill='none' stroke='%2323262e' stroke-width='1.3'/%3E%3C/svg%3E");
+  background-size:28px 28px; }
+body.os-shell #shellBg{ display:block; }
+#plotLogo{ position:absolute; left:50%; top:45%; transform:translate(-50%,-50%);
+  width:min(64vw, 920px); user-select:none; pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 66% 62% at 50% 47%, #000 58%, transparent 79%);
+  mask-image:radial-gradient(ellipse 66% 62% at 50% 47%, #000 58%, transparent 79%); }
+/* the shell bar: profile, add, home, browser search, tiles */
+#shellBar{ display:none; position:absolute; left:0; right:0; bottom:0; height:100px; z-index:9600;
+  box-sizing:border-box; align-items:center; gap:16px; padding:6px 20px 18px;
+  background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('./images/partyBar.png') center bottom / 100% 100px no-repeat;
+  font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#e8e8ea;
+  transition:transform .45s ease; }
+/* the dock is the bottom shadow itself: partyBar.png as its backdrop,
+   transparent so the shadow is the bar. it is always visible now,
+   no sliding in or out and no bottom trigger. */
+
+body.os-shell #shellBar{ transform:translateY(0); }
+body.os-shell #footerTrigger, body.os-shell #footerTriggerLine, body.os-shell #footerTriggerWide{ display:none !important; }
+body.os-shell.dock-up #shellBar, body.os-shell.ps-minimized #shellBar{ transform:translateY(0) !important; }
+body.os-shell #footerTrigger{ position:fixed; bottom:0; left:0; width:100%; height:40px; }
+  body.os-shell #footerTriggerWide{ bottom:0; }
+body.os-shell #footerTriggerLine{ width:5%; left:47.5%; bottom:3.25vh; }
+body.ps-avatars #shellBar{ transform:translateY(100%) !important; }
+/* windows style date and time on the far right of the dock */
+.sh-datetime{ display:flex; flex-direction:column; align-items:flex-end; justify-content:center; line-height:1.25; flex:none; padding:0 6px; }
+.sh-datetime #shTime{ font-size:15px; font-weight:600; color:#fff; }
+.sh-datetime #shDate{ font-size:12px; color:rgba(255,255,255,.75); }
+/* dock controls: audio + fullscreen toggles (right, by the clock) and the
+   join server pill (left, by the avatar). same liquid glass as the room
+   toggles, sized to the dock. */
+.sh-ctrl{ position:relative; width:38px; height:38px; border-radius:50%; flex:none; cursor:pointer;
+  display:grid; place-items:center; padding:0; color:#fff;
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); }
+.sh-ctrl:hover{ background:rgba(255,255,255,.15); }
+.sh-ctrl svg{ width:20px; height:20px; }
+.sh-ctrl .mb-off{ display:none; }
+.sh-ctrl.muted .mb-on{ display:none; }
+.sh-ctrl.muted .mb-off{ display:block; }
+.sh-tray{ display:flex; gap:8px; align-items:center; flex:none; margin-right:-8px; }
+/* plot twist desktop icons, left side like windows */
+#shellDeskIcons{ display:none; position:absolute; left:16px; top:16px; z-index:5; flex-direction:column; gap:18px; }
+body.os-shell #shellDeskIcons{ display:flex; }
+.sh-desk-ic{ display:flex; flex-direction:column; align-items:center; gap:6px; width:84px; background:none; border:0; cursor:pointer; padding:6px 2px; border-radius:8px; }
+.sh-desk-ic:hover{ background:rgba(255,255,255,.12); }
+.sh-desk-ic img{ width:48px; height:48px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+.sh-desk-ic span{ font-size:12px; color:#fff; text-align:center; text-shadow:0 1px 3px rgba(0,0,0,.8); line-height:1.2; }
+body.os-shell #shellBar{ display:flex; }
+.sh-avatar{ position:absolute; left:20px; bottom:34px; z-index:9600; display:none;
+  width:44px; height:44px; border-radius:50%; cursor:pointer;
+  background:url('./images/sh-avatar.jpg') center/cover;
+  border:0; padding:0; }
+body.os-shell .sh-avatar{ display:block; }
+.sh-avatar-ph{ width:44px; height:44px; flex:none; }
+.sh-tile{ height:50px; border-radius:11px; flex:none; cursor:pointer;
+  background:linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.16); color:#e8e8ea;
+  display:grid; place-items:center; font-family:inherit; }
+.sh-tile{ width:50px; flex-direction:column; gap:0; line-height:1.05; }
+.sh-tile svg{ width:21px; height:21px; }
+.sh-tile .sh-t1{ font-size:12px; font-weight:300; opacity:.85; }
+.sh-tile .sh-t2{ font-size:17px; font-weight:300; }
+.sh-tile .sh-clock{ width:40px; height:40px; }
+.sh-clock-face{ fill:rgba(255,255,255,.06); stroke:rgba(255,255,255,.75); stroke-width:1.4; }
+.sh-clock-tick{ stroke:rgba(255,255,255,.6); stroke-width:1.2; stroke-linecap:round; }
+.sh-clock-h{ stroke:#fff; stroke-width:2.4; stroke-linecap:round; }
+.sh-clock-m{ stroke:#fff; stroke-width:1.8; stroke-linecap:round; }
+.sh-clock-s{ stroke:#e8b4b4; stroke-width:1; stroke-linecap:round; }
+.sh-clock-pin{ fill:#fff; }
+.sh-searchwrap{ display:none; }
+.sh-searchwrap{ position:absolute; left:80px; bottom:30px; z-index:9600;
+  width:150px; height:52px; border-radius:999px; align-items:center;
+  background:rgba(0,0,0,.45); border:1px solid rgba(255,255,255,.13); padding:0 14px; }
+body.os-shell .sh-searchwrap{ display:flex; }
+body.os-shell:not(.ps-minimized) .sh-searchwrap{ display:none; }
+.sh-searchwrap-ph{ flex:0 0 150px; height:52px; }
+#shJoinBar{ position:absolute; left:80px; bottom:30px; z-index:9600; display:none;
+  width:140px; height:48px; border-radius:999px; padding:0;
+  align-items:center; justify-content:center;
+  background:rgba(32,8,58,.55);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5); backdrop-filter:blur(14px) saturate(1.5);
+  border:2px solid #c084fc;
+  box-shadow:0 0 12px rgba(192,132,252,.6), 0 0 30px rgba(168,85,247,.3),
+    inset 0 0 10px rgba(168,85,247,.25);
+  color:#fff; font-family:inherit; font-size:16px; font-weight:700; letter-spacing:.4px;
+  text-shadow:0 0 6px rgba(216,180,254,.7);
+  cursor:pointer; }
+body.os-shell:not(.ps-minimized) #shJoinBar{ display:flex; animation:shJoinFade .4s ease; }
+@keyframes shJoinFade{ from{ opacity:0; transform:scale(.94); } to{ opacity:1; transform:scale(1); } }
+.sh-searchwrap input{ background:none; border:0; outline:0; color:#fff; width:100%;
+  font-family:inherit; font-size:16.5px; font-weight:300; }
+.sh-searchwrap input::placeholder{ color:rgba(255,255,255,.42); }
+.sh-spacer{ flex:1; }
+/* profile picker: the page opens here */
+#profileSelect{ display:none; position:absolute; inset:0; z-index:9500; pointer-events:none; }
+body.os-shell #profileSelect{ display:block; }
+/* the avatar module opens from any theme (the edit avatar button lives
+   on themes where the avatar shows), so it is not shell-gated */
+body.ps-avatars:not(.profile-done) #profileSelect{ display:block; }
+body.ps-avatars:not(.profile-done) #totlLogo, body.ps-avatars:not(.profile-done) #shAvatar{ display:none !important; }
+body.ps-avatars:not(.profile-done) #shJoinBar, body.ps-avatars:not(.profile-done) .sh-searchwrap{ display:none !important; }
+.ps-logo{ position:absolute; top:3vh; left:2.5vw; height:45px; width:auto; z-index:5; display:none;
+  mix-blend-mode:screen; filter:drop-shadow(0 2px 8px rgba(0,0,0,.9)); }
+body.ps-avatars:not(.profile-done) .ps-logo{ display:block; }
+/* while the picker is up the universal window sits behind the room
+   frame (and the picker inside it): #frame always carries a
+   translateZ(0) stacking context, so the frame itself needs the
+   lift, not just the picker */
+body.os-shell:not(.profile-done) #frame{ z-index:9500; }
+/* the avatar module shows above everything (her word 2026-11-23):
+   lift the whole frame over the /apps, universal and wallet windows,
+   but keep the xrOS logo visible above the module */
+body.ps-avatars #frame{ z-index:300000 !important; }
+html body.ps-avatars #totlLogo{ display:block !important; top:30px !important; left:30px !important; }
+/* totl ring as a home button in the centre of the plot twist dock:
+   bigger like before, and it slides in and out with the dock on the
+   same .45s transform instead of popping */
+body.os-shell #totlRing{ display:none !important; }
+.sh-ring-btn{ position:relative; width:44px; height:44px; border-radius:50%; border:0; padding:0;
+  background:none; cursor:pointer; flex:none; display:grid; place-items:center;
+  transition:transform .2s ease; }
+.sh-ring-btn img{ width:44px; height:44px; border-radius:50%; display:block; }
+
+/* dock trigger on the shell: the original thin line floating slightly
+   above the xrOS window edge; it fades out as the dock slides in and
+   fades back in as the dock slides out */
+body.os-shell #footerTrigger{ opacity:1 !important; transition:opacity .45s ease; }
+body.os-shell.dock-up #footerTrigger{ opacity:0 !important; pointer-events:none; }
+/* plot twist + apps window open: no bottom trigger, the dock is already
+   showing. on xrOS itself the trigger stays visible to open the dock */
+body.os-shell.xros-window-open #footerTrigger, body.os-shell.xros-window-open #footerTriggerLine{ opacity:0 !important; pointer-events:none !important; }
+body.os-shell #footerTriggerWide{ display:none !important; }
+/* window to the edges: the room frame itself is full bleed on the
+   plot twist shell, and inside the embedded xrOS copy, so no
+   1.25vw inset survives on either layer */
+html body.os-shell #frame{ top:0 !important; right:0 !important; width:100vw !important; height:100vh !important; border-radius:0 !important; }
+body.os-shell.ps-minimized #frame{ box-shadow:0 24px 80px rgba(0,0,0,.6), inset 0 0 0 16px #000 !important; border-radius:36px !important; }
+html.embed-xrOS body #frame{ top:0 !important; right:0 !important; width:100vw !important; height:100vh !important; border-radius:0 !important; }
+body.os-shell:not(.profile-done) #uniWindow{ z-index:9000; }
+.ps-window{ position:absolute; left:0; right:0; top:0; bottom:0; pointer-events:auto;
+  border-radius:36px; overflow:hidden; display:flex; flex-direction:column; align-items:stretch;
+  background:radial-gradient(120% 130% at 50% 30%, #26262b 0%, #141416 46%, #0c0c0e 100%);
+  border:16px solid #000; box-shadow:none; box-sizing:border-box; }
+html.is-zinc .ps-window{ border:0; border-radius:0; }
+/* the window is full screen with no header and no dots: it holds the
+   whole xrOS in an iframe, or the avatar ring in avatar view. the plot
+   twist dock stays below it. the dock avatar button minimizes it and
+   grows it back */
+.ps-body{ flex:1; position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+#psXrosFrame{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#0c0c0e; }
+body.ps-avatars #psXrosFrame{ display:none; }
+body.os-shell:not(.ps-avatars) .ps-title,
+body.os-shell:not(.ps-avatars) .ps-ring{ display:none; }
+body:not(.os-shell) .ps-window{ bottom:12px; }
+.ps-window.minimized{ display:none; }
+body.ps-minimized #profileSelect{ pointer-events:none; }
+/* minimized: the dock avatar button carries a breathing outline,
+   the window shrinks into it and grows back out of it */
+@keyframes psAvatarBreathe{
+  0%,100%{ box-shadow:0 0 0 2px rgba(255,255,255,.5), 0 0 6px 1px rgba(255,255,255,.32); }
+  50%{ box-shadow:0 0 0 2px rgba(255,255,255,.95), 0 0 22px 7px rgba(255,255,255,.6); } }
+body.ps-minimized #shAvatar{ animation:none; }
+.ps-title{ font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; font-weight:200;
+  font-size:min(2.9vw, 46px); color:#f2f2f3; letter-spacing:.01em; margin-bottom:2.5vh; }
+/* sonic adventure character select: the seven theme icons ring a
+   centre avatar that changes with the mouse highlight */
+.ps-ring{ position:relative; width:min(72vh, 90vw); height:min(72vh, 90vw); flex:none; transition:width .3s ease, height .3s ease; }
+.ps-prof{ position:absolute; left:50%; top:50%; background:none; border:0; cursor:pointer; padding:0;
+  font-family:inherit; transform:translate(-50%,-50%); }
+.ps-prof .ps-ic{ width:min(7.5vw, 110px); height:min(7.5vw, 110px); border-radius:50%; display:grid; place-items:center;
+  background:rgba(255,255,255,.08); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.18); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+  transition:transform .15s, border-color .15s, box-shadow .15s; }
+.ps-prof:hover .ps-ic, .ps-prof.hot .ps-ic{ transform:scale(1.12); border-color:#c084fc;
+  box-shadow:0 14px 34px rgba(0,0,0,.55), 0 0 0 3px rgba(192,132,252,.55), 0 0 26px rgba(192,132,252,.5), 0 0 44px rgba(168,85,247,.4); }
+.ps-prof svg{ width:56%; height:56%; }
+.ps-prof .ps-name{ display:block; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+  margin-top:8px; white-space:nowrap; color:rgba(255,255,255,.66); font-size:12.5px; font-weight:300; }
+.ps-prof:hover .ps-name, .ps-prof.hot .ps-name{ color:rgba(255,255,255,.95); }
+.ps-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:58%; aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0.6vh;
+  text-align:center; pointer-events:none; }
+.ps-center-ic{ width:92%; aspect-ratio:1; position:relative; }
+.ps-center-ic::after{ content:''; position:absolute; left:50%; bottom:6%; transform:translateX(-50%);
+  width:58%; height:6%; border-radius:50%; pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(255,255,255,.30), rgba(255,255,255,.06) 55%, transparent 75%);
+  box-shadow:0 0 24px rgba(160,200,255,.25); }
+.ps-center-svg{ position:absolute; inset:0; display:grid; place-items:center; }
+.ps-center-svg svg{ width:62%; height:62%; }
+#psCenterCanvas{ position:absolute; inset:0; width:100%; height:100%; }
+.ps-center-ic.has-3d .ps-center-svg{ display:none; }
+.ps-center-name{ color:#fff; font-weight:800; font-size:min(2.2vw, 32px); letter-spacing:.04em; white-space:nowrap;
+  text-shadow:0 2px 18px rgba(0,0,0,.7), 0 0 26px rgba(120,170,255,.35); }
+@keyframes psPop{ 0%{ transform:scale(.86); opacity:.4; } 100%{ transform:scale(1); opacity:1; } }
+.ps-center.pop .ps-center-ic, .ps-center.pop .ps-center-name{ animation:psPop .22s ease-out; }
+/* universal window: an /apps window derivative with the media menu */
+#uniWindow{ display:none; position:fixed; z-index:180000; left:50%; top:45%;
+  transform:translate(-50%,-50%); width:min(1180px, 94vw); height:min(720px, calc(100vh - 2.5vw - 102px));
+  border-radius:16px; overflow:hidden; flex-direction:column;
+  background:linear-gradient(160deg, #17171a, #0e0e10);
+  border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
+  font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
+#uniWindow.open{ display:flex; }
+#uniWindow.minimized{ display:none; }
+#uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
+html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
+#uniWindow.mini{ width:520px; height:340px; }
+.uni-head{ height:40px; flex:none; display:flex; align-items:center; gap:10px;
+  padding:0 12px; cursor:grab; user-select:none; }
+.uni-head .uni-q{ font-size:13px; font-weight:300; color:rgba(255,255,255,.55);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.uni-dots{ margin-left:auto; display:flex; gap:8px; }
+.uni-dots button{ width:15px; height:15px; border-radius:50%; border:0; cursor:pointer; padding:0; }
+.uni-dots .d1{ background:#b8a24a; } .uni-dots .d2{ background:#4d7d5a; } .uni-dots .d3{ background:#9c4a4a; }
+.uni-body{ flex:1; display:flex; min-height:0; }
+.uni-nav{ flex:0 0 26%; padding:4vh 0 0 3.6vw; display:flex; flex-direction:column; gap:3.1vh; }
+.uni-nav button{ background:none; border:0; text-align:left; cursor:pointer; padding:0;
+  font-family:inherit; font-weight:200; font-size:min(4.4vw, 60px); color:rgba(255,255,255,.3); }
+.uni-nav button:nth-child(1){ color:rgba(255,255,255,.96); }
+.uni-nav button:nth-child(2){ color:rgba(255,255,255,.8); }
+.uni-nav button:nth-child(3){ color:rgba(255,255,255,.66); }
+.uni-nav button:nth-child(4){ color:rgba(255,255,255,.54); }
+.uni-nav button:nth-child(5){ color:rgba(255,255,255,.44); }
+.uni-nav button:nth-child(6){ color:rgba(255,255,255,.36); }
+.uni-nav button.on{ color:#fff; }
+.uni-stage{ flex:1; position:relative; min-width:0;
+  background:url('./images/uni-collage.jpg') right center/cover no-repeat; }
+.uni-tile{ position:absolute; border-radius:10px; display:grid; place-items:center;
+  font-weight:200; letter-spacing:.14em; color:rgba(255,255,255,.85); text-align:center;
+  box-shadow:0 18px 40px rgba(0,0,0,.5); padding:8px; }
+.uni-player{ position:absolute; right:22px; bottom:16px; display:flex; align-items:center; gap:14px; }
+.uni-player .uni-range{ width:170px; accent-color:#ddd; }
+.uni-player button{ width:44px; height:44px; border-radius:50%; cursor:pointer;
+  background:none; border:1.5px solid rgba(255,255,255,.75); color:#fff; font-size:15px;
+  display:grid; place-items:center; }
+.uni-player button.uni-play{ width:54px; height:54px; font-size:19px; }
+
+/* --- #themePanel / .tp-* — source inline <style> 3071-3104 --- */
+<style>
+#themePanel{
+  display:none; position:fixed; inset:0; z-index:10006;
+  background:rgba(5,5,10,.55);
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  align-items:center; justify-content:center;
+}
+#themePanel .tp-card{
+  display:flex; flex-direction:column; gap:6px; min-width:230px;
+  padding:16px; border-radius:20px;
+  background:rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(20px) saturate(1.4); backdrop-filter:blur(20px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+  color:#fff; font-size:14px; letter-spacing:1px;
+}
+#themePanel .tp-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:2px 6px 10px; font-size:12px; text-transform:uppercase;
+  letter-spacing:2px; color:rgba(255,255,255,.65);
+}
+#themePanelClose{
+  width:30px; height:30px; border-radius:999px; border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.1); color:#fff; font-size:17px; cursor:pointer; line-height:1;
+}
+#themePanel .tp-item{
+  display:block; padding:11px 14px; border-radius:12px; cursor:pointer;
+  background:rgba(255,255,255,.05); border:1px solid transparent;
+}
+#themePanel .tp-item:hover{ background:rgba(255,255,255,.14); }
+#themePanel .tp-item.active{
+  background:rgba(139,92,246,.28); border-color:rgba(139,92,246,.55);
+}
+</style>
+
+/* ---- zinc integration: native shell layer + offline state ---- */
+#ptShell{ display:none; position:absolute; inset:0; z-index:1; overflow:hidden; background:#0c0c0e; }
+body.pt-offline #ptShell{ display:block; }
+body.pt-offline #webviewContainer{ display:none; }
+#ptXrosOffline{ position:absolute; inset:0; z-index:4; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+#ptXrosOffline .pt-off-card{ pointer-events:auto; text-align:center; background:rgba(20,20,30,.72); border:1px solid rgba(255,255,255,.18); border-radius:20px; padding:28px 36px; backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4); color:#e8e8ea; font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; max-width:420px; }
+#ptXrosOffline .pt-off-card img{ height:45px; margin-bottom:14px; }
+#ptXrosOffline .pt-off-title{ font-size:20px; font-weight:700; margin-bottom:8px; }
+#ptXrosOffline .pt-off-sub{ font-size:14px; opacity:.75; margin-bottom:18px; line-height:1.5; }
+#ptXrosOffline .pt-off-card button{ cursor:pointer; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; border-radius:999px; padding:10px 22px; font-size:14px; }
+#ptXrosOffline .pt-off-card button:hover{ background:rgba(255,255,255,.16); }
+
+/* desktop file icons: emoji at app-icon size */
+.sh-desk-ic .pt-file-ic{ font-size:40px; line-height:48px; display:block; }

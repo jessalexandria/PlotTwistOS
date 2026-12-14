@@ -1,0 +1,2282 @@
+<!doctype html>
+
+<html lang="en" class="is-zinc">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="description" content="A front-end template that helps you build fast, modern mobile web apps.">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0">
+        <title>Totl Zinc</title>
+        <script type = "text/javascript" src="getScreenshot.js"></script>  
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:regular,bold,italic,thin,light,bolditalic,black,medium&amp;lang=en">
+        <link rel="stylesheet" href="node_modules/material-design-icons/iconfont/material-icons.css">
+        <link rel="stylesheet" href="css/material.min.css">
+        <link rel="stylesheet" href="css/main.css">
+        <link rel="stylesheet" href="dashboard.css">
+        <!-- <link rel="stylesheet" href="css/plot-twist.css"> -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+        <script type="module" src="js/xr-tab-cursor.js"></script>
+    </head>
+    <body class="os-shell ps-minimized">
+        <div id="windowContainer">
+            <div id="marginFrame"></div>
+<!-- Native Plot Twist shell: ON HOLD (2026-11-24). The whole native port
+     is set aside inside this template: not rendered, not functional.
+     Bring it back by moving the #ptShell div out of the template and
+     restoring the plot-twist.css link above. -->
+<template id="ptShell-hold">
+<div id="ptShell">
+  <!-- #themePanel — source 3061-3070, inside #frame -->
+<div id="themePanel">
+  <div class="tp-card">
+    <div class="tp-head"><span>winterboard</span><button id="themePanelClose" title="close">&times;</button></div>
+    <span class="tt-opt tp-item" data-theme="theme5">xrOS Default</span>
+    <span class="tt-opt tp-item" data-theme="theme1">Windows 7</span>
+    <span class="tt-opt tp-item" data-theme="theme2">Mac OSX Snow Leopard</span>
+    <span class="tt-opt tp-item" data-theme="theme3">Xbox Dashboard</span>
+    <span class="tt-opt tp-item" data-theme="theme4">PS3 Home</span>
+  </div>
+</div>
+
+  <!-- #deskWidgets — source 3301-3305, inside #frame > #osChrome -->
+  <div id="deskWidgets">
+    <div class="dw" id="dwClock"><div class="dw-time" id="dwTime">--:--</div><div class="dw-date" id="dwDate"></div></div>
+    <div class="dw" id="dwCal"></div>
+    <div class="dw" id="dwWeather"><div class="dw-wx-main"><span id="dwWxIcon">☀</span> <span id="dwWxTemp">--°</span></div><div class="dw-wx-sub" id="dwWxSub">Brescia</div></div>
+  </div>
+
+  <!-- #shellBg / #plotLogo — source 3386 -->
+  <div id="shellBg"><img id="plotLogo" src="./images/plot-logo.png" alt="Plot Twist"></div>
+
+  <!-- #profileSelect / .ps-window — source 3387-3401; #psXrosFrame has no src in source (see header) -->
+  <div id="profileSelect">
+    <div class="ps-window minimized">
+      <img class="ps-logo" src="./images/xros-logo.png" alt="xrOS">
+      <div class="ps-body">
+        
+        <div class="ps-title">Choose an Avatar</div>
+        <div class="ps-ring" id="psRow">
+          <div class="ps-center" id="psCenter">
+            <div class="ps-center-ic" id="psCenterIc"><div class="ps-center-svg" id="psCenterSvg"></div><canvas id="psCenterCanvas"></canvas></div>
+            <div class="ps-center-name" id="psCenterName">Spider-Man</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- #shellBar — source 3402-3412 -->
+  <div id="shellBar">
+    <div class="sh-avatar-ph"></div>
+    <div class="sh-searchwrap-ph"></div>
+    <div class="sh-spacer"></div>
+    <div class="sh-tray">
+    <button id="shRingBtn" class="sh-ring-btn" title="open apps"><img src="./images/totlRing.png" alt="totl"></button>
+    <button id="shMuteBtn" class="sh-ctrl" title="mute site sounds" aria-pressed="false"><svg class="mb-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><svg class="mb-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></button>
+    <button id="shFsBtn" class="sh-ctrl" title="fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+    </div>
+    <div class="sh-datetime" style="cursor:default"><span id="shTime">10:49 AM</span><span id="shDate">11/23/2026</span></div>
+  </div>
+  <!-- .sh-avatar / .sh-searchwrap / #shJoinBar — source 3413-3415 -->
+  <button class="sh-avatar" id="shAvatar" title="switch profile"></button>
+  <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search"></div>
+  <button id="shJoinBar">Join Server</button>
+
+  <!-- #shellDeskIcons — source 3416-3421 -->
+  <!-- desktop files: filled in by js/plot-twist.js from the user's Desktop folder. no app icons. -->
+  <div id="shellDeskIcons"></div>
+
+  <!-- #deskSelBox — source 3422, drag-select box (extra, see header) -->
+<div id="deskSelBox"></div>
+
+  <!-- #uniWindow — source 3451-3479; body-level in source (outside #frame), kept as a top-level overlay here -->
+<div id="uniWindow">
+  <div class="uni-head" id="uniHead">
+    <span class="uni-q" id="uniQuery"></span>
+    <div class="uni-dots">
+      <button class="d1" id="uniMini" title="mini"></button>
+      <button class="d2" id="uniFull" title="fullscreen"></button>
+      <button class="d3" id="uniClose" title="close"></button>
+    </div>
+  </div>
+  <div class="uni-body">
+    <nav class="uni-nav" id="uniNav">
+      <button class="on" data-u="Music">Music</button>
+      <button data-u="Photos">Photos</button>
+      <button data-u="Videos">Videos</button>
+      <button data-u="Podcasts">Podcasts</button>
+      <button data-u="Live TV">Live TV</button>
+      <button data-u="Social">Social</button>
+      <button data-u="Internet">Internet</button>
+    </nav>
+    <div class="uni-stage" id="uniStage">
+      <div class="uni-player">
+        <input class="uni-range" type="range" min="0" max="100" value="62">
+        <button id="uniPrev" title="previous">⏮</button>
+        <button class="uni-play" id="uniPlay" title="play">▶</button>
+        <button id="uniNext" title="next">⏭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- xrOS offline placeholder: the xrOS window is zinc's own webview; when
+       it cannot load (no internet) the shell shows this card instead. -->
+  <div id="ptXrosOffline">
+    <div class="pt-off-card">
+      <img src="./images/xros-logo.png" alt="xrOS">
+      <div class="pt-off-title">xrOS is offline</div>
+      <div class="pt-off-sub">Connect to the internet to open xrOS. The Plot Twist desktop still works offline.</div>
+      <button id="ptXrosRetry" type="button">Retry</button>
+    </div>
+  </div>
+</div>
+</template>
+            <!-- <div id="socialBrowseBubble"><img id="browseIcon" src="./images/browseButton.png" /></div> -->
+            <div id="dashboardTab">
+                <!-- <div id="dashboardHeaderContainer">
+                    <img id="browseButtonDashboard" src="./images/browseButtonDashboard.png" />
+                </div> -->
+                <img id="dashboardBackground" src="./images/dashboardPic2.png" />
+                <!-- <webview id="dashboardWebview" src="https://www.lifestylewallet.io/retrOS" autosize="on"></webview> -->
+            </div>
+            <div id="webviewContainer">
+                <!-- <webview id="webview1" src="https://www.totl.us/webapp" autosize="on"></webview>
+                <webview id="webview2" src="https://www.spotify.com/" autosize="on"></webview>
+                <webview id="webview3" src="https://www.youtube.com/" autosize="on"></webview>
+                <webview id="webview4" src="https://www.apple.com/" autosize="on"></webview>
+                <webview id="webview5" src="https://www.amazon.com/" autosize="on"></webview> -->
+            </div>
+            <div id="headerTriggerWide"></div>
+            <div id="headerTriggerLine"></div>
+            <div id="headerContainer">
+                <img id="backIcon" class="icon" src="./images/backIcon.png" />
+                <img id="nextIcon" class="icon" src="./images/nextIcon.png" />
+                <img id="refreshIcon" class="icon" src="./images/refreshIcon.png" />
+                <input type="text" id="searchBar" placeholder="Search Google or Type a URL">
+                <!-- <img id="profileNav" src="./images/profile.jpeg" /> -->
+            </div>
+            <div id="tabTrigger"></div>
+            <div id="tabNotch"><img id="tabNotchIcon" src="./images/tabIcon.png" /></div>
+            <div id="tabContainer">
+                    <img id="topTab" src="./images/topTab.png" />
+                    <!-- <img id="idleTab1" class="idleTab" src="./images/tab-totl.png" />
+                    <img id="idleTab2" class="idleTab" src="./images/tab-spotify.png" />
+                    <img id="idleTab3" class="idleTab" src="./images/tab-apple.png" />
+                    <img id="idleTab4" class="idleTab" src="./images/tab-youtube.png" />
+                    <img id="idleTab5" class="idleTab" src="./images/tab-amazon.png" /> -->
+                    <div id="tabBackground"></div>
+            </div>
+            <div id="activityTrigger"></div>
+            <div id="activityNotch"><img id="activityNotchIcon" src="./images/activityIcon.png" /></div>
+            <webview id="activityCenter" src="https://totl.us/xrOS/lifestyle-wallet/" autosize="on" allowpopups preload="./preload.js"></webview>
+            <!-- <webview id="activityCenter" src="https://www.google.com/" autosize="on"></webview> -->
+            <div id="partyHostNotification">
+                <img id="partyHostPic" src="./images/partyHost.png" />
+                <div id="partyHostConfirmation"></div>
+                <div id="partyHostCancel"></div>
+            </div>
+            <img id="partyBar" src="./images/partyBar.png" />
+            <img id="totlRing" src="./images/totlRing.png" />
+            <img id="totlRing2" src="./images/browseButtonDashboard.png" />
+            <div id="appLauncher" class="hidden">
+                <div id="launcherBackdrop"></div>
+                <div id="launcherPanel">
+                    <div id="dashAmbient">
+                        <div class="dash-ambient-layer"></div>
+                        <div class="dash-ambient-layer"></div>
+                        <div id="dashAmbientTint"></div>
+                    </div>
+                    <button id="dashboardClose" title="close dashboard">&times;</button>
+                    <div id="dashboardHeader">
+                        <div id="launcherSearchRow">
+                            <canvas id="agentOrb" width="72" height="72"></canvas>
+                            <input id="launcherSearch" type="text" placeholder="search apps" autocomplete="off" />
+                        </div>
+                        <div id="dashboardHead">
+                            <div id="dashboardTitle">totl <span>library</span></div>
+                        </div>
+                        <div id="dashboardFade"></div>
+                    </div>
+                    <div id="dashboardScroll">
+                        <section class="dash-section" id="browserPlaySection">
+                            <h2 class="dash-h">browser play</h2>
+                            <div id="browserPlayShelf" class="dash-shelf"></div>
+                        </section>
+                        <section class="dash-section" id="steamSection">
+                            <h2 class="dash-h">steam</h2>
+                            <div id="steamShelf" class="dash-shelf"></div>
+                        </section>
+                        <div id="romSections"></div>
+                    </div>
+                    <div id="dashboardSettings">
+                        <div id="dashboardSettingsTitle">xr library</div>
+                        <button class="dash-set-btn" id="btnSteamFolder">+ steam folder</button>
+                        <div class="dash-chips" id="steamPathLabel"></div>
+                        <button class="dash-set-btn" id="btnRomsFolder">+ roms folder</button>
+                        <div class="dash-chips" id="romsPathLabel"></div>
+                        <button class="dash-set-btn" id="btnRescan">rescan</button>
+                    </div>
+                </div>
+            </div>
+            <div id="appsOverlay" class="hidden">
+                <div id="appsBackdrop"></div>
+                <div id="appsView">
+                    <div id="appsHead">
+                        <div id="appsTitle">desktop <span>apps</span></div>
+                        <input id="appsSearch" type="text" placeholder="search apps" autocomplete="off" />
+                    </div>
+                    <div id="launcherGrid"></div>
+                </div>
+            </div>
+            <div id="gameSwitchModal" class="hidden">
+                <div id="gameSwitchBackdrop"></div>
+                <div id="gameSwitchCard" role="dialog" aria-modal="true" aria-labelledby="gameSwitchTitle">
+                    <div id="gameSwitchTitle">switch game?</div>
+                    <p id="gameSwitchText"></p>
+                    <div id="gameSwitchBtns">
+                        <button id="gameSwitchCancel">keep playing</button>
+                        <button id="gameSwitchConfirm">switch game</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+    <script>
+
+        // theme: same mechanism as the totl app page — the saved choice in
+        // localStorage ('verse-home-theme': purple | gold | pink) becomes a
+        // data-theme attribute that drives the --accent variables, so the
+        // shell and the dashboard follow whatever theme is applied.
+        function applyZincTheme() {
+            try {
+                var t = localStorage.getItem('verse-home-theme');
+                if (t && ['purple', 'gold', 'pink'].indexOf(t) !== -1) {
+                    document.documentElement.dataset.theme = t;
+                }
+            } catch (e) {}
+        }
+        applyZincTheme();
+
+        let mode = ["dashboard", "browsing"],
+            currentMode = 0;
+
+            let connected = false;
+
+            let dashboardShowing = false;
+
+
+        //Initializing the components
+        var ById = function (id) {
+            return document.getElementById(id);
+        }
+
+        var path = require('path');
+        var uuid = require('uuid');
+        var jsonfile = require('jsonfile');
+
+        var back = ById('back'),
+            forward = ById('forward'),
+            refresh = ById('refresh'),
+            searchBar = ById('searchBar'),
+            dev = ById('console'),
+            fave = ById('fave'),
+            list = ById('list'),
+            homes = ById('homes'),
+            headerTriggerLine = ById('headerTriggerLine'),
+            headerTriggerWide = ById('headerTriggerWide'),
+            headerContainer = ById('headerContainer'),
+            footerContainer = ById('footerContainer'),
+            tabTrigger = ById('tabTrigger'),
+            tabNotch = ById('tabNotch'),
+            tabContainer = ById('tabContainer'),
+            webview1 = ById('webview1'),
+            webview2 = ById('webview2'),
+            webview3 = ById('webview3'),
+            webview4 = ById('webview4'),
+            webview5 = ById('webview5'),
+            activityCenter = ById('activityCenter'),
+            activityTrigger = ById('activityTrigger'),
+            activityNotch = ById('activityNotch'),
+            activityBackground = ById('activityBackground'),
+            activityCenter = ById('activityCenter'),
+            browsingMode = ById('browsingMode'),
+            dashboardTab = ById('dashboardTab'),
+            browseButtonDashboard = ById('browseButtonDashboard'),
+            backIcon = ById('backIcon'),
+            nextIcon = ById('nextIcon'),
+            refreshIcon = ById('refreshIcon'),
+            topTab = ById('topTab'),
+            dashboardBackground = ById('dashboardBackground'),
+            fadeBackground = ById('fadeBackground'),
+            socialBrowseBubble = ById('socialBrowseBubble'),
+            totlRing = ById('totlRing'),
+            totlRing2 = ById('totlRing2'),
+            partyBar = ById('partyBar'),
+            tabBackground = ById('tabBackground'),
+            partyHostNotification = ById('partyHostNotification'),
+            partyHostConfirmation = ById('partyHostConfirmation');
+
+        // mark webviews as zinc for totl.us detection (via js, not user agent,
+        // so google and other sites still get the standard chrome ua)
+        ['webview1','activityCenter'].forEach(id => {
+          const wv = ById(id);
+          if (wv) {
+            wv.addEventListener('dom-ready', () => {
+              try { wv.executeJavaScript('window.isZincBrowser = true;'); } catch(e){}
+            });
+          }
+        });
+
+
+
+        // async function onLoad() {
+            
+        // }
+
+        let activeSession = 0;
+        let sessions = {
+            0: {
+                name: "first session",
+                openTab: null,
+                tabs: [],
+                windowHistory: []
+            }
+        }
+        let tabs = {
+            0: null,
+            1: null,
+            2: null,
+            3: null,
+        }
+        let splitStatus = "whole";
+        let screenshotting = false;
+        let tabLock = false;
+
+        // per-tab drawer meta: webview number -> sessions tab entry
+        // (title / url / favicon rendered in the drawer's tab band),
+        // plus the neutral favicon shown until a page reports its own
+        // or its origin's /favicon.ico loads.
+        var tabMetaByNum = {};
+        var TAB_FAVICON_PLACEHOLDER = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6.4' fill='none' stroke='%239a9aa5' stroke-width='1.4'/><path d='M1.6 8h12.8M8 1.6c-3.9 4-3.9 8.8 0 12.8 3.9-4 3.9-8.8 0-12.8z' fill='none' stroke='%239a9aa5' stroke-width='1.1'/></svg>";
+
+        // tab entry layout in the drawer: the preview img is 10vw
+        // tall, the favicon/title/url block sits beneath it (16px
+        // gap, 46px tall, matching .tab-meta in css/main.css), so
+        // each entry consumes an extra 62px of vertical stack per
+        // slot on top of the old 10vw + 2.5vw pitch.
+        var TAB_META_STEP_PX = 62;
+        // the meta block's top for a given preview top: the preview's
+        // own top expression plus its height and the gap, kept as one
+        // calc so the block rides the same units as the preview.
+        function tabCloseTopFrom(previewTop) {
+            var s = String(previewTop || '').trim();
+            if (s.indexOf('calc(') === 0 && s.charAt(s.length - 1) === ')') {
+                return 'calc(' + s.slice(5, -1) + ' + 8px)';
+            }
+            return s;
+        }
+
+        function tabMetaTopFrom(previewTop) {
+            var s = String(previewTop || '').trim();
+            if (s.indexOf('calc(') === 0 && s.charAt(s.length - 1) === ')') {
+                return 'calc(' + s.slice(5, -1) + ' + 10vw + 16px)';
+            }
+            return s;
+        }
+
+        // hook for the xr tab cursor module (js/xr-tab-cursor.js)
+        window.zincXR = window.zincXR || {};
+        window.zincXR.tabCount = function(){
+            try { return sessions[activeSession].tabs.length; } catch(e){ return 0; }
+        };
+
+        let extWinOpen = false;
+        let extWindow;
+
+        setTimeout(() => {
+            totlRing.style.bottom = "-15vh";
+            partyBar.style.bottom = "-25vh";
+        }, 1000)
+
+
+        createNewTab();
+
+        // The room page lives at exactly https://totl.us/xrOS. Match it
+        // exactly (after stripping query/hash and one trailing slash) so
+        // /xrOS/* subpages (verse, lifestyle-wallet, browser-play, ...)
+        // never count as the home tab.
+        function isTotlHomeUrl(u) {
+            if (!u) return false;
+            var s = String(u).split('#')[0].split('?')[0];
+            if (s.charAt(s.length - 1) === '/') s = s.slice(0, -1);
+            return s === 'https://totl.us/xrOS';
+        }
+
+        // Home tab: always pinned as visual tab #1 (last in array = rendered on top).
+        // New tabs insert just before home so newest sits directly below it.
+        function ensurePinnedHome() {
+            try {
+                var tabs = sessions[activeSession].tabs;
+                if (!tabs) return;
+                var homeIdx = tabs.findIndex(t => isTotlHomeUrl(t.url));
+                var homeUrl = "https://totl.us/xrOS";
+                if (homeIdx === -1) {
+                    tabs.push({ id: Date.now(), img: null, title: "Home", url: homeUrl, pinned: true });
+                } else {
+                    tabs[homeIdx].pinned = true;
+                    if (homeIdx !== tabs.length - 1) {
+                        var home = tabs.splice(homeIdx, 1)[0];
+                        tabs.push(home);
+                    }
+                }
+            } catch (e) {}
+        }
+        // Enforce once globally (home can never be removed, and its
+        // element is re-pinned to the top of the list on the same beat)
+        if (!window._homePinInterval) {
+            window._homePinInterval = setInterval(() => {
+                try { ensurePinnedHome(); layoutPinnedTabs(); } catch (e) {}
+            }, 2000);
+        }
+
+        // Positions tab elements so the pinned home tab is always visually
+        // first (top), with the newest tab directly below it.
+        function layoutPinnedTabs() {
+            var homeNum = window._homeTabElNum;
+            if (!homeNum) return;
+            var homeEl = document.getElementById('idleTab' + homeNum);
+            if (!homeEl) return;
+            // Collect other tab elements, newest (highest id num) first
+            var others = [];
+            document.querySelectorAll('[id^="idleTab"]').forEach(function(el) {
+                var n = parseInt(el.id.replace('idleTab', ''), 10);
+                if (n !== homeNum && !isNaN(n)) others.push({ el: el, n: n });
+            });
+            others.sort(function(a, b) { return b.n - a.n; });
+            // Home on top
+            homeEl.style.top = "calc(2.5vh + 70px)";
+            var homeMeta = document.getElementById('tabMeta' + homeNum);
+            if (homeMeta) homeMeta.style.top = tabMetaTopFrom(homeEl.style.top);
+            // Stack the rest below, newest first. Each slot is the
+            // preview (10vw) plus its meta block and gap (62px) plus
+            // the 2.5vw breathing room the stack always had.
+            for (var k = 0; k < others.length; k++) {
+                var pos = k + 1; // 1-based position below home
+                others[k].el.style.top = "calc(" + (pos*10) + "vw + " + ((pos+1)*2.5) + "vw + " + (pos*TAB_META_STEP_PX) + "px + 70px)";
+                var otherMeta = document.getElementById('tabMeta' + others[k].n);
+                if (otherMeta) otherMeta.style.top = tabMetaTopFrom(others[k].el.style.top);
+                var otherClose = document.getElementById('tabClose' + others[k].n);
+                if (otherClose) otherClose.style.top = tabCloseTopFrom(others[k].el.style.top);
+            }
+        }
+
+        /* ---------------- tab drawer meta: favicon / title / url ----------------
+           Each drawer entry keeps its screenshot preview img exactly
+           as before (the xr cursor and the screenshot swap both key
+           off img[id^="idleTab"]) and gains a sibling block,
+           #tabMetaN, showing the tab's favicon, page title and url
+           beneath the preview, never on it. The block is
+           pointer-events none, so clicks land as they always did;
+           its top is kept in lockstep beneath the preview's top by
+           createNewTab and layoutPinnedTabs (tabMetaTopFrom), and
+           the entry stacking pitch accounts for its height
+           (TAB_META_STEP_PX). The values live on the sessions tab
+           entry and are kept current by the webview's own events in
+           createNewWebview. */
+        function tabOriginOf(url) {
+            try {
+                var u = new URL(String(url || ''));
+                if (u.protocol === 'http:' || u.protocol === 'https:') return u.origin;
+            } catch (e) {}
+            return '';
+        }
+
+        function tabFaviconFallback(url) {
+            var origin = tabOriginOf(url);
+            return origin ? origin + '/favicon.ico' : TAB_FAVICON_PLACEHOLDER;
+        }
+
+        function tabEntryForNum(num) {
+            if (tabMetaByNum[num]) return tabMetaByNum[num];
+            // fallback derivation if the registry was not populated:
+            // webview1 is the pinned home entry (last in the array),
+            // webviewN (N >= 2) is the entry inserted at N - 2.
+            var tabsArr = null;
+            try { tabsArr = sessions[activeSession].tabs; } catch (e) {}
+            if (!tabsArr || !tabsArr.length) return null;
+            if (num === 1) return tabsArr[tabsArr.length - 1];
+            return tabsArr[num - 2] || null;
+        }
+
+        function renderTabMeta(num) {
+            var meta = document.getElementById('tabMeta' + num);
+            if (!meta) return;
+            var entry = tabEntryForNum(num);
+            var favEl = meta.querySelector('.tab-meta-favicon');
+            var titleEl = meta.querySelector('.tab-meta-title');
+            var urlEl = meta.querySelector('.tab-meta-url');
+            if (!entry) {
+                if (titleEl) titleEl.textContent = 'new tab';
+                return;
+            }
+            if (titleEl) titleEl.textContent = entry.title || entry.url || 'new tab';
+            if (urlEl) urlEl.textContent = entry.url || '';
+            if (favEl) {
+                var fav = entry.favicon || tabFaviconFallback(entry.url);
+                if (favEl.getAttribute('src') !== fav) {
+                    favEl.onerror = function () {
+                        favEl.onerror = null;
+                        favEl.src = TAB_FAVICON_PLACEHOLDER;
+                    };
+                    favEl.src = fav;
+                }
+            }
+        }
+
+        function createNewTab(url) {
+            var tabUrl = url || "https://www.google.com";
+            var tabTitle = url ? "New Tab" : "New Tab";
+
+            if(!sessions[activeSession].tabs.length) {
+                var _homeUrl = "https://totl.us/xrOS";
+                try {
+                    var _base = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+                    _homeUrl = "https://totl.us/xrOS";
+                } catch (e) {}
+                sessions[activeSession].tabs.unshift({
+                    id: sessions[activeSession].tabs.length + 1,
+                    img: null,
+                    title: "Home",
+                    url: _homeUrl,
+                    pinned: true
+                })
+                sessions[activeSession].windowHistory.unshift(sessions[activeSession].tabs.length);
+                window._homeTabElNum = sessions[activeSession].tabs.length;
+
+            } else {
+                // Keep home pinned at array end, insert new tab just before it
+                // so the newest tab renders directly below home.
+                try { ensurePinnedHome(); } catch (e) {}
+                var _tabs = sessions[activeSession].tabs;
+                var _insertAt = Math.max(0, _tabs.length - 1);
+                _tabs.splice(_insertAt, 0, {
+                    id: Date.now(),
+                    img: null,
+                    title: tabTitle,
+                    url: tabUrl
+                });
+                sessions[activeSession].windowHistory.unshift(sessions[activeSession].tabs.length);
+            }
+            ensurePinnedHome();
+
+                if(sessions[activeSession].tabs.length > 1) {
+                    clearBorder(sessions[activeSession].openTab)
+                    for(let i = sessions[activeSession].tabs.length - 1; i > 0; i--) {
+                        let tab = document.getElementById(`idleTab${i}`)
+                        tab.style.top = `calc(${(sessions[activeSession].tabs.length-i)*10}vw + ${(sessions[activeSession].tabs.length-i+1)*2.5}vw + ${(sessions[activeSession].tabs.length-i)*TAB_META_STEP_PX}px + 70px)`
+                        let tabMeta = document.getElementById(`tabMeta${i}`)
+                        if (tabMeta) tabMeta.style.top = tabMetaTopFrom(tab.style.top);
+                        let tabClose = document.getElementById(`tabClose${i}`)
+                        if (tabClose) tabClose.style.top = tabCloseTopFrom(tab.style.top);
+                    }
+                }
+
+                sessions[activeSession].openTab = sessions[activeSession].tabs.length;
+
+                let newTab = document.createElement("img");
+                newTab.src = "./images/zincDashboard.png"
+                newTab.id = `idleTab${sessions[activeSession].tabs.length}`
+                newTab.style.position = "absolute"
+                //if(splitStatus === "quarter") {}
+                newTab.style.width = "15vw"
+                newTab.style.height = "10vw"
+                newTab.style.top = "calc(2.5vh + 70px)";
+                newTab.style.left = "2.5vw"
+                newTab.style.zIndex = 5;
+                newTab.style.borderRadius = "1vw";
+                newTab.style.backgroundColor = "#000"
+                newTab.style.cursor = "pointer"
+                newTab.style.objectFit = "cover"
+                newTab.style.border = "solid"
+                newTab.style.borderWidth = "6px"
+                newTab.style.borderColor = "rgb(63, 0, 181)"
+                newTab.style.transition = "top 0.75s, left 0.75s, right 0.75s, bottom 0.75s, width 0.75s, height 0.75s, opacity 0.75s, border 0.75s, borderWidth 0.75s, borderColor 0.75s"
+                tabContainer.appendChild(newTab)
+                // favicon / title / url block for this entry: a
+                // sibling seated beneath the preview's box, filled in
+                // by renderTabMeta once createNewWebview registers
+                // the entry (and kept live by the webview events
+                // there). layoutPinnedTabs below re-seats both.
+                let newTabMeta = document.createElement("div");
+                newTabMeta.id = `tabMeta${sessions[activeSession].tabs.length}`
+                newTabMeta.className = "tab-meta"
+                newTabMeta.style.top = tabMetaTopFrom(newTab.style.top);
+                newTabMeta.innerHTML = '<div class="tab-meta-band">' +
+                    '<img class="tab-meta-favicon" alt="" draggable="false" src="' + TAB_FAVICON_PLACEHOLDER + '" />' +
+                    '<div class="tab-meta-text">' +
+                        '<div class="tab-meta-title"></div>' +
+                        '<div class="tab-meta-url"></div>' +
+                    '</div></div>';
+                tabContainer.appendChild(newTabMeta)
+                // close button on the preview's top right corner,
+                // every entry except the pinned home tab, which can
+                // never be closed. it rides the preview's top via
+                // tabCloseTopFrom, like the meta block below it.
+                // num 1 is the first tab ever created, the pinned home;
+                // every later tab gets a close button
+                if (sessions[activeSession].tabs.length > 1) {
+                    let newTabClose = document.createElement("button");
+                    newTabClose.id = `tabClose${sessions[activeSession].tabs.length}`;
+                    newTabClose.className = "tab-close";
+                    newTabClose.title = "close tab";
+                    newTabClose.textContent = "\u00d7";
+                    newTabClose.style.top = tabCloseTopFrom(newTab.style.top);
+                    tabContainer.appendChild(newTabClose);
+                }
+                // Force visual order: pinned home tab always on top,
+                // newest tabs directly below it in newest-first order.
+                try { layoutPinnedTabs(); } catch (e) {}
+                // let tabTitle = document.createElement("h2");
+                // tabTitle.innerHTML = "Home"
+                // tabTitle.style.fontSize = "70px"
+                // tabTitle.style.textAlign = "left"
+                // tabTitle.style.left = "2.5vw"
+                // tabTitle.style.color = "#fff"
+                // newTab.style.zIndex = 6;
+                // tabTitle.style.top = `calc(${((sessions[activeSession].tabs.length-1)*10)}vw + ${(sessions[activeSession].tabs.length*2.5)}vw + 10vw + 100px)`;
+                // tabContainer.appendChild(tabTitle)
+
+                createNewWebview();
+
+        }
+
+        /* close a drawer tab (the X on its preview). the pinned home
+           tab can never be closed, and the last tab cannot be closed
+           either. removal renumbers the survivors to the canonical
+           scheme (home is 1, any other entry is its array index + 2),
+           renaming the preview / meta / webview / close ids in two
+           passes so no two elements ever share an id mid-rename, and
+           remaps openTab, windowHistory and the split-screen slots
+           through the same old -> new map. if the closed tab was the
+           one showing, the most recent surviving tab takes its place. */
+        function closeTab(num) {
+            num = Number(num);
+            var tabsArr = sessions[activeSession].tabs;
+            if (!tabsArr || tabsArr.length <= 1 || !num) return;
+            var entry = tabMetaByNum[num];
+            if (!entry || entry.pinned) return;
+            var wasOpen = (sessions[activeSession].openTab === num);
+            var pairs = Object.keys(tabMetaByNum).map(function (n) {
+                return { num: parseInt(n, 10), entry: tabMetaByNum[n] };
+            });
+            var idx = tabsArr.indexOf(entry);
+            if (idx === -1) return;
+            ['idleTab' + num, 'tabMeta' + num, 'webview' + num, 'tabClose' + num, 'loader-webview' + num]
+                .forEach(function (id) { var el = document.getElementById(id); if (el) el.remove(); });
+            delete tabMetaByNum[num];
+            tabsArr.splice(idx, 1);
+            var oldToNew = {};
+            pairs.forEach(function (pr) {
+                if (pr.num === num) return;
+                var newNum = pr.entry.pinned ? 1 : tabsArr.indexOf(pr.entry) + 2;
+                oldToNew[pr.num] = newNum;
+            });
+            var prefixes = ['idleTab', 'tabMeta', 'webview', 'tabClose'];
+            pairs.forEach(function (pr) {
+                if (pr.num === num) return;
+                var newNum = oldToNew[pr.num];
+                prefixes.forEach(function (pre) {
+                    var el = document.getElementById(pre + pr.num);
+                    if (el) el.id = 'zx_tmp_' + pre + newNum;
+                });
+                var loader = document.getElementById('loader-webview' + pr.num);
+                if (loader) loader.id = 'zx_tmp_loader-webview' + newNum;
+            });
+            pairs.forEach(function (pr) {
+                if (pr.num === num) return;
+                var newNum = oldToNew[pr.num];
+                prefixes.forEach(function (pre) {
+                    var el = document.getElementById('zx_tmp_' + pre + newNum);
+                    if (el) el.id = pre + newNum;
+                });
+                var loader = document.getElementById('zx_tmp_loader-webview' + newNum);
+                if (loader) loader.id = 'loader-webview' + newNum;
+                // the old number's registry key dies with the rename,
+                // or a later close would find the stale entry and
+                // splice a live tab out of the array
+                if (pr.num !== newNum) delete tabMetaByNum[pr.num];
+                tabMetaByNum[newNum] = pr.entry;
+            });
+            sessions[activeSession].windowHistory = sessions[activeSession].windowHistory
+                .map(function (n) { return oldToNew[n]; })
+                .filter(function (n) { return !!n; });
+            Object.keys(tabs).forEach(function (k) {
+                if (tabs[k] && oldToNew[tabs[k]]) tabs[k] = oldToNew[tabs[k]];
+            });
+            window._homeTabElNum = 1;
+            var nextOpen = 1;
+            if (wasOpen) {
+                for (var h = 0; h < sessions[activeSession].windowHistory.length; h++) {
+                    var cand = sessions[activeSession].windowHistory[h];
+                    if (document.getElementById('webview' + cand)) { nextOpen = cand; break; }
+                }
+            } else {
+                nextOpen = oldToNew[sessions[activeSession].openTab] || 1;
+            }
+            sessions[activeSession].openTab = nextOpen;
+            for (var i = 1; i <= tabsArr.length; i++) {
+                var wv = document.getElementById('webview' + i);
+                if (!wv) continue;
+                if (i === nextOpen) { wv.style.zIndex = 50; wv.style.opacity = 1; }
+                else { wv.style.zIndex = 10; wv.style.opacity = 0; }
+                clearBorder(i);
+            }
+            addBorder(nextOpen);
+            try { layoutPinnedTabs(); } catch (e) {}
+        }
+
+        function addBorder(tab) {
+            let t = document.getElementById(`idleTab${tab}`);
+            t.style.border = "solid"
+            t.style.borderWidth = "6px"
+            t.style.borderColor = "rgb(63, 0, 181)"
+        }
+
+        function clearBorder(tab) {
+            let t = document.getElementById(`idleTab${tab}`);
+            t.style.borderWidth = "0px"
+            t.style.borderColor = "rgb(0, 0, 0)"
+        }
+
+        function createNewWebview() {
+            let wv = document.createElement("webview");
+            wv.id = `webview${sessions[activeSession].tabs.length}`
+            wv.setAttribute('allowpopups', '');
+            // fullscreen inside a tab (live tv, videos) needs this:
+            // without it the guest page's requestFullscreen is
+            // denied with a permissions error
+            wv.setAttribute('allowfullscreen', '');
+            try {
+                var basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+                wv.setAttribute('preload', basePath + 'preload.js');
+            } catch(e) { wv.setAttribute('preload', './preload.js'); }
+            // set zinc ua for totl.us/xrOS so it can hide drawer/inset
+            var _wt = sessions[activeSession].tabs;
+            var tabEntry = (_wt.length > 1 ? _wt[_wt.length - 2] : _wt[0]);
+            var tabUrl = tabEntry.url;
+            var tabNum = sessions[activeSession].tabs.length;
+            tabMetaByNum[tabNum] = tabEntry;
+            if (!tabEntry.favicon) tabEntry.favicon = tabFaviconFallback(tabUrl);
+            if (isTotlHomeUrl(tabUrl)) {
+              try { wv.setUserAgent(navigator.userAgent + ' Zinc/1.0'); } catch(e){}
+            }
+            // the home page is fetched fresh on every launch: the
+            // webview cache otherwise holds an old copy of it for
+            // hours and site changes never show up
+            wv.src = isTotlHomeUrl(tabUrl) ? tabUrl + '?z=' + Date.now() : tabUrl
+            if (isTotlHomeUrl(tabUrl)) { try { window.__ptHomeWebview = wv; } catch(e){} }
+            wv.style.position = "absolute"
+            wv.style.width = "100%"
+            wv.style.height = "100%"
+            wv.style.backgroundColor = "#000"
+            wv.style.opacity = 1
+            wv.style.zIndex = 50 + sessions[activeSession].tabs.length;
+            wv.style.transition = "top 0.75s, left 0.75s, right 0.75s, bottom 0.75s, width 0.75s, height 0.75s, opacity 0.75s, border 0.75s, borderWidth 0.75s, borderColor 0.75s"
+            // New-window requests from the guest are handled in the main
+            // process (setWindowOpenHandler on the guest contents): it
+            // launches a native app when one is installed for the
+            // service, else sends the url back here as 'zinc-open-url'.
+            // The preload script intercepts window.open / target=_blank
+            // first and sends zinc-new-tab via ipc instead:
+            wv.addEventListener('ipc-message', function(e){
+                if (e.channel === 'zinc-new-tab') {
+                    console.log('[zinc] ipc new-tab:', e.args[0]);
+                    zincRouteOpen(e.args[0]);
+                } else if (e.channel === 'zinc-xr-toggle') {
+                    console.log('[zinc] ipc xr-toggle from webview');
+                    if (typeof toggleXR === 'function') toggleXR();
+                    else if (window.zincXR && window.zincXR.xrCursor) window.zincXR.xrCursor.toggle();
+                } else if (e.channel === 'zinc-apps-launcher') {
+                    console.log('[zinc] ipc apps-launcher from webview');
+                    if (typeof window.__zincToggleApps === 'function') window.__zincToggleApps();
+                }
+            });
+            // cod4 verse page: the guest preload (preload.js) hands it
+            // zinc's context and a safe picker shim before its own
+            // scripts run, and drives its installer automatically. No
+            // shell-side injection is needed here any more.
+            // Loader animation while the tab loads
+            wv.addEventListener('did-start-loading', function(){
+                // No zinc loader for totl.us/xrOS or the cod4 page (they
+                // have their own loading UI)
+                var src = wv.src || wv.getURL() || '';
+                if (isTotlHomeUrl(src)) return;
+                if (src.indexOf('totl.us/xrOS/verse/cod4') !== -1) return;
+                showTabLoader(wv.id);
+            });
+            wv.addEventListener('did-stop-loading', function(){
+                hideTabLoader(wv.id);
+            });
+            wv.addEventListener('did-finish-load', function(){
+                hideTabLoader(wv.id);
+                // catch up the drawer band with whatever title/url
+                // the page settled on, in case an event was missed
+                try {
+                    var t = wv.getTitle();
+                    if (t) tabEntry.title = t;
+                    var u = wv.getURL();
+                    if (u) tabEntry.url = u;
+                } catch (e) {}
+                renderTabMeta(tabNum);
+            });
+            wv.addEventListener('did-fail-load', function(e){
+                hideTabLoader(wv.id);
+                try {
+                    if (e && e.isMainFrame === false) return;
+                    if (e && e.errorCode === -3) return;
+                } catch(err){}
+            });
+            // Right-click context menu
+            wv.addEventListener('context-menu', function(e){
+                showWebviewMenu(e, wv);
+            });
+            // Drawer band (favicon / title / url) stays live from the
+            // guest's own events, so it is correct for tabs whose page
+            // was still loading when the entry was created and follows
+            // in-tab navigation as the user moves around.
+            wv.addEventListener('page-title-updated', function(e){
+                if (e && e.title) {
+                    tabEntry.title = e.title;
+                    renderTabMeta(tabNum);
+                }
+            });
+            wv.addEventListener('page-favicon-updated', function(e){
+                if (e && e.favicons && e.favicons.length) {
+                    tabEntry.favicon = e.favicons[0];
+                    tabEntry.faviconFromPage = true;
+                    renderTabMeta(tabNum);
+                }
+            });
+            function syncTabNav(navUrl) {
+                if (!navUrl) return;
+                var prevOrigin = tabOriginOf(tabEntry.url);
+                tabEntry.url = navUrl;
+                // a new origin means the old page's favicon no longer
+                // applies: fall back to the new origin's /favicon.ico
+                // until that page reports its own
+                if (tabOriginOf(navUrl) !== prevOrigin) {
+                    tabEntry.favicon = tabFaviconFallback(navUrl);
+                    tabEntry.faviconFromPage = false;
+                }
+                renderTabMeta(tabNum);
+            }
+            wv.addEventListener('did-navigate', function(e){ syncTabNav(e && e.url); });
+            wv.addEventListener('did-navigate-in-page', function(e){ syncTabNav(e && e.url); });
+            renderTabMeta(tabNum);
+            webviewContainer.appendChild(wv)
+        }
+
+        /* ============ guest opens ============ */
+
+        // Route a url a guest asked to open: the main process decides
+        // (native app when installed — see open-router.js — else a tab).
+        function zincRouteOpen(url) {
+            if (!url) return;
+            var ipc = null;
+            try { ipc = require('electron').ipcRenderer; } catch (e) {}
+            if (ipc && ipc.invoke) {
+                ipc.invoke('zinc-route-url', url).then(function (res) {
+                    if (res && res.action === 'tab') createNewTab(res.url || url);
+                }).catch(function () { createNewTab(url); });
+            } else {
+                createNewTab(url);
+            }
+        }
+
+        // Tab loader overlay
+        function showTabLoader(webviewId){
+            hideTabLoader(webviewId);
+            var loader = document.createElement('div');
+            loader.id = 'loader-' + webviewId;
+            loader.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;' +
+                'background:rgba(10,10,20,0.85);display:flex;flex-direction:column;' +
+                'align-items:center;justify-content:center;z-index:' +
+                (60 + sessions[activeSession].tabs.length) + ';' +
+                'backdrop-filter:blur(4px);';
+            loader.innerHTML = '<div class="zinc-spinner"></div>' +
+                '<div style="color:#8b5cf6;margin-top:16px;font-size:14px;letter-spacing:2px;">LOADING</div>';
+            webviewContainer.appendChild(loader);
+        }
+        function hideTabLoader(webviewId){
+            var loader = document.getElementById('loader-' + webviewId);
+            if (loader) loader.remove();
+        }
+
+        // Right-click context menu for webviews
+        function showWebviewMenu(e, wv){
+            // Remove existing menu
+            var old = document.getElementById('zincCtxMenu');
+            if (old) old.remove();
+            var params = e.params || {};
+            var menu = document.createElement('div');
+            menu.id = 'zincCtxMenu';
+            var items = [];
+            if (params.linkURL) {
+                items.push({ label: 'Open link in new tab', icon: '\u29C9',
+                    fn: function(){ createNewTab(params.linkURL); } });
+                items.push({ label: 'Copy link address', icon: '\u2398',
+                    fn: function(){ try { navigator.clipboard.writeText(params.linkURL); } catch(err){} } });
+            }
+            if (params.srcURL) {
+                items.push({ label: 'Open image in new tab', icon: '\u29C9',
+                    fn: function(){ createNewTab(params.srcURL); } });
+                items.push({ label: 'Copy image address', icon: '\u2398',
+                    fn: function(){ try { navigator.clipboard.writeText(params.srcURL); } catch(err){} } });
+            }
+            if (params.selectionText) {
+                items.push({ label: 'Search Google for "' +
+                    (params.selectionText.length > 24 ? params.selectionText.slice(0,24) + '...' : params.selectionText) + '"',
+                    icon: '\u2315',
+                    fn: function(){ createNewTab('https://www.google.com/search?q=' + encodeURIComponent(params.selectionText)); } });
+                items.push({ label: 'Copy', icon: '\u2398',
+                    fn: function(){ try { navigator.clipboard.writeText(params.selectionText); } catch(err){} } });
+            }
+            items.push({ label: 'Reload', icon: '\u21BB',
+                fn: function(){ try { wv.reload(); } catch(err){} } });
+            items.push({ label: 'Back', icon: '\u2190',
+                fn: function(){ try { if (wv.canGoBack()) wv.goBack(); } catch(err){} } });
+            items.push({ label: 'Forward', icon: '\u2192',
+                fn: function(){ try { if (wv.canGoForward()) wv.goForward(); } catch(err){} } });
+            items.forEach(function(it){
+                var row = document.createElement('div');
+                row.className = 'zinc-ctx-item';
+                row.innerHTML = '<span class="zinc-ctx-icon">' + it.icon + '</span><span>' + it.label + '</span>';
+                row.addEventListener('click', function(ev){
+                    ev.stopPropagation();
+                    closeCtxMenu();
+                    it.fn();
+                });
+                menu.appendChild(row);
+            });
+            // Position near cursor, keep on screen
+            menu.style.left = Math.min(e.params.x, window.innerWidth - 260) + 'px';
+            menu.style.top = Math.min(e.params.y, window.innerHeight - items.length * 38 - 16) + 'px';
+            document.body.appendChild(menu);
+            // Close on click elsewhere or Escape
+            setTimeout(function(){
+                document.addEventListener('click', closeCtxMenu, { once: true });
+                document.addEventListener('contextmenu', closeCtxMenu, { once: true });
+            }, 10);
+        }
+        function closeCtxMenu(){
+            var m = document.getElementById('zincCtxMenu');
+            if (m) m.remove();
+        }
+
+        //Navigation Functions
+        function reloadView () {
+            let currentWV = document.getElementById(`webview${sessions[activeSession].openTab}`);
+            currentWV.reload();
+            // switch(sessions[activeSession].openTab) {
+            //     case 0: 
+            //         webview1.reload();
+            //         break;
+            //     case 1: 
+            //         webview2.reload();
+            //         break;
+            //     case 2: 
+            //         webview3.reload();
+            //         break;
+            //     case 3: 
+            //         webview4.reload();
+            //         break;
+            //     case 4: 
+            //         webview5.reload();
+            //         break;
+            // }
+        }
+
+        function backView () {
+            switch(sessions[activeSession].openTab) {
+                case 0: 
+                    webview1.goBack();
+                    break;
+                case 1: 
+                    webview2.goBack();
+                    break;
+                case 2: 
+                    webview3.goBack();
+                    break;
+                case 3: 
+                    webview4.goBack();
+                    break;
+                case 4: 
+                    webview5.goBack();
+                    break;
+            }
+        }
+
+        function forwardView () {
+            switch(sessions[activeSession].openTab) {
+                case 0: 
+                    webview1.goForward();
+                    break;
+                case 1: 
+                    webview2.goForward();
+                    break;
+                case 2: 
+                    webview3.goForward();
+                    break;
+                case 3: 
+                    webview4.goForward();
+                    break;
+                case 4: 
+                    webview5.goForward();
+                    break;
+            }
+        }
+
+        function homeView () {
+            switch(sessions[activeSession].openTab) {
+                case 0: 
+                    webview1.loadURL('https://www.totl.us/');
+                    break;
+                case 1: 
+                    webview2.loadURL('https://www.totl.us/');
+                    break;
+                case 2: 
+                    webview3.loadURL('https://www.totl.us/');
+                    break;
+                case 3: 
+                    webview4.loadURL('https://www.totl.us/');
+                    break;
+                case 4: 
+                    webview5.loadURL('https://www.totl.us/');
+                    break;
+            }
+        }
+
+
+        //Load URL from the textbox
+        function updateURL (event) {
+            if (event.keyCode === 13) {
+                searchBar.blur();
+                let val = searchBar.value;
+                let https = val.slice(0, 8).toLowerCase();
+                let http = val.slice(0, 7).toLowerCase();
+                if (https === 'https://') {
+                    let tempWebview = document.getElementById(`webview${sessions[activeSession].openTab}`)
+                    tempWebview.loadURL(val);
+                } else if (http === 'http://') {
+                    let tempWebview = document.getElementById(`webview${sessions[activeSession].openTab}`)
+                    tempWebview.loadURL(val);
+                } else {
+                    if(val.includes(' ') || !val.includes('.')) {
+                        let tempWebview = document.getElementById(`webview${sessions[activeSession].openTab}`)
+                        tempWebview.loadURL("https://www.google.com/search?q="+ val);
+                    } else {
+                        let tempWebview = document.getElementById(`webview${sessions[activeSession].openTab}`)
+                        tempWebview.loadURL('https://'+ val);
+                    }
+                }
+            }
+        }
+
+
+        //Loading Status
+        function loadstart (event) {
+            // ***
+            // omni.value = "  Loading...";
+            // omni.style.backgroundColor = "#fff";
+            // ***
+        }
+
+        //Show URL of the web page
+        function updateNav (event) {
+            //searchBar.value = "  " + currentWebview.src;
+        }
+
+        //Load DevTools
+        function handleDevtools () {
+
+            // if (currentWebview.isDevToolsOpened()) {
+            //     currentWebview.closeDevTools();
+            // } else {
+            //     currentWebview.openDevTools();
+            // }
+        }
+
+        //Add a bookmark
+        var Bookmark = function (id, url, faviconUrl, title) {
+            this.id = id;
+            this.url = url;
+            this.icon = faviconUrl;
+            this.title = title;
+        }
+
+        function addBookmark () {
+            // let url = currentWebview.src;
+            // let title = currentWebview.getTitle();
+            // let fav1 = "https://s2.googleusercontent.com/s2/favicons?domain_url=" + url
+            // let booktag = new Bookmark(uuid.v1(), url, fav1, title);
+            // jsonfile.readFile(bookmarks, function(err, books) {
+            //     books.push(booktag);
+            //     jsonfile.writeFile(bookmarks, books, function (err) {
+
+            //     });
+            // });
+
+        }
+
+        //Go to Bookmarks page
+        function gotoBookmarks () {
+            // currentWebview.loadURL(bookmarkspage);
+        }
+
+        //Load Tirex game when failed to load
+        function gotoGame () {
+            // currentWebview.loadURL(tirexGame);
+        }
+
+
+        let headerOpened = false,
+            tabsOpened = false,
+            activityOpened = false,
+            footerOpened = false;
+
+        // bottom slide-up trigger lockout: reasons the footer trigger
+        // is disabled ('xros' while the totl.us/apps window is open in
+        // the home page, 'launcher' while the shell launcher fallback
+        // is open). the trigger stays disabled while any reason holds.
+        var footerDisableReasons = {};
+        var footerTriggerDisabled = false;
+
+        let bubbleLeft, bubbleRight, bubbleTop, bubbleBottom = false;
+
+        function triggerHeaderOn() {
+            if(extWinOpen && extWindow.closed) {
+                extWinOpen = false;
+            }
+            if(!tabsOpened && !activityOpened && !dashboardShowing && !headerOpened) {
+                if(dashboardShowing) {
+                    //
+                } else {
+                    headerContainer.style.top = "0px";
+
+                    webviewContainer.style.top = "calc(16px + 100px)";
+
+                    headerTriggerLine.style.opacity = 0;
+                    headerOpened = true;
+
+                }
+            }
+        }
+
+        function triggerHeaderOff() {
+            if(extWinOpen && extWindow.closed) {
+                extWinOpen = false;
+            }
+            if(dashboardShowing) {
+                //
+            } else {
+                headerContainer.style.top = "-100px";
+
+                webviewContainer.style.top = "16px";
+
+                headerTriggerLine.style.opacity = 1;
+                headerOpened = false;
+            }
+        }
+
+        function triggerTabOn() {
+            if(extWinOpen && extWindow.closed) {
+                extWinOpen = false;
+                // activityNotch.style.opacity = 1;
+                // activityTrigger.style.opacity = 1;
+                //footerTrigger.style.opacity = 1;
+                //footerTriggerWide.style.opacity = 1;
+                //footerTriggerLine.style.opacity = 1;
+            }
+            if(!headerOpened && !activityOpened && !dashboardShowing && !tabsOpened) {
+
+                tabsOpened = true;
+                tabLock = true;
+
+                //webviewContainer.style.width = "76.25vw";
+                webviewContainer.style.left = "22.5vw";
+
+                dashboardTab.style.left = "22.5vw";
+
+                tabContainer.style.left = "1.25vw";
+                tabNotch.style.left = "-2.5vw";
+
+                if(!screenshotting) {
+
+                    if(splitStatus === "whole") {
+                        setTimeout(() => {
+                            getScreenshot(window.innerHeight, window.innerWidth, false);
+                            screenshotting = true;
+                            let selectedTab = document.getElementById(`idleTab${sessions[activeSession].openTab}`);
+                            setTimeout(() => {
+                                if(!screenshot) {
+                                    setTimeout(() => {
+                                        if(!screenshot) {
+                                            setTimeout(() => {
+                                                selectedTab.src = screenshot[0].toDataURL();
+                                                screenshot = null;
+                                                screenshotting = false;
+                                                tabLock = false;
+                                            }, 250);
+                                        } else {
+                                            selectedTab.src = screenshot[0].toDataURL();
+                                            screenshot = null;
+                                            screenshotting = false;
+                                            tabLock = false;
+                                        }
+                                    }, 250);
+                                } else {
+                                    selectedTab.src = screenshot[0].toDataURL();
+                                    screenshot = null;
+                                    screenshotting = false;
+                                    tabLock = false;
+                                }
+                            }, 250);
+                        }, 750)
+                    } else {
+                        setTimeout(() => {
+                            getScreenshot(window.innerHeight, window.innerWidth, true);
+                            screenshotting = true;
+                                let selectedTab1 = document.getElementById(`idleTab${tabs[0]}`);
+                                let selectedTab2 = document.getElementById(`idleTab${tabs[1]}`);
+                                let selectedTab3 = document.getElementById(`idleTab${tabs[2]}`);
+                                let selectedTab4 = document.getElementById(`idleTab${tabs[3]}`);
+                                
+                                setTimeout(() => {
+                                    selectedTab1.src = screenshot[0].toDataURL();
+                                    selectedTab2.src = screenshot[1].toDataURL();
+                                    selectedTab3.src = screenshot[2].toDataURL();
+                                    selectedTab4.src = screenshot[3].toDataURL();
+                                    screenshot = null;
+                                    screenshotting = false;
+                                    tabLock = false;
+                                }, 150);
+                        }, 750)
+                    }
+
+                }
+
+                    setTimeout(() => {
+                        tabTrigger.style.zIndex = 15;
+                    }, 1000)
+
+            }
+        }
+
+        function triggerTabOff() {
+            if(extWinOpen && extWindow.closed) {
+                extWinOpen = false;
+                // activityNotch.style.opacity = 1;
+                // activityTrigger.style.opacity = 1;
+                //footerTrigger.style.opacity = 1;
+                //footerTriggerWide.style.opacity = 1;
+                //footerTriggerLine.style.opacity = 1;
+            }
+            if(!dashboardShowing) {
+
+                tabsOpened = false;
+
+                webviewContainer.style.width = "calc(100vw - 32px)";
+                webviewContainer.style.left = "16px";
+
+                dashboardTab.style.left = "1.25vw";
+            
+                tabContainer.style.left = "-20vw";
+
+                tabNotch.style.left = "16px";
+
+                setTimeout(() => {
+                    tabTrigger.style.zIndex = 11;
+                }, 500)
+            }
+        }
+
+        function triggerActivityOn() {
+            if(extWinOpen && extWindow.closed) {
+                extWinOpen = false;
+                // activityNotch.style.opacity = 1;
+                // activityTrigger.style.opacity = 1;
+                //footerTrigger.style.opacity = 1;
+                //footerTriggerWide.style.opacity = 1;
+                //footerTriggerLine.style.opacity = 1;
+            }
+            if(extWinOpen && extWindow.closed) {
+                extWinOpen = false;
+                // activityNotch.style.opacity = 1;
+                // activityTrigger.style.opacity = 1;
+                //footerTrigger.style.opacity = 1;
+                //footerTriggerWide.style.opacity = 1;
+                //footerTriggerLine.style.opacity = 1;
+            }
+            if(!headerOpened && !footerOpened && !activityOpened && !tabsOpened && !activityOpened && !dashboardShowing) { // && !extWinOpen) {
+                //webviewContainer.style.width = "calc(97.25vw - 45vh)";
+                webviewContainer.style.left = "calc(-45vh + 16px)";
+
+                dashboardTab.style.width = "calc(97.25vw - 45vh)";
+
+                activityCenter.style.right = "0.75vw";
+
+                activityNotch.style.right = "-2.5vw";
+                    
+                setTimeout(() => {
+                    activityTrigger.style.zIndex = 18;
+                }, 500)
+
+                activityOpened = true;
+            }
+        }
+
+        function triggerActivityOff() {
+            if(extWinOpen && extWindow.closed) {
+                extWinOpen = false;
+                // activityNotch.style.opacity = 1;
+                // activityTrigger.style.opacity = 1;
+                //footerTrigger.style.opacity = 1;
+                //footerTriggerWide.style.opacity = 1;
+                //footerTriggerLine.style.opacity = 1;
+            }
+            if(activityOpened) {
+                dashboardTab.style.width = "97.5vw";
+
+                webviewContainer.style.width = "calc(100vw - 32px)";
+
+                activityCenter.style.right = "-45vh";
+
+                activityNotch.style.right = "16px";
+
+                setTimeout(() => {
+                    activityTrigger.style.zIndex = 16;
+                }, 500)
+
+                activityOpened = false;
+            }
+        }
+
+        function triggerFooterOff() {
+            if(extWinOpen && extWindow.closed) {
+                extWinOpen = false;
+                // activityNotch.style.opacity = 1;
+                // activityTrigger.style.opacity = 1;
+                //footerTrigger.style.opacity = 1;
+                //footerTriggerWide.style.opacity = 1;
+                //footerTriggerLine.style.opacity = 1;
+            }
+                if(dashboardShowing) {
+                    dashboardTab.style.width = "97.5vw";
+                    dashboardTab.style.height = "96vh"
+                    dashboardTab.style.left = "1.25vw";
+                    dashboardTab.style.top = "2vh";
+                } else {
+                    webviewContainer.style.width = "calc(100vw - 32px)";
+                    //if(extWinOpen) webviewContainer.style.height = "96.75vh";
+                    //else webviewContainer.style.height = "94vh";
+                    webviewContainer.style.left = "16px";
+                    webviewContainer.style.top = "16px";
+                }
+
+                //headerContainer.style.bottom = "-100px";
+
+                totlRing.style.bottom = "-15vh";
+                partyBar.style.bottom = "-25vh";
+
+                footerOpened = false;
+        }
+
+        function toggleDashboard() {
+            if(dashboardShowing) {
+                dashboardShowing = false;
+                webviewContainer.style.opacity = 1;
+                setTimeout(() => {
+                    webviewContainer.style.zIndex = 9;
+                }, 750)
+                webviewContainer.style.width = "calc(100vw - 32px)";
+                //if(extWinOpen) webviewContainer.style.height = "96.75vh";
+                //else webviewContainer.style.height = "94vh";
+                webviewContainer.style.left = "16px";
+                webviewContainer.style.top = "16px";
+                dashboardTab.style.opacity = 0;
+                tabNotch.style.left = "16px";
+                triggerFooterOff();
+
+                // socialBrowseBubble.style.opacity = 1;
+                // socialBrowseBubble.style.zIndex = 99;
+                //headerTrigger.style.opacity = 1;
+            } else {
+                // headerTrigger.style.top = "-10vh";
+                // dashboardShowing = true;
+                // webviewContainer.style.width = "97.5vw";
+                // webviewContainer.style.height = "95vh"
+                // webviewContainer.style.left = "1.25vw";
+                // webviewContainer.style.top = "2vh";
+                // webviewContainer.style.opacity = 0;
+                // setTimeout(() => {
+                //     webviewContainer.style.zIndex = 0;
+                // }, 750)
+                // dashboardTab.style.opacity = 1;
+                // tabNotch.style.left = "-2.5vw";
+
+
+                /* POP UP CREDIT CHARGE */
+                // partyHostNotification.style.zIndex = 9999;
+                // partyHostNotification.style.opacity = 1;
+                openExternalWindow();
+                
+
+                triggerFooterOff();
+                
+                // socialBrowseBubble.style.opacity = 0;
+                // socialBrowseBubble.style.zIndex = 0;
+                //headerTrigger.style.opacity = 0;
+            }
+        }
+
+        function openExternalWindow() {
+            extWindow = window.open('https://totl.us');
+            extWinOpen = true;
+            // activityNotch.style.opacity = 0;
+            // activityTrigger.style.opacity = 0;
+            //footerTrigger.style.opacity = 0;
+            //footerTriggerWide.style.opacity = 0;
+            //footerTriggerLine.style.opacity = 0;
+            partyHostNotification.style.opacity = 0;
+            //webviewContainer.style.height = "96.75vh";
+            setTimeout(() => {
+                partyHostNotification.style.zIndex = -99;
+
+            }, 750)
+        }
+
+        function connectLW() {
+            connected = true;
+            dashboardBackground.style.opacity = 0;
+            activityBackground.src = "./images/activityBackground.png"
+            activityCenter.style.right = "0vw";
+        }
+
+        function getWebview(tab) {
+            return sessions[activeSession].tabs[tab];
+        }
+
+        async function openIdleTab(e) {
+            //getScreenshot(window.innerHeight, window.innerWidth);
+            triggerTabOff()
+            if (e) {
+                // Event.path was removed from Chromium (gone in the
+                // Electron 44 line, which silently killed every tab
+                // click); composedPath() is the standard replacement.
+                var clickPath = [];
+                try { clickPath = e.composedPath ? e.composedPath() : []; } catch (err) {}
+                var clickedEl = null;
+                for (var cpi = 0; cpi < clickPath.length; cpi++) {
+                    if (clickPath[cpi] && clickPath[cpi].id) { clickedEl = clickPath[cpi]; break; }
+                }
+                if (!clickedEl) clickedEl = e.target;
+                var clickedId = clickedEl ? (clickedEl.id || '') : '';
+                if(clickedId === "topTab") createNewTab()
+                else if(clickedId === "tabBackground" || clickedId === "tabContainer") console.log(""); //do nothing
+                else if(clickedId.indexOf("tabClose") === 0) closeTab(clickedId.replace("tabClose", ""))
+                else {
+                    let clicked = clickedId.split("idleTab")
+                    tab = Number(clicked[1]);
+                    if(tab !== sessions[activeSession].openTab) {
+                        sessions[activeSession].windowHistory.unshift(tab)
+                        addBorder(tab)
+                        clearBorder(sessions[activeSession].openTab)
+                        sessions[activeSession].openTab = tab;
+                        if(splitStatus === "quarter") {
+                            let count = 0;
+                            tabs = {
+                                0: null,
+                                1: null,
+                                2: null,
+                                3: null,
+                            }
+                            for(let i = 0; i < sessions[activeSession].windowHistory.length; i++) {
+                                if(!tabs[3]) {
+                                    let unique = true;
+                                    for(let j = 0; j < count; j++) {
+                                        if(tabs[j] && tabs[j] === sessions[activeSession].windowHistory[i]) unique = false;
+                                    }
+                                    if(unique) {
+                                        tabs[count] = sessions[activeSession].windowHistory[i];
+                                        let tempView = document.getElementById(`webview${sessions[activeSession].windowHistory[i]}`);
+                                        tempView.style.zIndex = 50;
+                                        tempView.style.opacity = 1;
+                                        tempView.style.width = `50%`
+                                        tempView.style.height = `50%`
+                                        if(count === 0) {
+                                            tempView.style.zIndex = 51;
+                                            tempView.style.border = "solid"
+                                            tempView.style.borderWidth = "6px"
+                                            tempView.style.borderColor = "rgb(63, 0, 181)"
+                                            setTimeout(() => {
+                                                tempView.style.borderWidth = "0px"
+                                                tempView.style.borderColor = "rgb(0, 0, 0)"
+                                            }, 1000)
+                                        } else {
+                                            tempView.style.borderWidth = "0px"
+                                            tempView.style.borderColor = "rgb(0, 0, 0)"
+                                        }
+                                        if(count < 2) tempView.style.top = `0%`
+                                        else tempView.style.top = `50%`
+                                        if(count === 0 || count === 2) tempView.style.left = `0%`
+                                        else tempView.style.left = `50%`
+
+                                        count++;
+                                    }
+                                }
+                            }
+                            console.log(tabs)
+                        }
+                        else {
+                            for(let i = 1; i <= sessions[activeSession].tabs.length; i++) {
+                                let selectedWebview = document.getElementById(`webview${i}`);
+                                if(i === sessions[activeSession].openTab) {
+                                    selectedWebview.style.zIndex = 50;
+                                    selectedWebview.style.opacity = 1;
+                                } else {
+                                    selectedWebview.style.zIndex = 10;
+                                    selectedWebview.style.opacity = 0;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        function toggleSplitScreens() {
+            if(splitStatus === "whole") {
+                    splitStatus = "quarter"
+                    let count = 0;
+                    tabs = {
+                        0: null,
+                        1: null,
+                        2: null,
+                        3: null,
+                    }
+
+                    if(sessions[activeSession].tabs.length < 4) {
+                        for(let amount = sessions[activeSession].tabs.length; amount < 4; amount++) {
+                            createNewTab();
+                        }
+                    }
+
+                    for(let i = 0; i < sessions[activeSession].windowHistory.length; i++) {
+                        if(!tabs[3]) {
+                            let unique = true;
+                            for(let j = 0; j < count; j++) {
+                                if(tabs[j] && tabs[j] === sessions[activeSession].windowHistory[i]) unique = false;
+                            }
+                            if(unique) {
+                                tabs[count] = sessions[activeSession].windowHistory[i];
+                                let tempView = document.getElementById(`webview${sessions[activeSession].windowHistory[i]}`);
+                                tempView.style.zIndex = 50;
+                                tempView.style.opacity = 1;
+                                tempView.style.width = `50%`
+                                tempView.style.height = `50%`
+                                if(count === 0) {
+                                    tempView.style.zIndex = 51;
+                                    tempView.style.border = "solid"
+                                    tempView.style.borderWidth = "6px"
+                                    tempView.style.borderColor = "rgb(63, 0, 181)"
+                                    setTimeout(() => {
+                                        tempView.style.borderWidth = "0px"
+                                        tempView.style.borderColor = "rgb(0, 0, 0)"
+                                    }, 1000)
+                                } else {
+                                    tempView.style.borderWidth = "0px"
+                                    tempView.style.borderColor = "rgb(0, 0, 0)"
+                                }
+                                if(count < 2) tempView.style.top = `0%`
+                                else tempView.style.top = `50%`
+                                if(count === 0 || count === 2) tempView.style.left = `0%`
+                                else tempView.style.left = `50%`
+
+                                count++;
+                            }
+                        }
+                    }
+            } else if(splitStatus === "quarter") {
+                splitStatus = "whole"
+                for(let i = 0; i < 4; i++) {
+                    let tempView = document.getElementById(`webview${tabs[i]}`);
+                    if(i === 0) {
+                        tempView.style.zIndex = 50;
+                        tempView.style.opacity = 1;
+                        tempView.style.borderWidth = "0px"
+                        tempView.style.borderColor = "rgb(0, 0, 0)"
+                        tempView.style.zIndex = 50;
+                    }
+                    else {
+                        tempView.style.zIndex = 10;
+                        tempView.style.opacity = 0;
+                    }
+                    tempView.style.width = `100%`
+                    tempView.style.height = `100%`
+                    tempView.style.top = `0%`
+                    tempView.style.left = `0%`
+                }
+            }
+        }
+
+        //Event Listeners
+
+        // tabContainer.addEventListener('click', (e) => console.log("RAN CONTAINER", e))
+        // tabBackground.addEventListener('click', (e) => console.log("RAN BACKGROUND", e))
+
+        tabContainer.addEventListener('click', (e) => openIdleTab(e))
+
+        webviewContainer.addEventListener("mouseover", () => {
+            if(extWinOpen && extWindow.closed) {
+                extWinOpen = false;
+                // activityNotch.style.opacity = 1;
+                // activityTrigger.style.opacity = 1;
+                //footerTrigger.style.opacity = 1;
+                //footerTriggerWide.style.opacity = 1;
+                //footerTriggerLine.style.opacity = 1;
+            }
+        })
+
+
+        refreshIcon.addEventListener('click', reloadView);
+        backIcon.addEventListener('click', backView);
+        nextIcon.addEventListener('click', forwardView);
+        searchBar.addEventListener('keydown', updateURL);
+        // currentWebview.addEventListener('did-start-loading', loadstart)
+        // currentWebview.addEventListener('did-finish-load', updateNav);
+        // currentWebview.addEventListener('did-fail-load', gotoGame);
+        // homes.addEventListener('click', homeView);
+        // fave.addEventListener('click', addBookmark);
+        // list.addEventListener('click', gotoBookmarks);
+        // dev.addEventListener('click', handleDevtools);
+
+
+        headerTriggerWide.addEventListener('mouseover', triggerHeaderOn)
+        headerTriggerLine.addEventListener('mouseover', triggerHeaderOn)
+        webviewContainer.addEventListener('mouseover', triggerHeaderOff)
+        dashboardTab.addEventListener('mouseover', triggerHeaderOff)
+
+        webviewContainer.addEventListener('mouseover', triggerFooterOff)
+        dashboardTab.addEventListener('mouseover', triggerFooterOff)
+
+        tabTrigger.addEventListener('mouseover', triggerTabOn)
+        tabNotch.addEventListener('mouseover', triggerTabOn)
+        if(!tabLock) webviewContainer.addEventListener('mouseover', triggerTabOff)
+        if(!tabLock) dashboardTab.addEventListener('mouseover', triggerTabOff)
+
+        activityTrigger.addEventListener('mouseover', triggerActivityOn)
+        activityNotch.addEventListener('mouseover', triggerActivityOn)
+        webviewContainer.addEventListener('mouseover', triggerActivityOff)
+        dashboardTab.addEventListener('mouseover', triggerActivityOff)
+
+        // currentWebview.addEventListener('mouseover', () => {
+        //     if(dashboardShowing) toggleDashboard();
+        // });
+
+        totlRing.addEventListener('click', ringClick);
+        totlRing2.addEventListener('click', toggleDashboard);
+        // browseButtonDashboard.addEventListener('click', toggleDashboard);
+        // socialBrowseBubble.addEventListener('click', toggleDashboard);
+
+        partyHostConfirmation.addEventListener('click', openExternalWindow);
+        partyHostCancel.addEventListener('click', () => {
+            partyHostNotification.style.opacity = 0;
+            setTimeout(() => {
+                partyHostNotification.style.zIndex = -99;
+
+            }, 750)
+        });
+
+
+        // ================= app launcher =================
+        var launcherIpc = null;
+        try { launcherIpc = require('electron').ipcRenderer; } catch (e) {}
+
+        // Guest window-opens the main process decided should become a
+        // tab arrive here (native-app launches never reach this).
+        if (launcherIpc && launcherIpc.on) {
+            launcherIpc.on('zinc-open-url', function (e, url) {
+                if (url) createNewTab(url);
+            });
+            // App icons extract out of process in the main process and
+            // arrive one by one as file:// urls; swap each into its tile
+            // (and the cache) as it lands.
+            launcherIpc.on('app-icon-ready', function (e, msg) {
+                if (!msg || !msg.path || !msg.iconUrl) return;
+                launcherIconCache[msg.path] = msg.iconUrl;
+                delete launcherIconInFlight[msg.path];
+                var holder = launcherIconEls.get(msg.path);
+                if (holder) holder.innerHTML = '<img src="' + msg.iconUrl + '" draggable="false" />';
+            });
+        }
+
+        // activityCenter: its native window-open is routed by the main
+        // process like every webview; its preload path comes back here.
+        (function(){
+            var ac = document.getElementById('activityCenter');
+            if (!ac) return;
+            ac.addEventListener('ipc-message', function(e){
+                if (e.channel === 'zinc-new-tab') {
+                    zincRouteOpen(e.args[0]);
+                } else if (e.channel === 'zinc-apps-launcher') {
+                    if (typeof window.__zincToggleApps === 'function') window.__zincToggleApps();
+                }
+            });
+            ac.addEventListener('context-menu', function(e){
+                showWebviewMenu(e, ac);
+            });
+        })();
+        var appLauncherEl = ById('appLauncher'),
+            launcherBackdropEl = ById('launcherBackdrop'),
+            launcherGridEl = ById('launcherGrid'),
+            launcherSearchEl = ById('launcherSearch'),
+            agentOrbCanvas = ById('agentOrb'),
+            appsOverlayEl = ById('appsOverlay'),
+            appsBackdropEl = ById('appsBackdrop'),
+            appsSearchEl = ById('appsSearch'),
+            gameSwitchEl = ById('gameSwitchModal'),
+            gameSwitchBackdropEl = ById('gameSwitchBackdrop'),
+            gameSwitchTextEl = ById('gameSwitchText'),
+            gameSwitchCancelEl = ById('gameSwitchCancel'),
+            gameSwitchConfirmEl = ById('gameSwitchConfirm');
+
+        var installedApps = [];
+        var launcherOpen = false;
+        // icon state lives outside the grid DOM: a cache of icon file
+        // urls plus a live map from app path to its rendered icon element,
+        // so re-renders (search filter, reopen) never lose loaded icons
+        // and any app still missing one is retried on the next open.
+        var launcherIconCache = {};
+        var launcherIconInFlight = {};
+        var launcherIconEls = new Map();
+
+        var launcherHideTimer = null;
+        function openLauncher() {
+            applyZincTheme();
+            // cancel a pending hide from an earlier close: a stale timer
+            // must never display:none a dashboard that was reopened
+            if (launcherHideTimer) { clearTimeout(launcherHideTimer); launcherHideTimer = null; }
+            appLauncherEl.classList.remove('hidden');
+            launcherOpen = true;
+            // the launcher is the ring's fallback for the apps window:
+            // the bottom trigger locks out while it is open, same as
+            // for the in-page window (see the lockout below)
+            setFooterTriggerDisabled(true, 'launcher');
+            setTimeout(function () { appLauncherEl.classList.add('visible'); }, 10);
+            setTimeout(function () { launcherSearchEl.focus(); }, 350);
+            startOrb();
+        }
+
+        function closeLauncher() {
+            appLauncherEl.classList.remove('visible');
+            launcherOpen = false;
+            setFooterTriggerDisabled(false, 'launcher');
+            if (launcherHideTimer) clearTimeout(launcherHideTimer);
+            launcherHideTimer = setTimeout(function () {
+                launcherHideTimer = null;
+                if (!launcherOpen) appLauncherEl.classList.add('hidden');
+            }, 300);
+            stopOrb();
+            launcherSearchEl.blur();
+        }
+
+        function toggleLauncher() {
+            if (launcherOpen) closeLauncher();
+            else openLauncher();
+        }
+
+        /* ---------------- totl ring: open the apps window in the xrOS home page ----------------
+           The ring mirrors the standalone xrOS page: it opens the
+           totl.us/apps window in the home tab's page via the page's
+           own window.openXrosWindowMini() (the mini window), instead
+           of the shell launcher. The home tab is brought to the front
+           first, since the apps window lives in that page. If the
+           home webview is missing, is not on the xrOS page, or the
+           page does not expose the global yet, the ring falls back to
+           its old behaviour (the shell launcher) so it is never dead. */
+        function findHomeWebview() {
+            var count = sessions[activeSession].tabs.length;
+            for (var i = 1; i <= count; i++) {
+                var wv = document.getElementById('webview' + i);
+                if (!wv) continue;
+                var url = '';
+                try { url = wv.getURL() || ''; } catch (e) {}
+                if (!url) url = wv.src || '';
+                if (isTotlHomeUrl(url)) return { num: i, wv: wv };
+            }
+            return null;
+        }
+
+        function ringClick() {
+            var home = null;
+            try { home = findHomeWebview(); } catch (e) {}
+            if (!home) { toggleLauncher(); return; }
+            try { activateShellTab(home.num); } catch (e) {}
+            var fellBack = false;
+            function fallback() {
+                if (fellBack) return;
+                fellBack = true;
+                toggleLauncher();
+            }
+            try {
+                var p = home.wv.executeJavaScript(
+                    "(function(){ try { if (typeof window.openXrosWindowMini === 'function') { window.openXrosWindowMini(); return true; } } catch (e) {} return false; })()",
+                    true
+                );
+                if (p && typeof p.then === 'function') {
+                    p.then(function (ok) {
+                        if (!ok) fallback();
+                        else noteXrosAppsOpened(home.wv);
+                    }, fallback);
+                } else if (p === false) {
+                    fallback();
+                }
+            } catch (e) { fallback(); }
+        }
+
+        /* ---------------- footer trigger lockout while the apps window is open ----------------
+           Once the ring has opened the totl.us/apps window in the home
+           page, the ring and party bar are lowered until that window
+           closes (the bottom slide-up trigger itself is gone). The page
+           funnels every open/close path of the window through the
+           .open class on #xrosWindow (its own footer lock reads the
+           same class), so the shell polls that one bit through
+           executeJavaScript: no page-side hook needed. The poll also
+           covers the exits the shell cannot see directly: the window
+           closing from inside the page, the home webview reloading
+           (a fresh page has no open window) or navigating away from
+           xrOS, and the webview going away entirely — every one of
+           those reads as closed and clears the lockout, so a
+           missed close signal cannot leave it stuck on. The xrOS
+           window is full screen (see #webviewContainer in
+           css/main.css), so the lockout resizes nothing: it only
+           lowers the ring and party bar while the apps window is open. */
+        function setFooterTriggerDisabled(disabled, reason) {
+            if (disabled) footerDisableReasons[reason] = true;
+            else delete footerDisableReasons[reason];
+            var any = false;
+            for (var k in footerDisableReasons) {
+                if (footerDisableReasons[k]) { any = true; break; }
+            }
+            footerTriggerDisabled = any;
+            if (any) {
+                // lower the ring and party bar if they are up.
+                triggerFooterOff();
+            }
+        }
+
+        var xrosPollTimer = null;
+        var xrosPollWv = null;
+
+        function noteXrosAppsOpened(wv) {
+            xrosPollWv = wv;
+            setFooterTriggerDisabled(true, 'xros');
+            if (!xrosPollTimer) xrosPollTimer = setInterval(pollXrosAppsWindow, 1500);
+        }
+
+        function xrosAppsWindowClosed() {
+            if (xrosPollTimer) { clearInterval(xrosPollTimer); xrosPollTimer = null; }
+            xrosPollWv = null;
+            setFooterTriggerDisabled(false, 'xros');
+        }
+
+        function pollXrosAppsWindow() {
+            var wv = xrosPollWv;
+            // the home webview is gone: its apps window went with it
+            if (!wv || !document.body.contains(wv)) { xrosAppsWindowClosed(); return; }
+            var url = '';
+            try { url = wv.getURL() || ''; } catch (e) {}
+            if (!url) url = wv.src || '';
+            // navigated away from the xrOS home page: there is no
+            // apps window to be open, whatever the last poll said
+            if (!isTotlHomeUrl(url)) { xrosAppsWindowClosed(); return; }
+            var p = null;
+            try {
+                p = wv.executeJavaScript(
+                    "(function(){ var el = document.getElementById('xrosWindow'); return !!(el && el.classList.contains('open')); })()",
+                    true
+                );
+            } catch (e) { xrosAppsWindowClosed(); return; }
+            if (p && typeof p.then === 'function') {
+                p.then(function (open) {
+                    if (!open) xrosAppsWindowClosed();
+                }, function () {
+                    // a rejection while the guest is mid-reload is not
+                    // a close by itself: the reloaded page starts with
+                    // no open window and the next poll reads it fresh.
+                    // any other unreadable state fails open, so the
+                    // trigger can never be stuck disabled.
+                    try { if (wv.isLoading && wv.isLoading()) return; } catch (e) {}
+                    xrosAppsWindowClosed();
+                });
+            }
+        }
+
+        // The dashboard is NOT auto-opened on load (or anywhere):
+        // it stays a module the totl ring summons as an overlay in
+        // this window, layered over its other elements. Do not
+        // re-add an auto-open: a full-bleed launcher panel covering
+        // the page from load reads as a separate window.
+
+        /* ---------------- browser play: one game at a time ----------------
+           Browser games (the dashboard's Browser Play titles, hosted
+           verse pages) run one at a time. The dashboard hands every
+           Browser Play click to __zincLaunchBrowserGame:
+           - no game tab open: a fresh tab, exactly like before.
+           - the clicked game is the one already running: focus its
+             tab, no reload, no new tab.
+           - a different game is running: the confirmation module
+             names both games; confirming brings the running game's
+             tab to the front and navigates THAT tab to the new game
+             (tab reused, count unchanged), cancelling changes
+             nothing. A tab counts as running a game when its current
+             url is a verse game page; the slug match ignores query
+             strings (?reset=1, ?server=...). */
+        var BROWSER_GAME_TITLES = {
+            sm64coop: 'Super Mario 64 Online',
+            dkr: 'Diddy Kong Racing',
+            minecraft: 'Minecraft',
+            skate: 'Skate',
+            halo: 'Halo',
+            cod4: 'Call of Duty 4'
+        };
+        function browserGameSlug(url) {
+            var m = String(url || '').match(/totl\.us\/xrOS\/verse\/([^/?#]+)/i);
+            return m ? m[1].toLowerCase() : null;
+        }
+        function findBrowserGameTab() {
+            var count = sessions[activeSession].tabs.length;
+            for (var i = 1; i <= count; i++) {
+                var wv = document.getElementById('webview' + i);
+                if (!wv) continue;
+                var url = '';
+                try { url = wv.getURL() || ''; } catch (e) {}
+                if (!url) url = wv.src || '';
+                var slug = browserGameSlug(url);
+                if (slug && BROWSER_GAME_TITLES[slug]) {
+                    return { num: i, slug: slug, url: url, wv: wv };
+                }
+            }
+            return null;
+        }
+        // bring a shell tab to the front through the shell's own tab
+        // activation (the idle-tab click path), not a reimplementation
+        function activateShellTab(num) {
+            if (num === sessions[activeSession].openTab) return;
+            var el = document.getElementById('idleTab' + num);
+            if (!el) return;
+            try {
+                openIdleTab({ target: el, composedPath: function () { return [el]; } });
+            } catch (e) {}
+        }
+
+        var gameSwitchOpen = false;
+        var gameSwitchHideTimer = null;
+        var pendingGameSwitch = null; // { tabNum, fromSlug, url, title }
+
+        function showGameSwitch(currentTitle, pending) {
+            pendingGameSwitch = pending;
+            gameSwitchTextEl.textContent = currentTitle + ' is already running. ' +
+                'close ' + currentTitle + ' and open ' + pending.title + ' in its tab instead?';
+            if (gameSwitchHideTimer) { clearTimeout(gameSwitchHideTimer); gameSwitchHideTimer = null; }
+            gameSwitchEl.classList.remove('hidden');
+            gameSwitchOpen = true;
+            setTimeout(function () { gameSwitchEl.classList.add('visible'); }, 10);
+            setTimeout(function () { gameSwitchConfirmEl.focus(); }, 60);
+        }
+        function hideGameSwitch() {
+            pendingGameSwitch = null;
+            gameSwitchOpen = false;
+            gameSwitchEl.classList.remove('visible');
+            if (gameSwitchHideTimer) clearTimeout(gameSwitchHideTimer);
+            gameSwitchHideTimer = setTimeout(function () {
+                gameSwitchHideTimer = null;
+                if (!gameSwitchOpen) gameSwitchEl.classList.add('hidden');
+            }, 300);
+        }
+        function confirmGameSwitch() {
+            var p = pendingGameSwitch;
+            hideGameSwitch();
+            if (!p) return;
+            var wv = document.getElementById('webview' + p.tabNum);
+            // the running game's tab comes to the front first, then
+            // that same tab navigates to the new game
+            activateShellTab(p.tabNum);
+            closeLauncher();
+            if (wv) {
+                try {
+                    var tabs = sessions[activeSession].tabs;
+                    for (var i = 0; i < tabs.length; i++) {
+                        if (browserGameSlug(tabs[i].url) === p.fromSlug) {
+                            tabs[i].url = p.url;
+                            tabs[i].title = p.title;
+                            break;
+                        }
+                    }
+                } catch (e) {}
+                // a real webview navigation, so the same per-page
+                // machinery fires as for a fresh tab (cod4 context
+                // injection on verse loads included)
+                try { wv.loadURL(p.url); } catch (e) {}
+            }
+        }
+
+        window.__zincLaunchBrowserGame = function (url, title) {
+            var slug = browserGameSlug(url);
+            var running = findBrowserGameTab();
+            if (!running) {
+                createNewTab(url);
+                closeLauncher();
+                return;
+            }
+            if (running.slug === slug) {
+                activateShellTab(running.num);
+                closeLauncher();
+                return;
+            }
+            showGameSwitch(BROWSER_GAME_TITLES[running.slug], {
+                tabNum: running.num,
+                fromSlug: running.slug,
+                url: url,
+                title: title || BROWSER_GAME_TITLES[slug] || slug
+            });
+        };
+
+        gameSwitchCancelEl.addEventListener('click', hideGameSwitch);
+        gameSwitchBackdropEl.addEventListener('click', hideGameSwitch);
+        gameSwitchConfirmEl.addEventListener('click', confirmGameSwitch);
+
+        /* ---------------- desktop apps overlay ----------------
+           The desktop app list lives here now, not in the dashboard:
+           a full-screen view over a blurred backdrop (the dashboard's
+           overlay mechanics), toggled by the header's browse button.
+           The grid, the icon pipeline and the launch flow are the
+           launcher ones below; only the surface moved. */
+        var appsOpen = false;
+        var appsHideTimer = null;
+        function openApps() {
+            applyZincTheme();
+            // cancel a pending hide from an earlier close, same
+            // discipline as the dashboard overlay
+            if (appsHideTimer) { clearTimeout(appsHideTimer); appsHideTimer = null; }
+            appsOverlayEl.classList.remove('hidden');
+            appsOpen = true;
+            setTimeout(function () { appsOverlayEl.classList.add('visible'); }, 10);
+            appsSearchEl.value = '';
+            filterLauncherApps('');
+            setTimeout(function () { appsSearchEl.focus(); }, 350);
+            if (installedApps.length === 0) loadLauncherApps();
+            else loadLauncherIcons(installedApps);
+        }
+
+        function closeApps() {
+            if (!appsOpen && appsOverlayEl.classList.contains('hidden')) return;
+            appsOverlayEl.classList.remove('visible');
+            appsOpen = false;
+            if (appsHideTimer) clearTimeout(appsHideTimer);
+            appsHideTimer = setTimeout(function () {
+                appsHideTimer = null;
+                if (!appsOpen) appsOverlayEl.classList.add('hidden');
+            }, 300);
+            appsSearchEl.blur();
+        }
+
+        function toggleApps() {
+            if (appsOpen) closeApps();
+            else openApps();
+        }
+        // guest pages (totl.us/app's top-right button) reach the same
+        // toggle through the preload bridge: the page dispatches
+        // 'zinc-apps-launcher-request', the preload forwards it as the
+        // 'zinc-apps-launcher' host channel, and the webview ipc
+        // handlers below call this. One open function, no copy.
+        window.__zincToggleApps = toggleApps;
+
+        async function loadLauncherApps() {
+            if (!launcherIpc) {
+                launcherGridEl.innerHTML = '<div class="launcher-empty">app listing needs the zinc desktop app</div>';
+                return;
+            }
+            launcherGridEl.innerHTML = '<div class="launcher-empty">loading apps&hellip;</div>';
+            try {
+                installedApps = await launcherIpc.invoke('get-installed-apps');
+            } catch (e) {
+                launcherGridEl.innerHTML = '<div class="launcher-empty">could not list apps</div>';
+                return;
+            }
+            // icons the main process already has cached ride along on
+            // the app entries; seed the cache so tiles render them now
+            installedApps.forEach(function (a) {
+                if (a.iconUrl) launcherIconCache[a.path] = a.iconUrl;
+            });
+            renderLauncherApps(installedApps);
+            loadLauncherIcons(installedApps);
+        }
+
+        function renderLauncherApps(apps) {
+            launcherGridEl.innerHTML = '';
+            launcherIconEls.clear();
+            if (!apps.length) {
+                launcherGridEl.innerHTML = '<div class="launcher-empty">no matches</div>';
+                return;
+            }
+            apps.forEach(function (a) {
+                var el = document.createElement('div');
+                el.className = 'launcher-app';
+                el.dataset.path = a.path;
+                var iconUrl = launcherIconCache[a.path] || a.iconUrl;
+                if (iconUrl) launcherIconCache[a.path] = iconUrl;
+                var iconInner = iconUrl
+                    ? '<img src="' + iconUrl + '" draggable="false" />'
+                    : '<div class="launcher-icon-ph">' +
+                        escapeLauncherHtml((a.name || '?').trim().charAt(0).toUpperCase()) + '</div>';
+                el.innerHTML = '<div class="launcher-icon">' + iconInner + '</div>' +
+                    '<div class="launcher-name">' + escapeLauncherHtml(a.name) + '</div>';
+                launcherIconEls.set(a.path, el.querySelector('.launcher-icon'));
+                el.addEventListener('click', function () { launchAppByPath(a.path); });
+                launcherGridEl.appendChild(el);
+            });
+        }
+
+        function escapeLauncherHtml(s) {
+            return String(s).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        // Fetch icons for every app that is not already cached and not
+        // already being fetched. Runs to completion even if the launcher
+        // closes mid-flight (the cache makes the next open instant), and
+        // applies each result to whichever tile is currently rendered.
+        async function loadLauncherIcons(apps) {
+            if (!launcherIpc || !apps || !apps.length) return;
+            var todo = apps.filter(function (a) {
+                return !launcherIconCache[a.path] && !launcherIconInFlight[a.path];
+            });
+            if (!todo.length) return;
+            todo.forEach(function (a) { launcherIconInFlight[a.path] = true; });
+            var batchSize = 24;
+            for (var i = 0; i < todo.length; i += batchSize) {
+                var batch = todo.slice(i, i + batchSize);
+                try {
+                    var icons = await launcherIpc.invoke('get-app-icons',
+                        batch.map(function (a) { return { path: a.path, icon: a.icon || '' }; }));
+                    batch.forEach(function (a) {
+                        var url = icons ? icons[a.path] : null;
+                        if (url) {
+                            launcherIconCache[a.path] = url;
+                            var holder = launcherIconEls.get(a.path);
+                            if (holder) holder.innerHTML = '<img src="' + url + '" draggable="false" />';
+                        }
+                    });
+                } catch (e) {}
+                batch.forEach(function (a) { delete launcherIconInFlight[a.path]; });
+            }
+        }
+
+        function filterLauncherApps(q) {
+            q = q.trim().toLowerCase();
+            var apps = q ? installedApps.filter(function (a) {
+                return a.name.toLowerCase().indexOf(q) !== -1;
+            }) : installedApps;
+            renderLauncherApps(apps);
+            loadLauncherIcons(apps);
+        }
+
+        async function launchAppByPath(appPath) {
+            if (launcherIpc) {
+                try { await launcherIpc.invoke('launch-app', appPath); } catch (e) {}
+            }
+            closeApps();
+            closeLauncher();
+        }
+
+        launcherBackdropEl.addEventListener('click', closeLauncher);
+        appsBackdropEl.addEventListener('click', closeApps);
+        appsSearchEl.addEventListener('input', function () { filterLauncherApps(appsSearchEl.value); });
+        appsSearchEl.addEventListener('keydown', function (e) {
+            if (e.keyCode === 13) {
+                var first = launcherGridEl.querySelector('.launcher-app');
+                if (first) launchAppByPath(first.dataset.path);
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if (gameSwitchOpen) hideGameSwitch();
+            else if (appsOpen) closeApps();
+            else if (launcherOpen) closeLauncher();
+        });
+
+        // app tiles stay keyboard-focusable as they render (this
+        // observer lived in dashboard.js while the grid did)
+        new MutationObserver(function () {
+            var tiles = launcherGridEl.querySelectorAll('.launcher-app:not([tabindex])');
+            for (var i = 0; i < tiles.length; i++) tiles[i].tabIndex = 0;
+        }).observe(launcherGridEl, { childList: true });
+
+        // desktop apps load at startup so the apps overlay is
+        // populated even when it is the first surface opened, with
+        // no dashboard visit needed to trigger the scan
+        if (launcherIpc) loadLauncherApps();
+
+        // ================= tiny 3d agent orb =================
+        var orbRenderer = null, orbScene = null, orbCamera = null, orbGroup = null, orbAnimId = null;
+        function startOrb() {
+            if (orbAnimId || typeof THREE === 'undefined') return;
+            try {
+                orbRenderer = new THREE.WebGLRenderer({ canvas: agentOrbCanvas, alpha: true, antialias: true });
+                orbRenderer.setSize(72, 72, false);
+                orbScene = new THREE.Scene();
+                orbCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+                orbCamera.position.z = 3.2;
+                orbGroup = new THREE.Group();
+
+                var core = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.55, 32, 32),
+                    new THREE.MeshBasicMaterial({ color: 0x8b5cf6 })
+                );
+                var glow = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.85, 32, 32),
+                    new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.28 })
+                );
+                var ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(1.05, 0.045, 16, 64),
+                    new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.9 })
+                );
+                ring.rotation.x = Math.PI / 2.4;
+                orbGroup.add(core, glow, ring);
+                orbScene.add(orbGroup);
+
+                var t = 0;
+                (function animate() {
+                    orbAnimId = requestAnimationFrame(animate);
+                    t += 0.03;
+                    orbGroup.rotation.y += 0.012;
+                    orbGroup.position.y = Math.sin(t) * 0.08;
+                    var s = 1 + Math.sin(t * 1.7) * 0.05;
+                    glow.scale.set(s, s, s);
+                    orbRenderer.render(orbScene, orbCamera);
+                })();
+            } catch (e) { /* orb is decorative */ }
+        }
+        function stopOrb() {
+            if (orbAnimId) cancelAnimationFrame(orbAnimId);
+            orbAnimId = null;
+            if (orbRenderer) { orbRenderer.dispose(); orbRenderer = null; }
+            orbScene = null; orbCamera = null; orbGroup = null;
+        }
+    </script>
+    <script src="dashboard.js"></script>
+
+</html>

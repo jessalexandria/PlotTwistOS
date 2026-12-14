@@ -1,0 +1,898 @@
+
+html, body {
+    font-family: 'Roboto', 'Helvetica', sans-serif;
+    background-color: #000;
+}
+
+#windowContainer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #000;
+}
+
+#dashboardBackground {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* the xrOS window sits inside a 16px margin around the zinc
+   window: the notches live in that margin, flush with the
+   window edge. the site adds no margin of its own in zinc,
+   so the margin never doubles up. */
+#webviewContainer {    position: absolute;
+    width: calc(100vw - 32px);
+    height: calc(100vh - 32px);
+    left: 16px;
+    top: 16px;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    background-color: #000;
+    z-index: 9;
+}
+
+/* the 16px margin is a frame that never leaves: the screen slides
+   under it when a drawer opens, so the notches always stay seated
+   in black margin instead of floating over the slid page. sits
+   above the webview, below the notches and drawer panels. */
+#marginFrame {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 16px #000;
+}
+
+#webview1 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 50;
+    opacity: 1;
+    transition: opacity 0.75s;
+}
+
+#webview2 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.75s;
+}
+
+#webview3 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.75s;
+}
+
+#webview4 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.75s;
+}
+
+#webview5 {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.75s;
+}
+
+
+
+#dashboardTab {
+    position: absolute;
+    width: 97.5vw;
+    height: calc(98vh - 1.5vw);
+    right: 1.25vw;
+    bottom: 1.25vw;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    opacity: 0;
+    z-index: 1;
+}
+
+#dashboardWebview {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+/* opening triggers only fire in the middle 50% of their edge:
+   the outer 25% on each side is a dead zone (opening only, closing
+   and keep-open areas are untouched) */
+#headerTriggerWide {
+    position: absolute;
+    width: 50%;
+    left: 25%;
+    height: 2vh;
+    top: 0px;
+    z-index: 11;
+}
+
+/* no notch pill on the top drawer: just the trigger line, seated
+   inside the window overlapping its top edge, same glyph as the
+   bottom line mirrored. the window top edge sits at 16px. */
+#headerTriggerLine {
+    position: absolute;
+    width: 4%;
+    height: 2.5px;
+    top: calc(16px + 7px);
+    left: 48%;
+    background-color: rgba(255, 255, 255, 0.75);
+    border-radius: 99px;
+    transition: opacity 0.75s;
+    z-index: 12;
+}
+
+#partyHostNotification {
+    position: absolute;
+    width: 100vw;
+    height: 100vh;
+    top: 0%;
+    left: 0%;
+    background-color: rgba(0, 0, 0, 0.9);
+    opacity: 0;
+    transition: opacity 0.75s;
+    z-index: -99;
+}
+
+#partyHostPic {
+    position: absolute;
+    width: 100%;
+    height:  100%;
+    top: 0%;
+    left: 0%;
+    object-fit: cover;
+}
+
+#partyHostConfirmation {
+    position: absolute;
+    width: 200px;
+    height: 50px;
+    top: 72.5%;
+    left: 17.5%;
+    background-color: transparent;
+    cursor: pointer;
+    z-index: 1;
+}
+
+#partyHostCancel {
+    position: absolute;
+    width: 200px;
+    height: 50px;
+    top: 72.5%;
+    left: 45%;
+    background-color: transparent;
+    cursor: pointer;
+    z-index: 1;
+}
+
+#partyBar {
+    position: absolute;
+    width: 100%;
+    height: auto;
+    left: 0%;
+    bottom: 2vh;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    z-index: 90;
+}
+
+#totlRing {
+    display: none;
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    left: calc(50vw - 50px);
+    bottom: 1.5vh;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    cursor: pointer;
+    z-index: 99;
+}
+
+#totlRing2 {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    left: calc(50vw - 32.5px);
+    bottom: -15vh;
+    transition: height 0.75s, width 0.75s, right 0.75s, top 0.75s, left 0.75s, bottom 0.75s, opacity 0.75s;
+    cursor: pointer;
+    z-index: 99;
+}
+
+#headerContainer {
+    position: absolute;
+    width: 100%;
+    height: 100px;
+    bottom: -100px;
+    left: 0px;
+    background-color: transparent;
+    transition: top 0.75s, left 0.75s;
+    /* border-radius: 0px 0px 20px 20px; */
+    z-index: 99;
+}
+
+#dashboardHeaderContainer {
+    position: absolute;
+    width: 100%;
+    height: 100px;
+    background-color: #000;
+    transition: top 0.75s, left 0.75s;
+}
+
+#backIcon {
+    width: 30px;
+    height: 30px;
+    bottom: 22px;
+    left: calc(30vw - 120px);
+    /* opacity: 0.3; */
+    opacity: 0.75;
+}
+
+#nextIcon {
+    width: 30px;
+    height: 30px;
+    bottom: 22px;
+    left: calc(32.5vw - 90px);
+    /* opacity: 0.3; */
+    opacity: 0.75;
+}
+
+#refreshIcon {
+    width: 30px;
+    height: 30px;
+    bottom: 22px;
+    left: calc(35vw - 60px);
+    opacity: 0.75;
+}
+
+#searchBar {
+    position: absolute;
+    width: 30%;
+    height: 45px;
+    bottom: 11.5px;
+    left: 35%;
+    background-color: rgba(255, 255, 255, 0.05);
+    border: solid;
+    border-width: 0.5px;
+    border-radius: 99px;
+    border-color: #444;
+    transition: top 0.5s;
+    padding-left: 17.5px;
+    outline: none;
+    color: #ccc;
+}
+
+#profileNav {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    border-radius: 99px;
+    object-fit: cover;
+    top: 22.5px;
+    right: 22.5px;
+}
+
+#tabTrigger {
+    position: absolute;
+    width: 1.25vw;
+    height: 50%;
+    top: 25%;
+    left: 0px;
+    background-color: transparent;
+    z-index: 11;
+}
+
+#tabNotch {
+    position: absolute;
+    width: 15px;
+    height: 10%;
+    top: 45%;
+    left: 16px;
+    background-color: rgba(0, 0, 0);
+    border-radius: 0px 15px 15px 0px;
+    transition: opacity 0.75s, left 0.75s;
+    z-index: 999;
+}
+
+#tabNotchIcon {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    left: -15px;
+    top: 28.5%;
+    opacity: 1;
+}
+
+#tabContainer {
+    position: absolute;
+    width: 20vw;
+    height: 100vh;
+    left: -20vw;
+    transition: top 0.75s, left 0.75s, right 0.75s, bottom 0.75s;
+    pointer-events: auto;
+    background-color: #000;
+    overflow-x: none;
+    overflow-y: auto;
+}
+
+#tabContainer::-webkit-scrollbar {
+    display: none;
+  }
+
+#tabBackground {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+#topTab {
+    position: fixed;
+    width: 20vw;
+    height: auto;
+    object-fit: cover;
+    transition: top 0.75s;
+    cursor: pointer;
+    z-index: 99;
+}
+
+.idleTab {
+    position: absolute;
+    width: 15vw;
+    height: 10vw;
+    left: 2.5vw;
+    border-radius: 1vw;
+    object-fit: cover;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: border 0.75s, border-width 0.75s, border-color 0.75s, left 0.25s;
+    z-index: 3;
+}
+
+/* favicon / title / url block beneath each tab preview in the
+   drawer: a sibling of the preview img, same width and left, with
+   its top kept in lockstep just below the preview's box by the
+   shell (preview 10vw tall + 16px gap, block 46px tall; the entry
+   stacking math in the shell counts both). pointer-events none so
+   clicks land exactly as before. no background of its own: the
+   block floats transparent over the drawer. */
+.tab-meta {
+    position: absolute;
+    width: 15vw;
+    height: 46px;
+    left: 2.5vw;
+    border-radius: 0.8vw;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 6;
+    display: flex;
+    align-items: stretch;
+    background: transparent;
+    transition: top 0.75s, left 0.75s, right 0.75s, bottom 0.75s, width 0.75s, height 0.75s, opacity 0.75s;
+}
+
+.tab-meta-band {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 7px 9px;
+    background: transparent;
+}
+
+.tab-meta-favicon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border-radius: 4px;
+    object-fit: contain;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.tab-meta-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.tab-meta-title {
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tab-meta-url {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 11px;
+    font-weight: 300;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* close button on a drawer tab preview's top right corner: a small
+   dark glass circle over the preview, red on hover. its top is set
+   from the preview's top by the shell (tabCloseTopFrom), its left
+   sits 40px in from the preview's right edge. the pinned home tab
+   has no button. */
+.tab-close {
+    position: absolute;
+    left: calc(2.5vw + 15vw - 40px);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 17px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    padding: 0 0 1px 0;
+    cursor: pointer;
+    z-index: 7;
+    transition: top 0.75s, background 0.2s ease;
+}
+.tab-close:hover {
+    background: rgba(220, 50, 50, 0.85);
+}
+
+/* #idleTab1 {
+    top: calc(2.5vw + 50px);
+    pointer-events: auto;
+    border: solid;
+    border-width: 6px;
+    border-color: rgb(63, 0, 181);
+    left: calc(2.5vw - 6px);
+}
+
+#idleTab2 {
+    top: calc(10vw + 5vw + 50px);
+    pointer-events: auto;
+    border: none;
+    border-width: 0px;
+    border-color: rgb(0, 0, 0);
+    left: 2.5vw;
+}
+
+#idleTab3 {
+    top: calc(20vw + 7.5vw + 50px);
+    pointer-events: auto;
+    border: none;
+    border-width: 0px;
+    border-color: rgb(0, 0, 0);
+    left: 2.5vw;
+}
+
+#idleTab4 {
+    top: calc(30vw + 10vw + 50px);
+    pointer-events: auto;
+    border: none;
+    border-width: 0px;
+    border-color: rgb(0, 0, 0);
+    left: 2.5vw;
+}
+
+#idleTab5 {
+    top: calc(40vw + 12.5vw + 50px);
+    pointer-events: auto;
+    border: none;
+    border-width: 0px;
+    border-color: rgb(0, 0, 0);
+    left: 2.5vw;
+    padding-bottom: 2.5vh;
+} */
+
+#activityTrigger {
+    position: absolute;
+    width: 1.25vw;
+    height: 50%;
+    top: 25%;
+    right: 0px;
+    background-color: transparent;
+    z-index: 16;
+}
+
+#activityNotch {
+    position: absolute;
+    width: 15px;
+    height: 10%;
+    top: 45%;
+    right: 16px;
+    background-color: rgba(0, 0, 0);
+    border-radius: 15px 0px 0px 15px;
+    transition: opacity 0.75s, right 0.75s;
+    z-index: 17;
+}
+
+#activityNotchIcon {
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    right: -15px;
+    top: 28.5%;
+    /* opacity: 0.3; */
+    opacity: 0.7;
+}
+
+#activityCenter {
+    position: absolute;
+    width: 45vh;
+    height: calc(100vh - 1.5vw);
+    top: 0.75vw;
+    right: -45vw;
+    border-radius: 20px;
+    overflow: hidden;
+    object-fit: cover;
+    transition: bottom 0.75s, right 0.75s;
+    z-index: 50;
+}
+
+#browseButtonDashboard {
+    position: absolute;
+    width: auto;
+    height: 50px;
+    right: 18.5px;
+    bottom: 12.5px;
+    cursor: pointer;
+    opacity: 1;
+    z-index: 2;
+}
+
+#socialBrowseBubble {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    left: 1.25vw;
+    top: 25vh;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    /* transition: top 0.01s, left 0.01s, right 0.01s, bottom 0.01s; */
+    transition: top 0.75s, left 0.75s, right 0.75s, bottom 0.75s;
+    z-index: 99;
+}
+
+#browseIcon {
+    position: absolute;
+    width: 80%;
+    height: 80%;
+    top: 10%;
+    left: 10%;
+    z-index: 2;
+}
+
+#activityBackground {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#topBar {
+    position: absolute;
+    width: 100%;
+    height: 50px;
+    top: 0px;
+    z-index: 2;
+}
+
+#bottomBar {
+    position: absolute;
+    width: 100%;
+    height: 50px;
+    bottom: 0px;
+    z-index: 2;
+}
+
+.icon {
+    position: absolute;
+    cursor: pointer;
+}
+
+#homeIcon {
+    width: 40px;
+    height: 40px;
+    left: calc(16.5% - 40px);
+    bottom: 23.5px;
+}
+
+#exploreIcon {
+    width: 40px;
+    height: 40px;
+    left: calc(33% - 40px);
+    bottom: 22.5px;
+}
+
+#captureIcon {
+    width: 55px;
+    height: 55px;
+    left: calc(50% - 35px);
+    bottom: 17.5px;
+}
+
+#walletIcon {
+    width: 40px;
+    height: 40px;
+    right: calc(35% - 40px);
+    bottom: 22.5px;
+}
+
+#profileIcon {
+    width: 40px;
+    height: 40px;
+    right: calc(16.5% - 40px);
+    bottom: 22.5px;
+}
+/* ================= theme =================
+   Same mechanism as the totl app page: --accent / --accent2 driven by
+   html[data-theme], set from the saved 'verse-home-theme' choice
+   (purple default, gold, pink). Everything in the launcher and the
+   dashboard reads these variables, so one theme restyles all of it. */
+:root {
+    --accent: #8b5cf6;
+    --accent2: #d946ef;
+    --accent-rgb: 139, 92, 246;
+    --accent2-rgb: 217, 70, 239;
+}
+
+html[data-theme="gold"] {
+    --accent: #d4af37;
+    --accent2: #f5d76e;
+    --accent-rgb: 212, 175, 55;
+    --accent2-rgb: 245, 215, 110;
+}
+
+html[data-theme="pink"] {
+    --accent: #ff2d95;
+    --accent2: #ff7ac0;
+    --accent-rgb: 255, 45, 149;
+    --accent2-rgb: 255, 122, 192;
+}
+
+/* ================= app launcher ================= */
+#appLauncher {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+#appLauncher.hidden {
+    display: none;
+    visibility: hidden;
+}
+
+/* While the dashboard is not fully open its backdrop must not sample or
+   blur anything behind it at all; the blur only exists in the visible
+   state. (A closed-but-composited backdrop layer is what painted the
+   stray blurred strip at the top of the window.) */
+#appLauncher:not(.visible) #launcherBackdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: transparent;
+}
+
+#appLauncher.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#launcherBackdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(5, 5, 12, 0.62);
+    backdrop-filter: blur(22px) saturate(1.2);
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+#launcherPanel {
+    position: relative;
+    width: min(720px, 88vw);
+    max-height: 76vh;
+    display: flex;
+    flex-direction: column;
+    background: rgba(18, 18, 28, 0.72);
+    border: 1px solid rgba(var(--accent-rgb), 0.28);
+    border-radius: 22px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(var(--accent-rgb), 0.12);
+    overflow: hidden;
+    transform: translateY(14px) scale(0.98);
+    transition: transform 0.3s;
+}
+
+#appLauncher.visible #launcherPanel {
+    transform: translateY(0) scale(1);
+}
+
+#launcherGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 14px 8px;
+    padding: 28px 28px 20px;
+    overflow-y: auto;
+    min-height: 220px;
+    max-height: 52vh;
+}
+
+#launcherGrid::-webkit-scrollbar {
+    width: 8px;
+}
+#launcherGrid::-webkit-scrollbar-thumb {
+    background: rgba(var(--accent-rgb), 0.35);
+    border-radius: 99px;
+}
+
+.launcher-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 10px 4px;
+    border-radius: 14px;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.launcher-app:hover {
+    background: rgba(var(--accent-rgb), 0.16);
+    transform: translateY(-2px);
+}
+
+.launcher-app:active {
+    transform: translateY(0) scale(0.96);
+}
+
+.launcher-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.launcher-icon img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+
+.launcher-icon-ph {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.35), rgba(var(--accent2-rgb), 0.25));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.launcher-name {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.85);
+    text-align: center;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.launcher-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 14px;
+    padding: 60px 0;
+}
+
+#launcherSearchRow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 24px 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.25);
+}
+
+#agentOrb {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 12px rgba(var(--accent-rgb), 0.55));
+}
+
+#launcherSearch {
+    flex: 1;
+    height: 48px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 16px;
+    padding: 0 22px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#launcherSearch::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+}
+
+#launcherSearch:focus {
+    border-color: rgba(var(--accent-rgb), 0.8);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+}
+
+/* ---- zinc xr tab cursor (mirrors totl.us/app xr cursor) ---- */
+body.zinc-xr-active, body.zinc-xr-active * { cursor: none !important; }
+#zincXrCursor{
+  position:fixed; z-index:99999; pointer-events:none;
+  width:44px; height:44px; margin:-22px 0 0 -22px;
+  transition:transform 0.08s linear;
+}
+.zinc-xr-cursor-glass{
+  position:absolute; inset:0; border-radius:50%;
+  background:rgba(255,255,255,0.08);
+  border:1.5px solid rgba(255,255,255,0.35);
+  backdrop-filter:blur(12px) saturate(1.4);
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);
+  box-shadow:0 4px 20px rgba(0,0,0,0.25), inset 0 1px 2px rgba(255,255,255,0.3);
+}
+.zinc-xr-cursor-dot{
+  position:absolute; left:50%; top:50%; width:6px; height:6px;
+  margin:-3px 0 0 -3px; border-radius:50%;
+  background:#fff; box-shadow:0 0 8px rgba(139,92,246,0.8);
+}
+.zinc-xr-trail{
+  position:fixed; border-radius:50%;
+  pointer-events:none; z-index:9998;
+  background:radial-gradient(circle, rgba(255,255,255,0.7) 0%, rgba(196,181,253,0.4) 40%, transparent 70%);
+  animation:zinc-trail-fade 1.4s ease-out forwards;
+}
+@keyframes zinc-trail-fade{
+  0%{ opacity:0.8; transform:scale(1); }
+  100%{ opacity:0; transform:scale(1.8); }
+}
+#zincDwellRing{
+  position:fixed; pointer-events:none; z-index:9999;
+  display:none; transform:translate(-50%,-50%);
+}
+#zincDwellRing svg{ display:block; }
+.zinc-xr-hover{ outline:2px solid rgba(255,255,255,0.55); outline-offset:2px; }

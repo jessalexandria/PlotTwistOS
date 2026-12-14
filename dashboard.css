@@ -1,0 +1,1102 @@
+/* ================= zinc dashboard (big picture) =================
+   Loaded after css/main.css. Turns the totl-ring launcher panel into a
+   full-screen dashboard: apps grid + steam shelf + per-console 3d rom
+   shelves, over the blurred browser content. */
+
+#launcherPanel {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    background: linear-gradient(180deg, rgba(17, 15, 30, 0.86), rgba(7, 7, 13, 0.92));
+    box-shadow: none;
+}
+
+#dashboardScroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* bottom padding clears the floating folder cluster, so the last
+       row can always scroll fully out from underneath it */
+    padding: 30px 46px 120px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--accent-rgb), 0.4) transparent;
+}
+
+/* ---------- ambient backdrop ----------
+   youtube-ambient-mode for the dashboard: the cover art of whatever
+   game is in view bleeds into the panel background as a frosted
+   wash, so the list feels lit by its own contents. the layer sits
+   inside the panel, above the panel's own dark gradient (and
+   therefore above the page backdrop blur) but below the header and
+   the scrolling list. the softness is NOT a css filter: dashboard.js
+   renders each sampled cover exactly once into a tiny (<=64px)
+   pre-softened bitmap — the multi-step downscale is the blur — and
+   the layer canvases below simply display that bitmap stretched
+   over the panel, the browser's image smoothing finishing the
+   frosted look. the only thing that ever animates is an opacity
+   crossfade between two pre-rendered bitmaps, so no full-screen
+   filter pass ever runs (that was the old render cost). the base
+   background is the panel's own gradient, so before any art exists
+   the dashboard looks exactly as it did without the ambient. */
+
+#dashAmbient {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(17, 15, 30, 0.86), rgba(7, 7, 13, 0.92));
+}
+
+/* no filter, no overscan: the bitmap inside is already soft edge to
+   edge, so the layer is a plain full-panel box whose only animated
+   property is opacity */
+.dash-ambient-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+}
+
+.dash-ambient-layer.on { opacity: 1; }
+
+/* the display canvas for one ambient layer: its backing store is
+   the tiny prepared bitmap (<=64px on the long edge); css stretches
+   it over the panel and object-fit keeps the cover-style crop */
+.dash-ambient-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* extra shade over the art so tile captions and headers stay
+   readable against bright covers */
+#dashAmbientTint {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(8, 7, 16, 0.32), rgba(5, 5, 12, 0.52));
+}
+
+/* header and list ride above the ambient layer; the header stacks
+   above the list so its fade strip (below) can blur scrolled items */
+#launcherPanel > #dashboardScroll {
+    position: relative;
+    z-index: 1;
+}
+
+#launcherPanel > #dashboardHeader {
+    position: relative;
+    z-index: 3;
+}
+
+#dashboardScroll::-webkit-scrollbar { width: 8px; }
+#dashboardScroll::-webkit-scrollbar-thumb {
+    background: rgba(var(--accent-rgb), 0.35);
+    border-radius: 99px;
+}
+
+/* ---------- header + settings ---------- */
+
+#dashboardHead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    margin-bottom: 28px;
+    padding-right: 58px; /* clear of the close button */
+}
+
+#dashboardTitle {
+    font-size: 36px;
+    font-weight: 200;
+    letter-spacing: 0.5px;
+    color: #fff;
+    line-height: 1;
+}
+
+#dashboardTitle span {
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* folder controls: no longer in the header — a glass cluster that
+   floats over the bottom right of the dashboard, the list scrolling
+   underneath it. deep soft shadows sell the hover; the scroll area
+   keeps enough bottom padding that the last row can scroll clear. */
+#dashboardSettings {
+    position: absolute;
+    right: 26px;
+    bottom: 24px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    max-width: min(600px, calc(100% - 52px));
+    padding: 12px 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(14, 12, 26, 0.55);
+    backdrop-filter: blur(18px) saturate(1.4);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55),
+        0 4px 14px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* the module's heading label: its own row at the module's
+   top-left, small caps and quiet against the glass */
+#dashboardSettingsTitle {
+    flex: 0 0 100%;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.2;
+    user-select: none;
+}
+
+.dash-set-btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--accent-rgb), 0.4);
+    background: rgba(var(--accent-rgb), 0.12);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.dash-set-btn:hover { background: rgba(var(--accent-rgb), 0.28); }
+.dash-set-btn:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* linked folder chips, one per steam / roms folder, each unlinkable */
+
+.dash-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dash-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 28px;
+    padding: 0 4px 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.07);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.dash-chip-path {
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dash-chip-x {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+}
+
+.dash-chip-x:hover { background: rgba(var(--accent-rgb), 0.45); color: #fff; }
+.dash-chip-x:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.dash-auto-note {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.38);
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#dashboardClose {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    z-index: 6;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, transform 0.15s;
+}
+
+#dashboardClose:hover {
+    background: rgba(var(--accent-rgb), 0.4);
+    transform: scale(1.06);
+}
+
+#dashboardClose:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---------- sections ---------- */
+
+.dash-section { margin-bottom: 52px; }
+.dash-section:last-child { margin-bottom: 16px; }
+
+.dash-h {
+    margin: 0 0 4px;
+    font-size: 27px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.94);
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+}
+
+.dash-h .dash-count {
+    font-size: 12.5px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.55);
+    margin-left: 12px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.dash-empty {
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 14px;
+    padding: 22px 20px;
+    margin-top: 14px;
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* ---------- desktop apps overlay ----------
+   the desktop app list no longer sits in the dashboard. the
+   header's browse button (top right) toggles a full-screen surface
+   that blurs the whole window behind it (the dashboard's backdrop
+   mechanics) and lays every desktop app out in a grid across the
+   blur, tiles in the same liquid glass ipad style the in-dashboard
+   panel used: translucent glass squircle, icon edge to edge, name
+   underneath. */
+
+/* while the apps overlay is open, the header and its hover
+   triggers ride above it, so the browse button stays reachable
+   and can toggle the overlay closed again */
+#windowContainer:has(#appsOverlay.visible) #headerContainer {
+    z-index: 130;
+}
+#windowContainer:has(#appsOverlay.visible) #headerTriggerWide {
+    z-index: 125;
+}
+
+#appsOverlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 105;
+    display: flex;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+#appsOverlay.hidden {
+    display: none;
+    visibility: hidden;
+}
+
+#appsOverlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#appsBackdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(5, 5, 12, 0.55);
+    backdrop-filter: blur(22px) saturate(1.2);
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+/* same discipline as the dashboard backdrop: while the overlay is
+   not fully open its backdrop samples and blurs nothing at all */
+#appsOverlay:not(.visible) #appsBackdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: transparent;
+}
+
+#appsView {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 30px 46px 26px;
+}
+
+#appsHead {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 24px;
+}
+
+#appsTitle {
+    font-size: 32px;
+    font-weight: 200;
+    letter-spacing: 0.5px;
+    color: #fff;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+#appsTitle span {
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+#appsSearch {
+    flex: 0 1 380px;
+    height: 46px;
+    border-radius: 999px;
+    border: 1px solid rgba(var(--accent-rgb), 0.35);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 15px;
+    padding: 0 22px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#appsSearch::placeholder { color: rgba(255, 255, 255, 0.35); }
+#appsSearch:focus {
+    border-color: rgba(var(--accent-rgb), 0.8);
+    box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.18);
+}
+
+/* the grid inside the overlay: the full width of the blurred
+   backdrop, scrolling within the view when the list is long */
+#appsOverlay #launcherGrid {
+    flex: 1;
+    max-height: none;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 20px 8px;
+    padding: 4px 4px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--accent-rgb), 0.4) transparent;
+}
+
+.launcher-app { gap: 7px; padding: 8px 2px; }
+.launcher-app:hover { background: rgba(var(--accent-rgb), 0.1); }
+
+.launcher-app:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    background: rgba(var(--accent-rgb), 0.16);
+}
+
+/* app tiles as ipad-style icons: a liquid glass rounded square
+   (ios squircle radius), the app icon filling the tile edge to edge,
+   the name as a label underneath */
+
+.launcher-icon {
+    width: 60px;
+    height: 60px;
+    box-sizing: border-box;
+    border-radius: 23%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+
+.launcher-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.launcher-app:hover .launcher-icon,
+.launcher-app:focus .launcher-icon {
+    transform: translateY(-4px) scale(1.04);
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 0 18px rgba(var(--accent-rgb), 0.22);
+}
+
+/* no icon yet: the same glass square with the app's initial centred */
+.launcher-icon-ph {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.38), rgba(var(--accent2-rgb), 0.24));
+    font-size: 24px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+}
+
+.launcher-name {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+/* ---------- shelves (steam + roms) ---------- */
+
+.dash-shelf {
+    display: flex;
+    gap: 34px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 52px 18px 38px;
+    perspective: 1500px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(var(--accent-rgb), 0.4) transparent;
+}
+
+.dash-shelf::-webkit-scrollbar { height: 8px; }
+.dash-shelf::-webkit-scrollbar-thumb {
+    background: rgba(var(--accent-rgb), 0.35);
+    border-radius: 99px;
+}
+
+/* game shelves (steam + roms): no horizontal scrolling — games wrap
+   into a grid inside their section and the dashboard scrolls
+   vertically past the stacked sections. Every tile occupies the same
+   240px cell (cartridges included) so columns line up across steam
+   and console sections, and the tightened shelf padding keeps the
+   header-to-games rhythm even from section to section. The 3d boxes
+   and cartridges keep their sway, hover lift and room to tilt. */
+#romSections .dash-shelf, #steamShelf, #browserPlayShelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 240px);
+    justify-content: start;
+    align-items: start;
+    gap: 44px 34px;
+    overflow: visible;
+    scrollbar-width: auto;
+    padding: 30px 18px 26px;
+}
+
+/* ---------- game boxes: full box art, spine, edges ---------- */
+
+.steam-tile, .bp-tile {
+    position: relative;
+    flex: 0 0 auto;
+    width: 240px;
+    cursor: pointer;
+    border-radius: 12px;
+    padding-top: 8px;
+    text-align: center;
+}
+
+.steam-tile:focus, .bp-tile:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* soft pool of theme light under each item, glows up on hover */
+.box-glow {
+    position: absolute;
+    left: 50%;
+    bottom: 34px;
+    width: 72%;
+    height: 30px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), 0.5), transparent 70%);
+    filter: blur(12px);
+    opacity: 0.32;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.steam-tile:hover .box-glow, .steam-tile:focus .box-glow,
+.bp-tile:hover .box-glow, .bp-tile:focus .box-glow,
+.rom-item:hover .box-glow, .rom-item:focus .box-glow {
+    opacity: 0.85;
+}
+
+@keyframes boxSway {
+    0%, 100% { transform: rotateX(4deg) rotateY(-14deg); }
+    50% { transform: rotateX(2deg) rotateY(-6deg); }
+}
+
+@keyframes boxSwayHover {
+    0%, 100% { transform: rotateX(1deg) rotateY(-4deg) translateY(-14px) scale(1.05); }
+    50% { transform: rotateX(0deg) rotateY(3deg) translateY(-17px) scale(1.05); }
+}
+
+/* the case itself: 216 x 300 front, 26 thick, like a real game box */
+.game-box {
+    position: relative;
+    width: 216px;
+    height: 300px;
+    margin: 0 auto;
+    transform-style: preserve-3d;
+    animation: boxSway 8s ease-in-out infinite;
+}
+
+.steam-tile:hover .game-box, .steam-tile:focus .game-box,
+.bp-tile:hover .game-box, .bp-tile:focus .game-box,
+.rom-item:hover .game-box, .rom-item:focus .game-box {
+    animation: boxSwayHover 4.5s ease-in-out infinite;
+}
+
+.box-face {
+    position: absolute;
+    backface-visibility: hidden;
+}
+
+.box-front {
+    inset: 0;
+    transform: translateZ(13px);
+    border-radius: 2px 7px 7px 2px;
+    overflow: hidden;
+    background: #14141f;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+        inset 5px 0 10px rgba(255, 255, 255, 0.1),
+        inset -18px 0 26px rgba(0, 0, 0, 0.18);
+    transition: box-shadow 0.25s ease;
+}
+
+.steam-tile:hover .box-front, .steam-tile:focus .box-front,
+.bp-tile:hover .box-front, .bp-tile:focus .box-front,
+.rom-item:hover .box-front, .rom-item:focus .box-front {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+        inset 5px 0 10px rgba(255, 255, 255, 0.1),
+        0 0 46px rgba(var(--accent-rgb), 0.4);
+}
+
+/* full cover art over the styled cover (which shows if art fails) */
+.box-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.box-cover-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 22px 18px;
+    box-sizing: border-box;
+    box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.3);
+}
+
+.box-cover-title {
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.16;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.box-cover-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+
+/* spine on the left edge, title reading up it */
+.box-spine {
+    width: 26px;
+    height: 100%;
+    left: -13px;
+    top: 0;
+    transform: rotateY(-90deg);
+    background: linear-gradient(180deg, var(--sp1, var(--accent)), var(--sp2, var(--accent2)));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 -30px 40px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.box-spine span {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    white-space: nowrap;
+    max-height: 92%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* top edge of the case */
+.box-top {
+    width: 100%;
+    height: 26px;
+    top: -13px;
+    left: 0;
+    transform: rotateX(90deg);
+    background: linear-gradient(90deg, #c9c9d6, #9a9aab 55%, #d5d5e0);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+/* right edge of the case */
+.box-side {
+    width: 26px;
+    height: 100%;
+    right: -13px;
+    top: 0;
+    transform: rotateY(90deg);
+    background: linear-gradient(180deg, #3d3d4a, #26262f);
+}
+
+/* back of the case */
+.box-back {
+    inset: 0;
+    transform: rotateY(180deg) translateZ(13px);
+    border-radius: 7px 2px 2px 7px;
+    background: linear-gradient(165deg, #2a2a35, #17171e);
+}
+
+.steam-name, .bp-name {
+    margin-top: 20px;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.88);
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- rom media: full boxes for discs, big cartridges ---------- */
+
+.rom-item {
+    position: relative;
+    flex: 0 0 auto;
+    cursor: pointer;
+    border-radius: 12px;
+    padding-top: 8px;
+    text-align: center;
+}
+
+.rom-disc-item { width: 240px; }
+.rom-cart-item { width: 240px; }
+
+.rom-item:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* captions match .steam-name exactly: one line, same size, same gap,
+   so names sit on the same baseline in every section and grid rows
+   stay even */
+.rom-name {
+    margin-top: 20px;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.88);
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* cartridge: big chunky body, grip ridges, full label, bottom notch */
+
+@keyframes cartSway {
+    0%, 100% { transform: rotateX(11deg) rotateY(-9deg); }
+    50% { transform: rotateX(9deg) rotateY(-4deg); }
+}
+
+@keyframes cartSwayHover {
+    0%, 100% { transform: rotateX(3deg) rotateY(-3deg) translateY(-12px) scale(1.04); }
+    50% { transform: rotateX(2deg) rotateY(2deg) translateY(-15px) scale(1.04); }
+}
+
+.cart-big {
+    position: relative;
+    width: 200px;
+    height: 220px;
+    margin: 0 auto;
+    border-radius: 10px 10px 12px 12px;
+    background: linear-gradient(165deg, #454954, #23252c 72%);
+    box-shadow: 0 22px 34px rgba(0, 0, 0, 0.55),
+        inset 0 2px 0 rgba(255, 255, 255, 0.2),
+        inset 3px 0 6px rgba(255, 255, 255, 0.06),
+        inset -6px 0 10px rgba(0, 0, 0, 0.3);
+    transform-style: preserve-3d;
+    animation: cartSway 9s ease-in-out infinite;
+}
+
+.rom-item:hover .cart-big, .rom-item:focus .cart-big {
+    animation: cartSwayHover 4.5s ease-in-out infinite;
+}
+
+/* top edge of the cartridge */
+.cart-big::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 4px;
+    right: 4px;
+    height: 11px;
+    border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, #5b606c, #3a3e47);
+    transform: rotateX(52deg);
+    transform-origin: bottom;
+}
+
+/* soft sheen down the left of the shell */
+.cart-big::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 34%;
+    border-radius: 10px 0 0 12px;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0.09), transparent);
+    pointer-events: none;
+}
+
+/* grip ridges across the top */
+.cart-grip-big {
+    position: absolute;
+    top: 12px;
+    left: 18px;
+    right: 18px;
+    height: 20px;
+    border-radius: 4px;
+    background: repeating-linear-gradient(90deg,
+        rgba(0, 0, 0, 0.38) 0 4px, rgba(255, 255, 255, 0.07) 4px 8px);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* the big label: styled title in the console colours, art over it */
+.cart-label-big {
+    position: absolute;
+    left: 15px;
+    right: 15px;
+    top: 46px;
+    bottom: 36px;
+    border-radius: 6px;
+    background: linear-gradient(155deg, var(--c1, var(--accent)), var(--c2, var(--accent2)));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), inset 0 -18px 26px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 10px;
+    box-sizing: border-box;
+}
+
+.cart-label-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+    line-height: 1.25;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.cart-label-console {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.cart-label-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* connector notch along the bottom edge */
+.cart-notch {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 24px;
+    border-radius: 0 0 12px 12px;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.4));
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.cart-notch-slot {
+    width: 58%;
+    height: 13px;
+    border-radius: 4px 4px 0 0;
+    background-color: #101116;
+    background-image: repeating-linear-gradient(90deg,
+        rgba(0, 0, 0, 0.7) 0 6px, rgba(255, 255, 255, 0.06) 6px 8px);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- pinned header: title, folder settings and the search row
+   live outside #dashboardScroll so only the sections scroll ---------- */
+#dashboardHeader {
+  flex: 0 0 auto;
+  padding: 26px 46px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  /* translucent frost: the ambient art (and anything painted under
+     the panel top) blurs through the bar instead of stopping at it */
+  background: rgba(10, 8, 20, 0.32);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* the fade: a strip hanging below the header's bottom edge over the
+   top of the scroll area. its backdrop blur is masked by a gradient
+   (full frost at the header's edge, gone ~56px down) and its tint
+   fades the same way, so items scrolling up dissolve into the bar
+   instead of cutting off at a hard line. it never takes clicks and
+   the header's own controls are untouched by it. */
+#dashboardFade {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 56px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.32), rgba(10, 8, 20, 0));
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0));
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0));
+}
+#dashboardHead { margin-bottom: 16px; }
+#dashboardScroll { padding-top: 20px; }
+
+/* search row: top left of the header — the agent orb sits
+   immediately left of a deliberately narrow search input */
+#launcherSearchRow {
+  padding: 0;
+  border-top: none;
+  background: transparent;
+  gap: 12px;
+  justify-content: flex-start;
+  margin-bottom: 14px;
+}
+#launcherSearch {
+  flex: 0 1 440px;
+  width: 440px;
+  max-width: 46%;
+}
+
+/* ---------- browser play: switch-game confirmation ----------
+   browser games run one at a time, so opening a second one asks
+   first. the module lives in the shell (it must work whatever the
+   dashboard is doing) as a centred liquid glass card over a dimmed
+   backdrop, in the same glass language as the rest of the shell:
+   translucent dark gradient, backdrop blur, hairline border, accent
+   primary action. */
+
+#gameSwitchModal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 400;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+}
+
+#gameSwitchModal.hidden {
+    display: none;
+    visibility: hidden;
+}
+
+#gameSwitchModal.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#gameSwitchBackdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(4, 4, 10, 0.5);
+    backdrop-filter: blur(8px) saturate(1.2);
+    -webkit-backdrop-filter: blur(8px) saturate(1.2);
+}
+
+/* same stray-blur discipline as the other overlays: while the
+   module is not fully open its backdrop blurs nothing at all */
+#gameSwitchModal:not(.visible) #gameSwitchBackdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: transparent;
+}
+
+#gameSwitchCard {
+    position: relative;
+    width: 440px;
+    max-width: calc(100% - 64px);
+    padding: 28px 30px 24px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: linear-gradient(180deg, rgba(26, 22, 48, 0.72), rgba(10, 9, 20, 0.82));
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transform: translateY(8px) scale(0.98);
+    transition: transform 0.25s;
+}
+
+#gameSwitchModal.visible #gameSwitchCard { transform: none; }
+
+#gameSwitchTitle {
+    font-size: 24px;
+    font-weight: 200;
+    letter-spacing: 0.5px;
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+#gameSwitchText {
+    margin: 0 0 22px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+#gameSwitchBtns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+#gameSwitchCancel,
+#gameSwitchConfirm {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+#gameSwitchCancel {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.88);
+}
+
+#gameSwitchCancel:hover { background: rgba(255, 255, 255, 0.14); }
+
+#gameSwitchConfirm {
+    border: 1px solid rgba(var(--accent-rgb), 0.65);
+    background: rgba(var(--accent-rgb), 0.85);
+    color: #fff;
+}
+
+#gameSwitchConfirm:hover { background: rgba(var(--accent-rgb), 1); }
+
+#gameSwitchCancel:focus,
+#gameSwitchConfirm:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
