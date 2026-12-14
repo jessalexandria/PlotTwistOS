@@ -7328,7 +7328,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1128</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1129</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13269,6 +13269,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           /* every dashboard app opens in this inner window,
              never a new tab or window */
           try { dashEl.contentWindow.open = function(url){ if (url) dashEl.src = url; return null; }; } catch (e){}
+          doc.querySelectorAll('a[target]').forEach(function(a){ a.removeAttribute('target'); });
           doc.addEventListener('click', function(e){
             var a = e.target.closest ? e.target.closest('a[href]') : null;
             if (!a || !/^https?:/i.test(a.href)) return;
@@ -15856,4 +15857,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1128 -->
+<!-- deploy retrigger 1119-1129 -->

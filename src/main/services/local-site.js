@@ -211,6 +211,13 @@ function createLocalSiteHandler(root, upstreamFetch) {
       headers.delete('content-length');
       headers.delete('x-frame-options');
       headers.delete('content-security-policy');
+      if (dashboard && request.method === 'GET') {
+        /* the dashboard tiles all say target=_blank, which electron
+           turns into a whole new tab; without it they navigate the
+           file explorer inner window they were clicked in */
+        const html = (await upstream.text()).replace(/\s+target=("|')(?:_blank|_top)\1/gi, '');
+        return new Response(html, { status: upstream.status, headers });
+      }
       return new Response(request.method === 'HEAD' ? null : upstream.body, {
         status: upstream.status,
         headers

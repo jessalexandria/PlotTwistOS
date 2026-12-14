@@ -386,6 +386,9 @@ function zincCod4MainWorld() {
 })();
 
 (function(){
+    // the file explorer dashboard keeps its apps inside its own
+    // inner window; never turn those clicks into tabs
+    if (window !== window.top && location.pathname.indexOf('/dashboard') === 0) return;
     // Override window.open
     var origOpen = window.open;
     window.open = function(url){
