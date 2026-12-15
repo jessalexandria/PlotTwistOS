@@ -3762,8 +3762,8 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
 #romsWindow.anim, .roms-clone.anim{ transition:left .38s ease, top .38s ease, width .38s ease, height .38s ease, transform .38s ease, scale .38s ease; }
 /* one curve and one clock for the whole xrOS move, so
    the window and xrOS read as a single fluid motion */
-body.xros-fluid :is(.appwin, #romsWindow, .roms-clone){ transition:opacity .3s ease, left .7s ease, top .7s ease, width .7s ease, height .7s ease, transform .7s ease, scale .7s ease, border-radius .7s ease !important; }
-body.xros-fluid :is(#romsWindow, .roms-clone) .roms-head{ transition:margin-bottom .7s ease, transform .7s ease, visibility 0s .7s !important; }
+body.xros-fluid :is(.appwin, #romsWindow, .roms-clone){ transition:opacity .3s ease, left .9s ease, top .9s ease, width .9s ease, height .9s ease, transform .9s ease, scale .9s ease, border-radius .9s ease !important; }
+body.xros-fluid :is(#romsWindow, .roms-clone) .roms-head{ transition:margin-bottom .9s ease, transform .9s ease, visibility 0s .9s !important; }
 #romsWindow.dragging, .roms-clone.dragging{ transition:none; }
 .roms-head{ height:40px; flex:none; display:flex; align-items:center; gap:10px;
   padding:0 12px 0 8px; cursor:grab; user-select:none; }
@@ -7487,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1190</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1191</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -12668,7 +12668,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     if (window.__xrosAnimating) return;
     if (window.__syncXrosScale) window.__syncXrosScale();
     window.__xrosAnimating = true;
-    setTimeout(function(){ window.__xrosAnimating = false; }, 1000);
+    setTimeout(function(){ window.__xrosAnimating = false; }, 1200);
     function toggleXros(){
       if (document.body.classList.contains('xros-full-open')){
         var fsb = document.getElementById('xrosFsBtn');
@@ -12702,7 +12702,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          it, and xrOS itself starts as that motion settles */
       if (window.__xrosPrepare) window.__xrosPrepare(!up);
       toggleXros();
-      setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 1000);
+      setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 1200);
       return;
     }
     document.body.classList.add('xros-fluid');
@@ -12892,7 +12892,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     psMinGeo = { left: (r.left - pr.left) + 'px', top: (r.top - pr.top) + 'px', width: r.width + 'px', height: r.height + 'px' };
     psHomeMini = true;
     document.body.classList.add('ps-home-mini');
-    psWin.style.transition = 'left .7s ease, top .7s ease, width .7s ease, height .7s ease';
+    psWin.style.transition = 'left .9s ease, top .9s ease, width .9s ease, height .9s ease';
     psWin.style.left = (r.left + rect.left - pr.left) + 'px';
     psWin.style.top = (r.top + rect.top - pr.top) + 'px';
     psWin.style.right = 'auto'; psWin.style.bottom = 'auto';
@@ -12900,7 +12900,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     psWin.style.transform = 'none';
     psPostScene({ totlHomeMini: true });
     psSyncTitle();
-    setTimeout(function(){ psWin.style.transition = ''; }, 730);
+    setTimeout(function(){ psWin.style.transition = ''; }, 930);
   }
   function minimizePs(){
     if (!psWin || psWin.classList.contains('minimized')) return;
@@ -12942,7 +12942,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var mty = (ar.top - pr.top + ar.height / 2) - (r.top - pr.top) - (r.height / 2) * ms;
     psWin.style.transformOrigin = '0 0';
     void psWin.offsetWidth;
-    psWin.style.transition = 'transform .7s ease';
+    psWin.style.transition = 'transform .9s ease';
     psWin.style.transform = 'translate(' + mtx + 'px, ' + mty + 'px) scale(' + ms + ')';
     document.body.classList.add('ps-minimized');
     psSyncTitle();
@@ -12956,7 +12956,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       psWin.style.height = psMinGeo ? psMinGeo.height : '';
       psWin.style.transform = '';
       psWin.style.transformOrigin = '';
-    }, 730);
+    }, 930);
   }
   function restorePs(){
     document.body.classList.add('ps-launched');
@@ -12965,14 +12965,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       psHomeMini = false;
       document.body.classList.remove('ps-home-mini');
       psPostScene({ totlHomeMini: false });
-      psWin.style.transition = 'left .7s ease, top .7s ease, width .7s ease, height .7s ease';
+      psWin.style.transition = 'left .9s ease, top .9s ease, width .9s ease, height .9s ease';
       if (psMinGeo){ psWin.style.left = psMinGeo.left; psWin.style.top = psMinGeo.top; psWin.style.width = psMinGeo.width; psWin.style.height = psMinGeo.height; }
       setTimeout(function(){
         psWin.style.transition = '';
         psWin.style.left = ''; psWin.style.top = ''; psWin.style.right = ''; psWin.style.bottom = '';
         psWin.style.width = ''; psWin.style.height = '';
         psMinGeo = null;
-      }, 730);
+      }, 930);
       psSyncTitle();
       return;
     }
@@ -13009,14 +13009,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     document.body.classList.remove('ps-minimized');
     void psWin.offsetWidth; // lay the window out first, so the loader fades in instead of snapping
     if (grow) {
-      psWin.style.transition = 'transform .7s ease-out';
+      psWin.style.transition = 'transform .9s ease-out';
       psWin.style.transform = '';
     }
     setTimeout(function(){
       psWin.style.transition = ''; psWin.style.transformOrigin = ''; psWin.style.transform = '';
       /* back to the fluid full-screen rule so a resize still fits */
       psWin.style.left = ''; psWin.style.top = ''; psWin.style.right = ''; psWin.style.bottom = ''; psWin.style.width = ''; psWin.style.height = '';
-    }, 730);
+    }, 930);
     /* first open loads the iframe while visible, so the scene builds
        at a real size instead of hidden at zero */
     var pf0 = document.getElementById('psXrosFrame');
@@ -13522,7 +13522,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         clearTimeout(xrosCloseT); document.body.classList.remove('xros-closing');
         document.body.classList.add('xros-fluid');
         clearRoom();
-        setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 750);
+        setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 950);
         return;
       }
       /* one fluid motion: the windows start back while
@@ -13531,7 +13531,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       clearTimeout(xrosCloseT);
       document.body.classList.remove('xros-closing');
       restoreRoom();
-      setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 750);
+      setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 950);
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   })();
   /* the roms file explorer: draggable, closable windows over
@@ -16600,4 +16600,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1190 -->
+<!-- deploy retrigger 1119-1191 -->
