@@ -477,6 +477,11 @@ body.ps-avatars #shAvatar, body.ps-avatars #shJoinBar, body.ps-avatars #shDate, 
      no hover at all: no popups, no hover states, until
      the wallet closes again */
   body.wallet-open #dockLayer, body.wallet-open #dockLayer > *{ pointer-events:none !important; }
+  /* a hidden dock stays hidden while the wallet
+     resizes the window: scaling the picture would
+     otherwise lift the dock out of the bottom edge
+     into the black band. summoning it still works */
+  body:is(.wallet-open,.wallet-anim):is(.win-full,.ps-game):not(.dock-up) #dockLayer > :is(#shellBar,#shAvatar,.sh-searchwrap,.sh-nav,#shJoinBar,#shWinIcons,#shPlusBtn,#shDatePop,#shSessPop,#shVolPop){ visibility:hidden !important; }
   #walletHoverZone, #walletDrawer, #walletNotch{ display:block; }
   /* hide wallet tab on enter screen */
   body:has(#enter:not(.hide)) #walletHoverZone,
@@ -7431,7 +7436,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1153</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1154</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16341,4 +16346,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1153 -->
+<!-- deploy retrigger 1119-1154 -->
