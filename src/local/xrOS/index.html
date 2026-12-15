@@ -7440,7 +7440,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1155</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1156</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13407,6 +13407,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          name taken from the tile that was clicked, so the
          mini tab bar shows the real app and never a stand in */
       var tabDash = '', tabIcon = '', tabAppName = '';
+      var dashFwd = null;
       function faviconFor(url){
         try { return new URL(url).origin + '/favicon.ico'; } catch (e){ return ''; }
       }
@@ -13454,7 +13455,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           dashAway = false;
           /* every dashboard app opens in this inner window,
              never a new tab or window */
-          try { dashEl.contentWindow.open = function(url){ if (url){ tabDash = String(url); tabIcon = faviconFor(tabDash); tabAppName = ''; dashEl.src = url; renderTabs(); } return null; }; } catch (e){}
+          try { dashEl.contentWindow.open = function(url){ if (url){ dashFwd = null; tabDash = String(url); tabIcon = faviconFor(tabDash); tabAppName = ''; dashEl.src = url; renderTabs(); } return null; }; } catch (e){}
           doc.querySelectorAll('a[target]').forEach(function(a){ a.removeAttribute('target'); });
           if (!doc.getElementById('ptDashPad')){
             var st = doc.createElement('style');
@@ -13471,6 +13472,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             e.stopPropagation();
             /* the tab takes the clicked app's own icon and
                name before the inner window goes there */
+            dashFwd = null;
             tabDash = a.href;
             tabIcon = faviconFor(a.href);
             var tileImg = a.querySelector ? a.querySelector('img') : null;
@@ -13572,7 +13574,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var glassLive = false;
       function tabState(){
         return { id: tabs[activeTab] ? tabs[activeTab].id : ++tabSeq, cur: cur, backStack: backStack, fwdStack: fwdStack,
-          dash: tabDash, icon: tabIcon, appName: tabAppName, dashAway: dashAway };
+          dash: tabDash, icon: tabIcon, appName: tabAppName, dashAway: dashAway, dashFwd: dashFwd };
       }
       function iconForTab(tb){
         if (tb.cur.path) return 'app-icons/new-folder.png';
@@ -13682,7 +13684,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         activeTab = i;
         cur = tabs[i].cur; backStack = tabs[i].backStack; fwdStack = tabs[i].fwdStack;
         tabDash = tabs[i].dash || ''; tabIcon = tabs[i].icon || '';
-        tabAppName = tabs[i].appName || ''; dashAway = !!tabs[i].dashAway || !!tabDash;
+        tabAppName = tabs[i].appName || ''; dashAway = !!tabs[i].dashAway || !!tabDash; dashFwd = tabs[i].dashFwd || null;
         popAllTitles();
         var segs = cur.path ? cur.path.split('/') : [];
         var acc = '';
@@ -13751,7 +13753,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function syncNavButtons(){
         if (!cur) return;
         if (backBtn) backBtn.disabled = !(backStack.length > 0 || (cur.path === '' && dashAway));
-        if (fwdBtn) fwdBtn.disabled = !(fwdStack.length > 0);
+        if (fwdBtn) fwdBtn.disabled = !(fwdStack.length > 0 || (cur.path === '' && dashFwd));
       }
       if (backBtn) backBtn.addEventListener('click', function(){ if (!backBtn.disabled){ goBack(); syncNavButtons(); } });
       if (fwdBtn) fwdBtn.addEventListener('click', function(){ if (!fwdBtn.disabled){ goFwd(); syncNavButtons(); } });
@@ -13783,7 +13785,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         load();
       }
       function goBack(){
-        if (cur.path === '' && dashAway){ resetDash(); renderTabs(); syncNavButtons(); if (window.shSyncNav) window.shSyncNav(); return; }
+        if (cur.path === '' && dashAway){
+          /* back keeps the page it is leaving, or forward
+             has nothing to return to */
+          dashFwd = tabDash ? { dash: tabDash, icon: tabIcon, appName: tabAppName } : null;
+          resetDash(); renderTabs(); syncNavButtons(); if (window.shSyncNav) window.shSyncNav(); return;
+        }
         if (!backStack.length) return;
         fwdStack.push(cur);
         popTitle();
@@ -13792,6 +13799,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         load();
       }
       function goFwd(){
+        if (cur.path === '' && dashFwd){
+          tabDash = dashFwd.dash; tabIcon = dashFwd.icon; tabAppName = dashFwd.appName;
+          dashFwd = null; dashAway = true;
+          if (dashEl) dashEl.src = tabDash;
+          renderTabs(); syncNavButtons(); if (window.shSyncNav) window.shSyncNav();
+          return;
+        }
         if (!fwdStack.length) return;
         backStack.push(cur);
         cur = fwdStack.pop();
@@ -13835,13 +13849,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         freshDash();
         if (forceNew || !(cur.path === '' && !tabDash)) addTab(true);
-        tabDash = url; tabAppName = name || ''; tabIcon = icon || faviconFor(url); dashAway = true;
+        dashFwd = null; tabDash = url; tabAppName = name || ''; tabIcon = icon || faviconFor(url); dashAway = true;
         renderTabs(); load(); syncNavButtons();
       };
       inst.api = {
         isCurrent: isCurrent,
         canBack: function(){ return backStack.length > 0 || (cur.path === '' && dashAway); },
-        canFwd: function(){ return fwdStack.length > 0; },
+        canFwd: function(){ return fwdStack.length > 0 || (cur.path === '' && !!dashFwd); },
         back: goBack, fwd: goFwd, refresh: load, goTo: goTo
       };
       function openRoms(){
@@ -13862,7 +13876,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         activeTab = 0;
         cur = { path: '', name: 'Applications' };
         backStack = []; fwdStack = [];
-        tabDash = ''; tabIcon = ''; tabAppName = ''; dashAway = false;
+        tabDash = ''; tabIcon = ''; tabAppName = ''; dashAway = false; dashFwd = null;
         /* a window spawned for an app loads that app and
            nothing else, no dashboard flash before it */
         if (pendingTab){
@@ -16388,4 +16402,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1155 -->
+<!-- deploy retrigger 1119-1156 -->
