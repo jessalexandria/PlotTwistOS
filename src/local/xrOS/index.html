@@ -7487,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1197</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1198</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14107,6 +14107,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          it stays out of the one app window pool, so
          opening an explorer never puts an app away */
       function setFull(on){
+        var flipFrom = (!on && win.classList.contains('full') && !document.body.classList.contains('xros-fluid')) ? win.getBoundingClientRect() : null;
+        if (flipFrom) win.style.transition = 'none';
         if (on && !win.classList.contains('full')){
           /* the exact mini it is leaving, in explicit pixels:
              never whatever inline or stylesheet geometry the
@@ -14131,6 +14133,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           win.style.width = miniGeo.width; win.style.height = miniGeo.height;
         }
         win.classList.toggle('full', !!on);
+        if (flipFrom){
+          /* shrink as one picture on the compositor, never
+             a layout resize reflowing the page inside on
+             every frame */
+          var r1 = win.getBoundingClientRect();
+          win.style.transformOrigin = '0 0';
+          win.style.transform = 'translate(' + (flipFrom.left - r1.left) + 'px, ' + (flipFrom.top - r1.top) + 'px) scale(' + (flipFrom.width / r1.width) + ', ' + (flipFrom.height / r1.height) + ')';
+          void win.offsetWidth;
+          win.style.transition = 'transform .6s ease, opacity .6s ease';
+          win.style.transform = 'none';
+          setTimeout(function(){ win.style.transition = ''; win.style.transformOrigin = ''; }, 630);
+        }
         if (window.__syncShellWinState) window.__syncShellWinState();
         if (window.__walletSceneScale) window.__walletSceneScale();
         scheduleGlass();
@@ -16639,4 +16653,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1197 -->
+<!-- deploy retrigger 1119-1198 -->
