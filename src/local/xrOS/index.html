@@ -3712,7 +3712,7 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), scale .38s ease;
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), transform .38s ease, scale .38s ease;
   transform:translate(-50%,-50%); width:min(680px, 92vw); height:min(500px, calc(100vh - 2.5vw - 102px));
   border-radius:16px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #1d1d20, #141416);
@@ -6672,7 +6672,7 @@ function walletSceneScale(){
   var explorers = [];
   document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(w){
     if (w.classList.contains('open') && w.classList.contains('full') && !w.classList.contains('minimized')) explorers.push(w);
-    else if (w.dataset.walletScaled){ delete w.dataset.walletScaled; w.style.transform = ''; w.style.transformOrigin = ''; }
+    else if (w.dataset.walletScaled){ delete w.dataset.walletScaled; w.style.transform = 'none'; w.style.transformOrigin = ''; }
   });
   var dl = document.getElementById('dockLayer');
   if (!psl && !fulls.length && !explorers.length){ if (dl) dl.style.transform = ''; return; }
@@ -6713,7 +6713,7 @@ function walletSceneScale(){
     if (dl) dl.style.transform = tf;
   } else {
     screens.forEach(function(f){ f.style.transform = ''; });
-    explorers.forEach(function(w){ w.style.transform = ''; });
+    explorers.forEach(function(w){ w.style.transform = 'none'; });
     if (dl) dl.style.transform = '';
     setTimeout(function(){
       if (!document.body.classList.contains('wallet-open')){
@@ -7431,7 +7431,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1151</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1152</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -12615,7 +12615,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     if (fulls.length){
       var top = fulls[0];
       fulls.forEach(function(w){ if ((parseInt(w.style.zIndex, 10) || 0) >= (parseInt(top.style.zIndex, 10) || 0)) top = w; });
-      top.classList.remove('full');
+      if (top.__setExplorerFull) top.__setExplorerFull(false);
+      else top.classList.remove('full');
       if (window.__syncShellWinState) window.__syncShellWinState();
       /* putting a fullscreen game away as a mini also puts the
          xrOS window away into the plot twist desktop behind it */
@@ -13391,6 +13392,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var mainEl = win.querySelector('.roms-main');
       var dashEl = win.querySelector('.roms-dash');
       var dashAway = false;
+      var miniGeo = null;
       /* the active tab's dashboard app, if it opened one:
          the address it opened, and the app's own icon and
          name taken from the tile that was clicked, so the
@@ -13828,6 +13830,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       inst.open = openRoms;
       function closeRoms(){
         delete win.dataset.pinKey;
+        miniGeo = null;
         win.classList.remove('open');
         win.classList.remove('minimized');
         win.classList.remove('full');
@@ -13867,11 +13870,35 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          it stays out of the one app window pool, so
          opening an explorer never puts an app away */
       function setFull(on){
+        if (on && !win.classList.contains('full')){
+          /* the exact mini it is leaving, in explicit pixels:
+             never whatever inline or stylesheet geometry the
+             full class happens to uncover later */
+          var r = win.getBoundingClientRect();
+          win.style.width = win.offsetWidth + 'px';
+          win.style.height = win.offsetHeight + 'px';
+          win.style.transform = 'none';
+          window.__boundWindow(win, r.left, r.top, r);
+          miniGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
+        }
+        if (!on && win.classList.contains('full')){
+          if (!miniGeo){
+            var w = Math.min(680, innerWidth - 32);
+            var h = Math.min(500, innerHeight - innerWidth * 0.025 - 102, innerHeight - 32);
+            miniGeo = { left: Math.round((innerWidth - w) / 2) + 'px', top: Math.round((innerHeight - h) / 2) + 'px', width: w + 'px', height: h + 'px' };
+          }
+          /* seated under the full class first, so left, top,
+             width, height and scale all travel together on
+             the one .38s transition when it comes off */
+          win.style.left = miniGeo.left; win.style.top = miniGeo.top;
+          win.style.width = miniGeo.width; win.style.height = miniGeo.height;
+        }
         win.classList.toggle('full', !!on);
         if (window.__syncShellWinState) window.__syncShellWinState();
         if (window.__walletSceneScale) window.__walletSceneScale();
         scheduleGlass();
       }
+      win.__setExplorerFull = setFull;
       var xBtn = win.querySelector('.aw-x');
       if (xBtn) xBtn.addEventListener('click', closeRoms);
       var modClose = win.querySelector('.aw-module .aw-close');
@@ -16314,4 +16341,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1151 -->
+<!-- deploy retrigger 1119-1152 -->
