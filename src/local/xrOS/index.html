@@ -3430,7 +3430,7 @@ body.os-shell.xros-full-open #romsWindow.open:not(.full) .aw-x,
 body.os-shell.xros-full-open .roms-clone.open:not(.full) .aw-x{ scale:calc(1 / var(--xros-scale, .72)); transform-origin:top right; }
 /* one window per app, opened from the apps popup or the apps window */
 .appwin{ position:fixed; z-index:200050; border-radius:24px; overflow:hidden; background:#000; scale:1;
-  transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), scale .38s ease, border-radius .38s ease; }
+  transition:opacity .28s ease, left .9s ease, top .9s ease, width .9s ease, height .9s ease, translate var(--wallet-motion), scale .9s ease, border-radius .9s ease; }
 .appwin.dragging{ transition:none; }
 /* while the screen itself is resizing, windows track
    it instantly instead of trailing their .38s
@@ -3743,7 +3743,7 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), transform .38s ease, scale .38s ease, border-radius .38s ease;
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .28s ease, left .9s ease, top .9s ease, width .9s ease, height .9s ease, translate var(--wallet-motion), transform .9s ease, scale .9s ease, border-radius .9s ease;
   transform:translate(-50%,-50%); width:min(680px, 92vw); height:min(500px, calc(100vh - 2.5vw - 102px));
   border-radius:24px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #1d1d20, #141416);
@@ -3759,7 +3759,7 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
 #romsWindow.full, .roms-clone.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 32px) !important; border:0 !important; border-radius:16px !important; transform:none; }
-#romsWindow.anim, .roms-clone.anim{ transition:left .38s ease, top .38s ease, width .38s ease, height .38s ease, transform .38s ease, scale .38s ease; }
+#romsWindow.anim, .roms-clone.anim{ transition:left .9s ease, top .9s ease, width .9s ease, height .9s ease, transform .9s ease, scale .9s ease; }
 /* one curve and one clock for the whole xrOS move, so
    the window and xrOS read as a single fluid motion */
 body.xros-fluid :is(.appwin, #romsWindow, .roms-clone){ transition:opacity .3s ease, left .9s ease, top .9s ease, width .9s ease, height .9s ease, transform .9s ease, scale .9s ease, border-radius .9s ease !important; }
@@ -3838,15 +3838,15 @@ body.win-resizing #romsWindow, body.win-resizing .roms-clone{ transition:none !i
    picture on the shared wallet curve, never a narrower
    layout with everything inside reflowed */
 body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full{ translate:none; }
-body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), transform var(--wallet-motion), scale .38s ease; }
-#romsWindow .roms-head, .roms-clone .roms-head{ height:46px; padding:4px 8px 4px 6px; gap:8px; background:#000; cursor:default; z-index:1; transition:margin-bottom .38s ease, transform .38s ease, visibility 0s; }
+body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .28s ease, left .9s ease, top .9s ease, width .9s ease, height .9s ease, translate var(--wallet-motion), transform var(--wallet-motion), scale .9s ease; }
+#romsWindow .roms-head, .roms-clone .roms-head{ height:46px; padding:4px 8px 4px 6px; gap:8px; background:#000; cursor:default; z-index:1; transition:margin-bottom .9s ease, transform .9s ease, visibility 0s; }
 #romsWindow .roms-body, .roms-clone .roms-body{ position:relative; z-index:2; }
-#romsWindow .roms-main, .roms-clone .roms-main{ transition:margin-top .38s ease; }
+#romsWindow .roms-main, .roms-clone .roms-main{ transition:margin-top .9s ease; }
 /* mini: the whole bar slides down behind the inner
    window, which rises to take its place, so the mini
    is just the app. full screen reverses it and the bar
    slides back up into view */
-#romsWindow:not(.full) .roms-head, .roms-clone:not(.full) .roms-head{ margin-bottom:-46px; transform:translateY(46px); visibility:hidden; pointer-events:none; transition:margin-bottom .38s ease, transform .38s ease, visibility 0s .38s; }
+#romsWindow:not(.full) .roms-head, .roms-clone:not(.full) .roms-head{ margin-bottom:-46px; transform:translateY(46px); visibility:hidden; pointer-events:none; transition:margin-bottom .9s ease, transform .9s ease, visibility 0s .9s; }
 #romsWindow:not(.full) .roms-main, .roms-clone:not(.full) .roms-main{ margin-top:0; }
 .roms-nav{ flex:none; width:74px; overflow:hidden; transition:width .38s ease, opacity .25s ease, visibility .38s; }
 #romsWindow .roms-nav .sh-nav-btn, .roms-clone .roms-nav .sh-nav-btn{ height:30px; flex:none; opacity:.22; transition:opacity .25s ease; }
@@ -7487,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1191</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1192</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16600,4 +16600,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1191 -->
+<!-- deploy retrigger 1119-1192 -->
