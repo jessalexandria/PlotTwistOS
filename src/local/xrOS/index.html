@@ -3415,7 +3415,7 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .roms-clone.open
 body.os-shell.xros-full-open #romsWindow.open:not(.full),
 body.os-shell.xros-full-open .roms-clone.open:not(.full){ scale:.72; }
 /* one window per app, opened from the apps popup or the apps window */
-.appwin{ position:fixed; z-index:200050; border-radius:16px; overflow:hidden; background:#000;
+.appwin{ position:fixed; z-index:200050; border-radius:16px; overflow:hidden; background:#000; scale:1;
   transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), scale .38s ease; }
 .appwin.dragging{ transition:none; }
 /* while the screen itself is resizing, windows track
@@ -3712,7 +3712,7 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion);
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), scale .38s ease;
   transform:translate(-50%,-50%); width:min(680px, 92vw); height:min(500px, calc(100vh - 2.5vw - 102px));
   border-radius:16px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #1d1d20, #141416);
@@ -3727,7 +3727,7 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
 #romsWindow.full, .roms-clone.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 32px) !important; border:0 !important; border-radius:16px !important; transform:none; }
-#romsWindow.anim, .roms-clone.anim{ transition:left .38s ease, top .38s ease, width .38s ease, height .38s ease, transform .38s ease; }
+#romsWindow.anim, .roms-clone.anim{ transition:left .38s ease, top .38s ease, width .38s ease, height .38s ease, transform .38s ease, scale .38s ease; }
 #romsWindow.dragging, .roms-clone.dragging{ transition:none; }
 .roms-head{ height:40px; flex:none; display:flex; align-items:center; gap:10px;
   padding:0 12px 0 8px; cursor:grab; user-select:none; }
@@ -3790,12 +3790,13 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
 #romsWindow:not(.full), .roms-clone:not(.full){ cursor:grab; }
 #romsWindow:not(.full) .roms-dash, .roms-clone:not(.full) .roms-dash{ pointer-events:none; }
 body.win-resizing #romsWindow, body.win-resizing .roms-clone{ transition:none !important; }
-/* full screen beside the wallet it takes the app
-   windows' width instead of sliding off the left edge;
-   it is a dom window, so its bar and inner window
-   simply reflow into the narrower span */
-body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full{ translate:none; width:calc(100vw - var(--wallet-w, 0px) - 16px) !important; }
-body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .28s ease, left .38s ease, top .38s ease, width var(--wallet-motion), height .38s ease, translate var(--wallet-motion), scale .38s ease; }
+/* full screen beside the wallet it resizes exactly
+   like xrOS: the whole window, tab bar and all, keeps
+   its full size and proportions and scales down as one
+   picture on the shared wallet curve, never a narrower
+   layout with everything inside reflowed */
+body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full{ translate:none; }
+body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), transform var(--wallet-motion), scale .38s ease; }
 #romsWindow .roms-head, .roms-clone .roms-head{ height:46px; padding:4px 8px 4px 6px; gap:8px; background:#000; cursor:default; z-index:1; transition:margin-bottom .38s ease, transform .38s ease, visibility 0s; }
 #romsWindow .roms-body, .roms-clone .roms-body{ position:relative; z-index:2; }
 #romsWindow .roms-main, .roms-clone .roms-main{ transition:margin-top .38s ease; }
@@ -3838,7 +3839,8 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
 #romsWindow .roms-tab, .roms-clone .roms-tab{ justify-content:flex-start; border:0; border-radius:8px 8px 0 0; padding:0 4px 0 12px; color:rgba(255,255,255,.65); font-size:12.5px; }
 #romsWindow .roms-tab:hover, .roms-clone .roms-tab:hover{ background:rgba(255,255,255,.07); }
 #romsWindow .roms-tab.on, .roms-clone .roms-tab.on{ background:#202020; color:#fff; }
-#romsWindow .roms-tab-add, .roms-clone .roms-tab-add{ background:none; border-radius:6px; width:32px; height:32px; font-size:24px; font-weight:100; }
+#romsWindow .roms-tab-add, .roms-clone .roms-tab-add{ background:none; border-radius:6px; width:30px; height:30px; }
+#romsWindow .roms-tab-add svg, .roms-clone .roms-tab-add svg{ width:14px; height:14px; display:block; }
 #romsWindow .roms-tab-add:hover, .roms-clone .roms-tab-add:hover{ background:rgba(255,255,255,.09); }
 #romsWindow .aw-module, .roms-clone .aw-module{ width:auto; padding:0; gap:2px; background:none; border:0; border-radius:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
 #romsWindow .aw-module button, .roms-clone .aw-module button{ width:36px; height:30px; border-radius:6px; background:transparent; }
@@ -5166,7 +5168,7 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
   <div class="roms-head" id="romsHead">
     <div class="roms-nav"><button class="sh-nav-btn roms-back" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button class="sh-nav-btn roms-fwd" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
 
-    <div class="roms-tabs"></div><button class="roms-tab-add" title="new tab">+</button>
+    <div class="roms-tabs"></div><button class="roms-tab-add" title="new tab"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button>
     <div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
   </div>
   <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
@@ -6667,10 +6669,15 @@ function walletSceneScale(){
   var b = document.body.classList;
   var psl = b.contains('ps-launched') && !b.contains('ps-minimized') && !b.contains('ps-home-mini');
   var fulls = document.querySelectorAll('.appwin.full.open:not(.dock-min)');
-  if (!psl && !fulls.length) return;
+  var explorers = [];
+  document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(w){
+    if (w.classList.contains('open') && w.classList.contains('full') && !w.classList.contains('minimized')) explorers.push(w);
+    else if (w.dataset.walletScaled){ delete w.dataset.walletScaled; w.style.transform = ''; w.style.transformOrigin = ''; }
+  });
+  var dl = document.getElementById('dockLayer');
+  if (!psl && !fulls.length && !explorers.length){ if (dl) dl.style.transform = ''; return; }
   var fr = psl ? document.getElementById('psXrosFrame') : null;
   if (fr) fr.style.transition = '';
-  var dl = document.getElementById('dockLayer');
   var screens = [];
   if (fr) screens.push(fr);
   fulls.forEach(function(w){ var f = w.querySelector('iframe'); if (f) screens.push(f); });
@@ -6698,17 +6705,25 @@ function walletSceneScale(){
        exact transform, from the window frame's corner,
        so every dock control stays in the window and
        shrinks and grows with the rest of it */
+    explorers.forEach(function(w){
+      w.dataset.walletScaled = '1';
+      w.style.transformOrigin = '0 0';
+      w.style.transform = tf;
+    });
     if (dl) dl.style.transform = tf;
   } else {
     screens.forEach(function(f){ f.style.transform = ''; });
+    explorers.forEach(function(w){ w.style.transform = ''; });
     if (dl) dl.style.transform = '';
     setTimeout(function(){
       if (!document.body.classList.contains('wallet-open')){
         screens.forEach(function(f){ f.style.flex = ''; f.style.width = ''; f.style.height = ''; });
+        explorers.forEach(function(w){ delete w.dataset.walletScaled; w.style.transformOrigin = ''; });
       }
     }, 1160);
   }
 }
+window.__walletSceneScale = walletSceneScale;
 function openWalletDrawer(){
   /* the trigger and drawer live on the shell layer
      above the xrOS window, glued to its right edge:
@@ -7416,7 +7431,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1149</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1150</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13312,6 +13327,46 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape' && uni && uni.classList.contains('open')) closeUni();
   });
+  /* every floating shell window is bound by the 16px
+     margin in the pixels actually seen. a mini shrunk by
+     xrOS scales around its centre, so its layout box sits
+     outside the picture on every side: that inset comes
+     back out here, or the window stops short at the top
+     and left and runs past the margin at the bottom and
+     right */
+  window.__boundWindow = function(win, left, top, r){
+    r = r || win.getBoundingClientRect();
+    left = Math.max(16, Math.min(Math.max(16, innerWidth - r.width - 16), left));
+    top = Math.max(16, Math.min(Math.max(16, innerHeight - r.height - 16), top));
+    var tr = getComputedStyle(win).translate;
+    var nums = tr === 'none' ? [] : (tr.match(/-?\d*\.?\d+/g) || []).map(Number);
+    win.style.left = (left - (win.offsetWidth - r.width) / 2 - (nums[0] || 0)) + 'px';
+    win.style.top = (top - (win.offsetHeight - r.height) / 2 - (nums[1] || 0)) + 'px';
+    return { left: left, top: top };
+  };
+  /* a window dragged to the margin while shrunk would grow
+     past it when xrOS closes, so its spot is bound again at
+     full size in the same breath: left, top and scale all
+     carry the .38s transition, and it grows back inside */
+  (function(){
+    function xrosUp(){
+      var b = document.body.classList;
+      return b.contains('os-shell') && ((b.contains('ps-launched') && !b.contains('ps-minimized') && !b.contains('ps-home-mini')) || b.contains('xros-full-open'));
+    }
+    var wasUp = xrosUp();
+    new MutationObserver(function(){
+      var up = xrosUp();
+      if (up === wasUp) return;
+      wasUp = up;
+      if (up) return;
+      document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)').forEach(function(win){
+        if (win.classList.contains('dragging')) return;
+        var r = win.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        window.__boundWindow(win, r.left + r.width / 2 - win.offsetWidth / 2, r.top + r.height / 2 - win.offsetHeight / 2, { width: win.offsetWidth, height: win.offsetHeight });
+      });
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  })();
   /* the roms file explorer: draggable, closable windows over
      totl.us/games/roms. my pc, the dock plus and the xrOS roms
      button each open a NEW window, so several explorers can be
@@ -13356,6 +13411,21 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           if (m && m[1] && m[1].indexOf('gradient') === -1) return m[1];
         }
         return faviconFor(url);
+      }
+      /* changing an iframe's address leaves its old page
+         painted until the new one commits, so an app launch
+         gets a brand new inner window first. the preloaded
+         dashboard is gone before the window can show it */
+      function freshDash(){
+        if (!dashEl || !dashEl.parentNode) return;
+        var next = document.createElement('iframe');
+        next.className = 'roms-dash';
+        next.title = 'dashboard';
+        next.setAttribute('allow', dashEl.getAttribute('allow') || '');
+        next.setAttribute('allowfullscreen', '');
+        dashEl.replaceWith(next);
+        dashEl = next;
+        dashEl.addEventListener('load', wireDash);
       }
       function resetDash(){
         if (!dashEl) return;
@@ -13569,7 +13639,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         positionGlass();
       }
       win.__switchExplorerTab = function(i){ switchTab(i); };
-      function switchTab(i){
+      function switchTab(i, skipLoad){
         if (i === activeTab || !tabs[i]) { renderTabs(); return; }
         if (activeTab >= 0) tabs[activeTab] = tabState();
         activeTab = i;
@@ -13583,12 +13653,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         segs.forEach(function(sg){ acc = acc ? acc + '/' + sg : sg; pushTitleText(sg, acc); });
         if (window.shSyncNav) window.shSyncNav();
         renderTabs();
-        load();
+        if (!skipLoad) load();
       }
-      function addTab(){
+      function addTab(skipLoad){
         tabs[activeTab] = tabState();
         tabs.push({ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false });
-        switchTab(tabs.length - 1);
+        switchTab(tabs.length - 1, skipLoad);
       }
       function closeTab(i){
         if (!tabs[i]) return;
@@ -13700,17 +13770,24 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         return true;
       }
       /* an app is a normal tab in this window: its own
-         tab if one is already showing it, the clean
-         dashboard tab if that is what is up, a new tab
-         otherwise */
-      inst.openUrlTab = function(url, name, icon){
+         tab if one is already showing it, a new tab when
+         a pin lands in the active window, the clean
+         dashboard tab if that is what is up otherwise.
+         the inner window is replaced before the app loads,
+         so the page that was up cannot flash through */
+      inst.openUrlTab = function(url, name, icon, forceNew){
         var found = -1;
         tabs.forEach(function(tb, i){
           var live = i === activeTab ? tabState() : tb;
           if (found < 0 && live.dash && live.dash.indexOf(url) === 0) found = i;
         });
-        if (found >= 0){ switchTab(found); return; }
-        if (!(cur.path === '' && !tabDash)) addTab();
+        if (found >= 0){
+          if (found !== activeTab) freshDash();
+          switchTab(found);
+          return;
+        }
+        freshDash();
+        if (forceNew || !(cur.path === '' && !tabDash)) addTab(true);
         tabDash = url; tabAppName = name || ''; tabIcon = icon || faviconFor(url); dashAway = true;
         renderTabs(); load(); syncNavButtons();
       };
@@ -13729,7 +13806,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         if (win.classList.contains('open')) return;
         win.classList.add('side-off');
-        if (dashAway && !pendingTab) resetDash();
+        if (pendingTab) freshDash();
+        else if (dashAway) resetDash();
         win.classList.add('open');
         tabs = [{ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false }];
         activeTab = 0;
@@ -13791,6 +13869,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function setFull(on){
         win.classList.toggle('full', !!on);
         if (window.__syncShellWinState) window.__syncShellWinState();
+        if (window.__walletSceneScale) window.__walletSceneScale();
         scheduleGlass();
       }
       var xBtn = win.querySelector('.aw-x');
@@ -13822,8 +13901,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         function mv(ev){
           if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 4) { moved = true; win.classList.add('dragging'); win.style.transform = 'none'; }
           if (!moved) return;
-          win.style.left = Math.max(16, Math.min(innerWidth - r.width - 16, ev.clientX - dx)) + 'px';
-          win.style.top = Math.max(16, Math.min(innerHeight - r.height - 16, ev.clientY - dy)) + 'px';
+          window.__boundWindow(win, ev.clientX - dx, ev.clientY - dy, r);
         }
         function done(){
           removeEventListener('pointermove', mv);
@@ -13861,8 +13939,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var guard = 0;
       while (taken(x, y) && guard++ < 12){ x += 28; y += 28; }
       el.style.transform = 'none';
-      el.style.left = Math.min(x, Math.max(16, innerWidth - 140)) + 'px';
-      el.style.top = Math.min(y, Math.max(16, innerHeight - 140)) + 'px';
+      el.style.left = Math.max(16, Math.min(x, Math.max(16, innerWidth - w - 16))) + 'px';
+      el.style.top = Math.max(16, Math.min(y, Math.max(16, innerHeight - h - 16))) + 'px';
     }
     function spawn(){
       var inst;
@@ -13898,13 +13976,29 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       return inst;
     }
     window.openRomsWindow = spawn;
+    function activeWindowInst(){
+      function visible(o){
+        return !!o && o.el.classList.contains('open') && !o.el.classList.contains('minimized') && !o.el.__shrinking;
+      }
+      var front = null;
+      instances.forEach(function(o){ if (o.el === window.__frontWin && visible(o)) front = o; });
+      return front || (visible(activeInst) ? activeInst : null);
+    }
+    window.__activeExplorerWindow = function(){
+      var inst = activeWindowInst();
+      return inst ? inst.el : null;
+    };
     window.__openExplorerTab = function(url, name, icon, pin){
       var inst = null;
-      /* a pinned app gets its own high functioning window,
-         owned by its pin, so the dock never grows a second
-         icon for it */
+      var intoActive = false;
+      /* a pinned app joins the active high functioning
+         window as a new tab. with none active it gets its
+         own window, owned by its pin, so the dock never
+         grows a second icon for it */
       if (pin){
-        instances.forEach(function(o){ if (!inst && o.el.dataset.pinKey === pin && o.el.classList.contains('open')) inst = o; });
+        inst = activeWindowInst();
+        intoActive = !!inst;
+        if (!inst) instances.forEach(function(o){ if (!inst && o.el.dataset.pinKey === pin && o.el.classList.contains('open')) inst = o; });
         if (!inst){ pendingTab = { url: url, name: name, icon: icon }; inst = spawn(); pendingTab = null; if (inst) inst.el.dataset.pinKey = pin; }
       } else {
         inst = (activeInst && activeInst.el.classList.contains('open') && !activeInst.el.dataset.pinKey) ? activeInst : null;
@@ -13915,7 +14009,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       activeInst = inst;
       inst.el.classList.remove('minimized');
       if (window.__raiseWin) window.__raiseWin(inst.el);
-      inst.openUrlTab(url, name, icon);
+      inst.openUrlTab(url, name, icon, intoActive);
       if (window.__syncShellWinState) window.__syncShellWinState();
       if (window.__refreshWinIcons) window.__refreshWinIcons();
     };
@@ -13955,7 +14049,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var r = uni.getBoundingClientRect();
     uni.style.left = r.left + 'px'; uni.style.top = r.top + 'px'; uni.style.transform = 'none';
     var dx = e.clientX - r.left, dy = e.clientY - r.top;
-    function mv(ev){ uni.style.left = (ev.clientX - dx) + 'px'; uni.style.top = (ev.clientY - dy) + 'px'; }
+    function mv(ev){ window.__boundWindow(uni, ev.clientX - dx, ev.clientY - dy, r); }
     function up(){ document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); }
     document.addEventListener('pointermove', mv);
     document.addEventListener('pointerup', up);
@@ -15267,14 +15361,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         e.stopPropagation();
         e.preventDefault();
         win.classList.remove('anim');
+        win.classList.add('dragging');
         /* pin the current geometry in pixels first (the file
-           explorer sits on a centring transform until touched) */
-        win.style.left = r.left + 'px'; win.style.top = r.top + 'px';
-        win.style.width = r.width + 'px'; win.style.height = r.height + 'px';
+           explorer sits on a centring transform until touched).
+           the layout size stays its own and the xrOS scale stays
+           on it, while every edge below is the seen edge */
+        var winScale = r.width / win.offsetWidth || 1;
+        win.style.width = win.offsetWidth + 'px'; win.style.height = win.offsetHeight + 'px';
         win.style.transform = 'none';
+        var seated = window.__boundWindow(win, r.left, r.top, r);
         var aspect = r.width / r.height;
         var startX = e.clientX;
-        var L = r.left, T = r.top, R = r.right, B = r.bottom;
+        var L = seated.left, T = seated.top, R = L + r.width, B = T + r.height;
         var cx = corner.charAt(1) === 'e' ? 'r' : 'l';
         var cy = corner.charAt(0) === 's' ? 'b' : 't';
         var ifr = win.querySelector('iframe');
@@ -15283,20 +15381,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         document.body.classList.add('rz-on');
         if (handle && handle.setPointerCapture) { try { handle.setPointerCapture(e.pointerId); } catch (err) {} }
         document.body.style.cursor = ((cx === 'l') === (cy === 't')) ? 'nwse-resize' : 'nesw-resize';
-        win.classList.add('dragging');
         function mv(ev){
           var nw = (cx === 'r') ? (R + (ev.clientX - startX)) - L : R - (L + (ev.clientX - startX));
-          var cap = innerWidth - 32;
-          if (cx === 'l') cap = Math.min(cap, R - 16);
-          if (cy === 't') cap = Math.min(cap, (B - 16) * aspect);
-          else cap = Math.min(cap, (innerHeight - 16 - T) * aspect);
-          nw = Math.max(240, Math.min(cap, nw));
-          var nh = Math.round(nw / aspect);
-          if (nh < 150) { nh = 150; nw = Math.round(nh * aspect); }
-          win.style.width = Math.round(nw) + 'px';
-          win.style.height = nh + 'px';
-          win.style.left = Math.round((cx === 'r') ? L : R - nw) + 'px';
-          win.style.top = Math.round((cy === 'b') ? T : B - nh) + 'px';
+          var cap = (cx === 'r') ? innerWidth - 16 - L : R - 16;
+          cap = Math.min(cap, ((cy === 't') ? B - 16 : innerHeight - 16 - T) * aspect);
+          nw = Math.max(Math.min(240, cap), Math.min(cap, nw));
+          var nh = nw / aspect;
+          if (nh < 150 && 150 * aspect <= cap) { nh = 150; nw = nh * aspect; }
+          win.style.width = (nw / winScale) + 'px';
+          win.style.height = (nh / winScale) + 'px';
+          window.__boundWindow(win, (cx === 'r') ? L : R - nw, (cy === 'b') ? T : B - nh, { width: nw, height: nh });
         }
         function up(){
           removeEventListener('pointermove', mv);
@@ -15373,8 +15467,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             function mv(ev){
               if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 4) { moved = true; win.classList.add('dragging'); }
               if (!moved) return;
-              win.style.left = Math.max(16, Math.min(innerWidth - r.width - 16, ev.clientX - dx)) + 'px';
-              win.style.top = Math.max(16, Math.min(innerHeight - r.height - 16, ev.clientY - dy)) + 'px';
+              window.__boundWindow(win, ev.clientX - dx, ev.clientY - dy, r);
             }
             function up(){ removeEventListener('pointermove', mv); removeEventListener('pointerup', up); win.classList.remove('dragging'); }
             addEventListener('pointermove', mv);
@@ -15394,8 +15487,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           function mv(ev){
             if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 4) { moved = true; win.classList.add('dragging'); }
             if (!moved) return;
-            win.style.left = Math.max(16, Math.min(innerWidth - r.width - 16, ev.clientX - dx)) + 'px';
-            win.style.top = Math.max(16, Math.min(innerHeight - r.height - 16, ev.clientY - dy)) + 'px';
+            window.__boundWindow(win, ev.clientX - dx, ev.clientY - dy, r);
           }
           function up(){
             removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
@@ -15483,8 +15575,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           function mv(ev){
             if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 4) { moved = true; win.classList.add('dragging'); }
             if (!moved) return;
-            win.style.left = Math.max(16, Math.min(innerWidth - r.width - 16, ev.clientX - dx)) + 'px';
-            win.style.top = Math.max(16, Math.min(innerHeight - r.height - 16, ev.clientY - dy)) + 'px';
+            window.__boundWindow(win, ev.clientX - dx, ev.clientY - dy, r);
           }
           function up(){
             removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
@@ -15578,11 +15669,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           if (!isFinite(lx) || !isFinite(ty)) return;
           w.style.left = Math.round(lx * fx) + 'px';
           w.style.top = Math.round(ty * fy) + 'px';
+          var wr = w.getBoundingClientRect();
+          window.__boundWindow(w, wr.left, wr.top, wr);
         });
         document.querySelectorAll('#romsWindow, .roms-clone, #cmdTerm').forEach(function(fw){
           if (fw.classList.contains('open') && !fw.classList.contains('full') && !fw.classList.contains('minimized') && fw.style.left && fw.style.top){
             fw.style.left = Math.round(parseFloat(fw.style.left) * fx) + 'px';
             fw.style.top = Math.round(parseFloat(fw.style.top) * fy) + 'px';
+            if (fw.id !== 'cmdTerm'){
+              var fr = fw.getBoundingClientRect();
+              window.__boundWindow(fw, fr.left, fr.top, fr);
+            }
           }
         });
         var xw2 = document.getElementById('xrosWindow');
@@ -15790,6 +15887,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           min: !!(mw && mw.classList.contains('minimized')),
           fn: function(btn){
             var win = document.querySelector('[data-pin-key="' + key + '"].open');
+            var active = window.__activeExplorerWindow ? window.__activeExplorerWindow() : null;
+            if (active && active !== win){ openAppWindow(key, btn, true); return; }
             if (!win){ openAppWindow(key, btn, true); return; }
             if (win.classList.contains('minimized')){
               win.classList.remove('minimized'); raiseWin(win); dockGrow(win, btn);
@@ -16173,8 +16272,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           function mv(ev){
             if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 4) { moved = true; win.classList.add('dragging'); }
             if (!moved) return;
-            win.style.left = Math.max(16, Math.min(innerWidth - r.width - 16, ev.clientX - dx)) + 'px';
-            win.style.top = Math.max(16, Math.min(innerHeight - r.height - 16, ev.clientY - dy)) + 'px';
+            window.__boundWindow(win, ev.clientX - dx, ev.clientY - dy, r);
           }
           function up(){
             removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
@@ -16216,4 +16314,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1149 -->
+<!-- deploy retrigger 1119-1150 -->
