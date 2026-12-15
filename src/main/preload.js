@@ -409,3 +409,32 @@ function zincCod4MainWorld() {
         }
     }, true);
 })();
+
+/* an inner page tells the shell what it is: its real title,
+   favicon and address, again whenever they change, so a file
+   explorer tab follows the page inside it (youtube into a
+   video and back) instead of keeping the tile it came from.
+   only the shell window holding that exact frame listens */
+(function(){
+    if (window === window.top) return;
+    var last = '';
+    function favicon(){
+        var links = document.querySelectorAll('link[rel~="icon"], link[rel="shortcut icon"]');
+        for (var i = links.length - 1; i >= 0; i--) {
+            if (links[i].href) return links[i].href;
+        }
+        try { return location.origin + '/favicon.ico'; } catch (e) { return ''; }
+    }
+    function report(){
+        var meta = { ptFrameMeta: 1, title: document.title || '', url: location.href, icon: favicon() };
+        var sig = meta.title + '|' + meta.url + '|' + meta.icon;
+        if (sig === last) return;
+        last = sig;
+        try { window.parent.postMessage(meta, '*'); } catch (e) {}
+    }
+    document.addEventListener('DOMContentLoaded', report);
+    window.addEventListener('load', report);
+    window.addEventListener('popstate', report);
+    window.addEventListener('hashchange', report);
+    setInterval(report, 800);
+})();

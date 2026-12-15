@@ -3395,7 +3395,14 @@ body.os-shell.ps-game-mini:not(.ps-minimized):not(.win-full) #psGameTrigger{ dis
   transition:opacity .38s ease, visibility .38s; }
 #appsPinPop.show{ opacity:1; visibility:visible; }
 #appsPinPop iframe{ width:100%; height:100%; border:0; display:block; }
-body.wi-xros #shWinIcons .sh-win-ic.explorer-ic{ opacity:0 !important; visibility:hidden; width:0; min-width:0; padding-left:0; padding-right:0; margin-left:-8px; pointer-events:none !important; transition:opacity .3s ease, visibility .3s; }
+/* the explorer's dock icon is its tabs: the active
+   tab's favicon in front, the others stacked behind it
+   trailing off to the right, spreading out to show
+   every one while the mouse is on them */
+.sh-win-ic.explorer-ic{ width:var(--stack-w, 40px); }
+.sh-win-ic.explorer-ic:hover{ width:var(--stack-open-w, 40px); z-index:2; }
+.sh-win-ic .wi-tab-ic{ position:absolute; top:5px; left:calc(5px + var(--i, 0) * 8px); width:30px; height:30px; object-fit:contain; border-radius:6px; transition:left .28s ease, opacity .28s ease; }
+.sh-win-ic.explorer-ic:hover .wi-tab-ic{ left:calc(5px + var(--i, 0) * 38px); opacity:1 !important; }
 /* one window per app, opened from the apps popup or the apps window */
 .appwin{ position:fixed; z-index:200050; border-radius:16px; overflow:hidden; background:#000;
   transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion); }
@@ -7398,7 +7405,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1137</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1138</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13380,7 +13387,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             /* the tab takes the clicked app's own icon and
                name before the inner window goes there */
             tabDash = a.href;
-            tabIcon = dashIconFor(a, a.href);
+            tabIcon = faviconFor(a.href);
             var tileImg = a.querySelector ? a.querySelector('img') : null;
             tabAppName = (a.textContent || '').replace(/\s+/g, ' ').trim() || a.title || (tileImg && tileImg.alt) || '';
             dashEl.src = a.href;
@@ -13398,6 +13405,30 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* it may already have loaded with the page */
         try { if (dashEl.contentDocument && dashEl.contentDocument.readyState === 'complete' && dashEl.contentDocument.location.pathname.indexOf('/dashboard') === 0) wireDash(); } catch (e){}
       }
+      /* the tab is the page it is showing: plot twist's
+         preload reports every inner page's real title,
+         favicon and address as it navigates, so the tab
+         follows youtube into a video and back. on the
+         web a cross origin page cannot report, so the
+         tile name and the site favicon stand */
+      window.addEventListener('message', function(e){
+        if (!dashEl || e.source !== dashEl.contentWindow || !e.data || !e.data.ptFrameMeta) return;
+        if (!cur || cur.path !== '') return;
+        var url = String(e.data.url || '');
+        var path = '';
+        try { path = new URL(url).pathname; } catch (err){}
+        if (path.indexOf('/dashboard') === 0){
+          if (tabDash || tabIcon || tabAppName){ tabDash = ''; tabIcon = ''; tabAppName = ''; dashAway = false; renderTabs(); syncNavButtons(); }
+          return;
+        }
+        if (!/^https?:/i.test(url)) return;
+        var name = String(e.data.title || '').trim();
+        if (!name){ try { name = new URL(url).hostname; } catch (err){} }
+        var icon = String(e.data.icon || '') || faviconFor(url);
+        if (url === tabDash && name === tabAppName && icon === tabIcon) return;
+        tabDash = url; tabAppName = name; tabIcon = icon; dashAway = true;
+        renderTabs(); syncNavButtons();
+      });
       var cur = { path: '', name: 'Applications' };
       var backStack = [], fwdStack = [], myTitles = [];
       var inst = { el: win, key: key, isTemplate: false };
@@ -13525,8 +13556,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.appendChild(x);
           tabsEl.appendChild(b);
         });
+        win.__explorerTabs = tabs.map(function(tb, i){
+          var live = i === activeTab ? tabState() : tb;
+          return { icon: iconForTab(live), title: labelForTab(live), active: i === activeTab };
+        });
         positionGlass();
       }
+      win.__switchExplorerTab = function(i){ switchTab(i); };
       function switchTab(i){
         if (i === activeTab || !tabs[i]) { renderTabs(); return; }
         if (activeTab >= 0) tabs[activeTab] = tabState();
@@ -15647,21 +15683,65 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           (wiAppTier(fw) === appTier)) return fw;
       return wiTierFront(win);
     }
+    function wiIconSrc(icon){
+      icon = String(icon || '');
+      return /^(https?:|data:|blob:|\/)/i.test(icon) || icon.indexOf('/') !== -1 ? icon : 'app-icons/' + icon;
+    }
+    function wiSyncStack(b, e){
+      var tabs = e.tabs || [];
+      var act = tabs.filter(function(t){ return t.active; })[0] || tabs[0];
+      var ordered = act ? [act].concat(tabs.filter(function(t){ return t !== act; })) : [];
+      var sig = ordered.map(function(t){ return tabs.indexOf(t) + '|' + t.icon + '|' + t.title; }).join('~');
+      b.__wiW = 40 + Math.max(0, ordered.length - 1) * 8;
+      b.style.setProperty('--stack-w', b.__wiW + 'px');
+      b.style.setProperty('--stack-open-w', (40 + Math.max(0, ordered.length - 1) * 38) + 'px');
+      if (b.__stackSig === sig) return;
+      b.__stackSig = sig;
+      b.querySelectorAll('img').forEach(function(im){ im.remove(); });
+      ordered.forEach(function(t, i){
+        var img = document.createElement('img');
+        img.className = 'wi-tab-ic';
+        img.alt = ''; img.title = t.title;
+        img.dataset.tab = tabs.indexOf(t);
+        img.style.setProperty('--i', i);
+        img.style.zIndex = ordered.length - i;
+        if (i) img.style.opacity = Math.max(.35, .8 - i * .12);
+        img.src = wiIconSrc(t.icon);
+        img.addEventListener('error', function(){ if (img.src.indexOf('my-pc3.png') === -1) img.src = 'app-icons/my-pc3.png'; });
+        b.insertBefore(img, b.querySelector('.wi-dot'));
+      });
+    }
     function refreshWinIcons(){
       if (!shWinIcons || wiPointerDown) return;
       var want = [];
-      /* the pinned apps icon: first on the dock, always
-         there. hover opens its popup; clicking it does
-         nothing at all */
+      /* the pinned media center icon: first on the dock,
+         always there. it is also the media center
+         window's own dock icon while that is open */
       (function(){
-        var xw = document.getElementById('xrosWindow');
-        want.push({ key: 'pin:apps', icon: 'totl.png', title: 'Apps', win: xw,
-          min: !!(xw && xw.classList.contains('open') && xw.classList.contains('mini')),
-          fn: function(btn){} });
+        var mw = document.getElementById('appwin-mediacenter');
+        want.push({ key: 'pin:mediacenter', icon: WIN_ICONS.mediacenter, title: 'Media Center', win: mw,
+          min: !!(mw && (mw.classList.contains('dock-min') || mw.__shrinking)),
+          fn: function(btn){
+            var win = document.getElementById('appwin-mediacenter');
+            if (!win){ openAppWindow('mediacenter', btn); }
+            else if (win.classList.contains('dock-min')){
+              win.__stackMin = false;
+              win.classList.remove('dock-min'); raiseWin(win); dockGrow(win, btn); winSolo(win);
+            } else if (wiFrontOf(win) !== win){
+              raiseWin(win); focusAppWin(win);
+            } else {
+              win.__stackMin = false;
+              dockShrink(win, btn, function(){ win.classList.add('dock-min'); syncShellWinState(); });
+            }
+            syncShellWinState();
+            refreshWinIcons();
+          } });
       })();
       document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(rw){
         if (!rw.classList.contains('open')) return;
-        want.push({ key: rw.dataset.wiKey || 'roms', icon: 'new-folder.png', title: 'File Explorer', win: rw, min: rw.classList.contains('minimized'), fn: function(btn){
+        var etabs = rw.__explorerTabs && rw.__explorerTabs.length ? rw.__explorerTabs : [{ icon: 'app-icons/my-pc3.png', title: 'Applications', active: true }];
+        var eact = etabs.filter(function(t){ return t.active; })[0] || etabs[0];
+        want.push({ key: rw.dataset.wiKey || 'roms', icon: eact.icon, title: eact.title, win: rw, explorer: true, tabs: etabs, min: rw.classList.contains('minimized'), fn: function(btn){
           if (rw.classList.contains('minimized')){
             rw.classList.remove('minimized'); raiseWin(rw); dockGrow(rw, btn); syncShellWinState();
           } else if (wiFrontOf(rw) !== rw){
@@ -15688,6 +15768,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }});
       }
       document.querySelectorAll('.appwin').forEach(function(win){
+        if (win.id === 'appwin-mediacenter') return;
         var isGame = win.classList.contains('gamewin');
         var key = win.id.replace('appwin-', '');
         var icon = isGame ? 'retroarch.png' : (WIN_ICONS[key] || 'totl.png');
@@ -15730,14 +15811,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.className = 'sh-win-ic';
           b.dataset.wi = e.key;
           var img = document.createElement('img');
-          img.src = e.icon.charAt(0) === '/' ? e.icon : 'app-icons/' + e.icon; img.alt = '';
+          img.src = wiIconSrc(e.icon); img.alt = '';
           b.appendChild(img);
-          b.addEventListener('click', function(){ if (b.__pin) return; if (b.__fn) b.__fn(b); });
-          if (e.key === 'pin:apps'){
-            b.innerHTML = '<svg viewBox="0 0 40 40"><g transform="translate(4 4) scale(.8)"><rect x="7.95" y="7.95" width="5.7" height="5.7" rx="1.6" fill="#fff"/><rect x="17.15" y="7.95" width="5.7" height="5.7" rx="1.6" fill="#fff"/><rect x="26.35" y="7.95" width="5.7" height="5.7" rx="1.6" fill="#fff"/><rect x="7.95" y="17.15" width="5.7" height="5.7" rx="1.6" fill="#fff"/><rect x="17.15" y="17.15" width="5.7" height="5.7" rx="1.6" fill="#fff"/><rect x="26.35" y="17.15" width="5.7" height="5.7" rx="1.6" fill="#fff"/><rect x="7.95" y="26.35" width="5.7" height="5.7" rx="1.6" fill="#fff"/><rect x="17.15" y="26.35" width="5.7" height="5.7" rx="1.6" fill="#fff"/><rect x="26.35" y="26.35" width="5.7" height="5.7" rx="1.6" fill="#fff"/></g></svg>';
-            b.addEventListener('mouseenter', function(){ pinPopShow(b); });
-          }
-          if (e.key === 'pin:apps') b.__pin = true;
+          b.addEventListener('click', function(ev){
+            var ti = ev.target && ev.target.classList && ev.target.classList.contains('wi-tab-ic') ? ev.target : null;
+            if (ti && b.__explorerWin && b.__explorerWin.__switchExplorerTab){
+              var rw2 = b.__explorerWin;
+              rw2.__switchExplorerTab(parseInt(ti.dataset.tab, 10) || 0);
+              if (rw2.classList.contains('minimized')){ rw2.classList.remove('minimized'); dockGrow(rw2, b); }
+              raiseWin(rw2); syncShellWinState(); refreshWinIcons();
+              return;
+            }
+            if (b.__fn) b.__fn(b);
+          });
           b.__fresh = 1;
           var dot = document.createElement('span');
           dot.className = 'wi-dot';
@@ -15748,7 +15834,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
              the new icon grows in where it was: the
              fade out played in reverse. the pinned
              apps icon is just there, no grow */
-          if (e.key !== 'pin:apps'){
+          if (e.key !== 'pin:mediacenter'){
             b.style.opacity = '0';
             b.style.width = '0px';
             b.style.paddingLeft = '0px';
@@ -15778,7 +15864,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         b.classList.toggle('unf', false);
         b.classList.toggle('min', !!e.min);
-        b.classList.toggle('explorer-ic', e.icon === 'new-folder.png');
+        b.classList.toggle('explorer-ic', !!e.explorer);
+        b.__explorerWin = e.explorer ? e.win : null;
+        if (e.explorer) wiSyncStack(b, e);
+        else {
+          b.__wiW = 40;
+          var im0 = b.querySelector('img');
+          if (im0 && im0.getAttribute('src') !== wiIconSrc(e.icon)) im0.src = wiIconSrc(e.icon);
+        }
       });
       /* dock icons keep the order they arrived in: a window that
          opens later joins on the right of the ones already there,
@@ -15787,9 +15880,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       want.forEach(function(e){ wanted[e.key] = true; });
       wiOrderArr = wiOrderArr.filter(function(k){ return wanted[k]; });
       want.forEach(function(e){ if (wiOrderArr.indexOf(e.key) === -1) wiOrderArr.push(e.key); });
-      /* the pinned apps icon always leads the row */
-      var pinIx = wiOrderArr.indexOf('pin:apps');
-      if (pinIx > 0){ wiOrderArr.splice(pinIx, 1); wiOrderArr.unshift('pin:apps'); }
+      /* the pinned icon always leads the row */
+      var pinIx = wiOrderArr.indexOf('pin:mediacenter');
+      if (pinIx > 0){ wiOrderArr.splice(pinIx, 1); wiOrderArr.unshift('pin:mediacenter'); }
       /* only the relative order of the live icons matters,
          and a fading icon keeps its slot while it collapses
          so its neighbours glide in behind it */
@@ -15831,8 +15924,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function wiRowWidth(){
       var w = 0;
       for (var i = 0; i < shWinIcons.children.length; i++){
-        if (wiMode && shWinIcons.children[i].classList.contains('explorer-ic')) continue;
-        w += 48;
+        w += (shWinIcons.children[i].__wiW || 40) + 8;
       }
       return w ? w - 8 : 0;
     }
@@ -16032,7 +16124,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (e.data && e.data.totlAppOpen){
         if (window.__pinPopHide) window.__pinPopHide();
         if (e.data.totlAppOpen === 'developer'){ var db = document.getElementById('ab-developer'); if (db) db.click(); }
-        else openAppWindow(e.data.totlAppOpen, document.querySelector('#shWinIcons [data-wi="pin:apps"]'));
+        else openAppWindow(e.data.totlAppOpen, null);
       }
       if (e.data && e.data.totlGameLaunch){
         openGameWindow(e.data.totlGameLaunch, e.data.totlGameTitle);
@@ -16046,4 +16138,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1137 -->
+<!-- deploy retrigger 1119-1138 -->
