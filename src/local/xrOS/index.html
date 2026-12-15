@@ -7416,7 +7416,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1147</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1148</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13334,6 +13334,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var instances = [];
     var activeInst = null;
     var seq = 0;
+    var pendingTab = null;
     function wireExplorer(win, key){
       win.dataset.wiKey = key;
       /* no sidebar toggle any more: the sidebar stays hidden */
@@ -13734,13 +13735,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         if (win.classList.contains('open')) return;
         win.classList.add('side-off');
-        if (dashAway) resetDash();
+        if (dashAway && !pendingTab) resetDash();
         win.classList.add('open');
         tabs = [{ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false }];
         activeTab = 0;
         cur = { path: '', name: 'Applications' };
         backStack = []; fwdStack = [];
         tabDash = ''; tabIcon = ''; tabAppName = ''; dashAway = false;
+        /* a window spawned for an app loads that app and
+           nothing else, no dashboard flash before it */
+        if (pendingTab){
+          tabDash = pendingTab.url; tabAppName = pendingTab.name || '';
+          tabIcon = pendingTab.icon || faviconFor(pendingTab.url); dashAway = true;
+          pendingTab = null;
+        }
         pushTitle();
         if (window.shSyncNav) window.shSyncNav();
         load();
@@ -13905,11 +13913,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          icon for it */
       if (pin){
         instances.forEach(function(o){ if (!inst && o.el.dataset.pinKey === pin && o.el.classList.contains('open')) inst = o; });
-        if (!inst){ inst = spawn(); if (inst) inst.el.dataset.pinKey = pin; }
+        if (!inst){ pendingTab = { url: url, name: name, icon: icon }; inst = spawn(); pendingTab = null; if (inst) inst.el.dataset.pinKey = pin; }
       } else {
         inst = (activeInst && activeInst.el.classList.contains('open') && !activeInst.el.dataset.pinKey) ? activeInst : null;
         if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open') && !o.el.dataset.pinKey) inst = o; });
-        if (!inst){ spawn(); inst = activeInst; }
+        if (!inst){ pendingTab = { url: url, name: name, icon: icon }; spawn(); pendingTab = null; inst = activeInst; }
       }
       if (!inst) return;
       activeInst = inst;
@@ -16207,4 +16215,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1147 -->
+<!-- deploy retrigger 1119-1148 -->
