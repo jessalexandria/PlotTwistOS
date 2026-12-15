@@ -2,10 +2,6 @@ const electron = require('electron')
 // Module to control application life.
 const app = electron.app
 app.setName('Plot Twist OS')
-// chromium's own native errors (a dead hyperbeam webrtc session
-// prints an srtp failure every few seconds) stay out of the
-// terminal; the app's own logging is untouched
-app.commandLine.appendSwitch('log-level', '3')
 // Module to create native browser window.
 const BrowserWindow = electron.BrowserWindow
 
