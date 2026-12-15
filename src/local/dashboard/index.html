@@ -6,6 +6,8 @@
 <title>Dashboard</title>
 <link rel="icon" href="/favicon.ico">
 <style>
+  /* every size is vw, so the page is the same picture
+     at any window size, mini or full screen */
   *{ box-sizing:border-box; margin:0; padding:0; }
   html,body{ min-height:100%; }
   body{
@@ -17,51 +19,41 @@
      that leaves the sky alone at the top and settles to
      near black where the rows live */
   .wash{ position:fixed; inset:0; pointer-events:none;
-    background:linear-gradient(180deg, rgba(4,6,16,.18) 0, rgba(4,6,16,.38) 34vh, rgba(4,5,12,.86) 68vh, #05060d 100%); }
-  main{ position:relative; max-width:1560px; margin:0 auto; padding:26px 3.4vw 72px; }
-  header{ display:flex; align-items:center; gap:14px; }
-  .me{ width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.75); }
+    background:linear-gradient(180deg, rgba(4,6,16,.18) 0, rgba(4,6,16,.38) 21.250vw, rgba(4,5,12,.86) 42.500vw, #05060d 100%); }
+  main{ position:relative; padding:1.806vw 3.4vw 5.000vw; }
+  header{ display:flex; align-items:center; gap:0.972vw; }
+  .me{ width:3.056vw; height:3.056vw; border-radius:50%; object-fit:cover; border:0.139vw solid rgba(255,255,255,.75); }
   .who{ line-height:1.15; }
-  .who b{ display:block; font-size:16px; font-weight:600; letter-spacing:.1px; }
-  .who span{ font-size:12.5px; color:rgba(255,255,255,.68); }
+  .who b{ display:block; font-size:1.111vw; font-weight:600; letter-spacing:0.007vw; }
+  .who span{ font-size:0.868vw; color:rgba(255,255,255,.68); }
   .clock{ margin-left:auto; text-align:right; line-height:1.1; }
-  .clock b{ display:block; font-size:22px; font-weight:300; letter-spacing:.4px; }
-  .clock span{ font-size:12.5px; color:rgba(255,255,255,.68); }
-  h1{ margin:7.5vh 0 6px; font-size:clamp(38px, 5.2vw, 72px); font-weight:200; letter-spacing:-1.5px; text-shadow:0 2px 30px rgba(0,0,0,.55); }
-  .sub{ font-size:16px; color:rgba(255,255,255,.76); font-weight:300; margin-bottom:5vh; }
-  section{ margin-top:38px; }
-  h2{ font-size:19px; font-weight:600; letter-spacing:.1px; margin-bottom:14px; }
-  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(148px, 1fr)); gap:10px; }
+  .clock b{ display:block; font-size:1.528vw; font-weight:300; letter-spacing:0.028vw; }
+  .clock span{ font-size:0.868vw; color:rgba(255,255,255,.68); }
+  h1{ margin:4.688vw 0 0.417vw; font-size:5vw; font-weight:200; letter-spacing:-0.104vw; text-shadow:0 0.139vw 2.083vw rgba(0,0,0,.55); }
+  .sub{ font-size:1.111vw; color:rgba(255,255,255,.76); font-weight:300; margin-bottom:3.125vw; }
+  section{ margin-top:2.639vw; }
+  h2{ font-size:1.319vw; font-weight:600; letter-spacing:0.007vw; margin-bottom:0.972vw; }
+  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(10.278vw, 1fr)); gap:0.694vw; }
   .row.hero{ grid-template-columns:2.06fr repeat(4, 1fr); }
   .tile{
-    position:relative; display:block; aspect-ratio:1; border-radius:10px; overflow:hidden;
-    color:#fff; text-decoration:none; outline:2px solid transparent; outline-offset:2px;
+    position:relative; display:block; aspect-ratio:1; border-radius:0.694vw; overflow:hidden;
+    color:#fff; text-decoration:none; outline:0.139vw solid transparent; outline-offset:0.139vw;
     background:linear-gradient(150deg, var(--a), var(--b));
-    box-shadow:0 14px 34px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.22);
+    box-shadow:0 0.972vw 2.361vw rgba(0,0,0,.42), inset 0 0.069vw 0 rgba(255,255,255,.22);
     transition:transform .18s ease, outline-color .18s ease, box-shadow .18s ease;
   }
   .tile.wide{ aspect-ratio:auto; }
   .tile:hover, .tile:focus-visible{ transform:scale(1.045); outline-color:#fff; z-index:2;
-    box-shadow:0 22px 48px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.25); }
+    box-shadow:0 1.528vw 3.333vw rgba(0,0,0,.55), inset 0 0.069vw 0 rgba(255,255,255,.25); }
   .tile img{ position:absolute; left:50%; top:43%; transform:translate(-50%,-50%);
-    width:46%; height:46%; object-fit:contain; filter:drop-shadow(0 8px 16px rgba(0,0,0,.35)); pointer-events:none; }
-  .tile.wide img{ width:120px; height:120px; left:34px; transform:translateY(-50%); }
-  .tile span{ position:absolute; left:14px; right:12px; bottom:12px; font-size:14.5px; font-weight:600;
-    letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:clip; text-shadow:0 1px 8px rgba(0,0,0,.45); }
-  .tile.wide span{ left:178px; bottom:auto; top:50%; transform:translateY(-50%); font-size:30px; font-weight:300; }
-  .tile small{ position:absolute; left:14px; bottom:34px; font-size:11px; font-weight:600;
-    letter-spacing:1.6px; text-transform:uppercase; color:rgba(255,255,255,.72); }
-  footer{ margin-top:56px; font-size:12.5px; color:rgba(255,255,255,.42); }
-  @media (max-width:900px){
-    .row.hero{ grid-template-columns:repeat(2, 1fr); }
-    .tile.wide{ grid-column:span 2; aspect-ratio:2.6; }
-    h1{ margin-top:5vh; }
-  }
-  @media (max-width:560px){
-    .row{ grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); }
-    .tile.wide img{ width:72px; height:72px; left:20px; }
-    .tile.wide span{ left:112px; font-size:22px; }
-  }
+    width:46%; height:46%; object-fit:contain; filter:drop-shadow(0 0.556vw 1.111vw rgba(0,0,0,.35)); pointer-events:none; }
+  .tile.wide img{ width:8.333vw; height:8.333vw; left:2.361vw; transform:translateY(-50%); }
+  .tile span{ position:absolute; left:0.972vw; right:0.833vw; bottom:0.833vw; font-size:1.007vw; font-weight:600;
+    letter-spacing:0.007vw; white-space:nowrap; overflow:hidden; text-overflow:clip; text-shadow:0 0.069vw 0.556vw rgba(0,0,0,.45); }
+  .tile.wide span{ left:12.361vw; bottom:auto; top:50%; transform:translateY(-50%); font-size:2.083vw; font-weight:300; }
+  .tile small{ position:absolute; left:0.972vw; bottom:2.361vw; font-size:0.764vw; font-weight:600;
+    letter-spacing:0.111vw; text-transform:uppercase; color:rgba(255,255,255,.72); }
+  footer{ margin-top:3.889vw; font-size:0.868vw; color:rgba(255,255,255,.42); }
 </style>
 </head>
 <body>
