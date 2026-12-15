@@ -7416,7 +7416,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1146</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1147</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13747,6 +13747,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       inst.open = openRoms;
       function closeRoms(){
+        delete win.dataset.pinKey;
         win.classList.remove('open');
         win.classList.remove('minimized');
         win.classList.remove('full');
@@ -13894,12 +13895,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       inst.open();
       if (freshOpen) requestAnimationFrame(function(){ requestAnimationFrame(function(){ elx.style.opacity = '1'; }); });
       if (window.__refreshWinIcons) window.__refreshWinIcons();
+      return inst;
     }
     window.openRomsWindow = spawn;
-    window.__openExplorerTab = function(url, name, icon){
-      var inst = (activeInst && activeInst.el.classList.contains('open')) ? activeInst : null;
-      if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open')) inst = o; });
-      if (!inst){ spawn(); inst = activeInst; }
+    window.__openExplorerTab = function(url, name, icon, pin){
+      var inst = null;
+      /* a pinned app gets its own high functioning window,
+         owned by its pin, so the dock never grows a second
+         icon for it */
+      if (pin){
+        instances.forEach(function(o){ if (!inst && o.el.dataset.pinKey === pin && o.el.classList.contains('open')) inst = o; });
+        if (!inst){ inst = spawn(); if (inst) inst.el.dataset.pinKey = pin; }
+      } else {
+        inst = (activeInst && activeInst.el.classList.contains('open') && !activeInst.el.dataset.pinKey) ? activeInst : null;
+        if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open') && !o.el.dataset.pinKey) inst = o; });
+        if (!inst){ spawn(); inst = activeInst; }
+      }
       if (!inst) return;
       activeInst = inst;
       inst.el.classList.remove('minimized');
@@ -15300,14 +15311,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
     }
     window.__attachCornerResize = attachCornerResize;
-    function openAppWindow(key, fromBtn){
+    function openAppWindow(key, fromBtn, pin){
       var def = APPS[key];
       if (!def) return;
       popHide();
       /* the totl.us/apps windows are scrapped: every app
          opens as a normal tab in the file explorer */
       if (window.__openExplorerTab){
-        window.__openExplorerTab(def.u, def.t, WIN_ICONS[key] || '');
+        window.__openExplorerTab(def.u, def.t, WIN_ICONS[key] || '', pin ? key : '');
         return;
       }
       var id = 'appwin-' + key;
@@ -15765,11 +15776,24 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       /* the pinned icons lead the dock, always there,
          and open their app as a file explorer tab */
       ['mediacenter', 'youtube'].forEach(function(key){
-        want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: null, min: false,
-          fn: function(btn){ openAppWindow(key, btn); } });
+        var mw = document.querySelector('[data-pin-key="' + key + '"].open');
+        want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
+          min: !!(mw && mw.classList.contains('minimized')),
+          fn: function(btn){
+            var win = document.querySelector('[data-pin-key="' + key + '"].open');
+            if (!win){ openAppWindow(key, btn, true); return; }
+            if (win.classList.contains('minimized')){
+              win.classList.remove('minimized'); raiseWin(win); dockGrow(win, btn);
+            } else if (wiFrontOf(win) !== win){
+              raiseWin(win);
+            } else {
+              dockShrink(win, btn, function(){ win.classList.add('minimized'); syncShellWinState(); });
+            }
+            syncShellWinState(); refreshWinIcons();
+          } });
       });
       document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(rw){
-        if (!rw.classList.contains('open')) return;
+        if (!rw.classList.contains('open') || rw.dataset.pinKey) return;
         var etabs = rw.__explorerTabs && rw.__explorerTabs.length ? rw.__explorerTabs : [{ icon: '/favicon.ico', title: 'Applications', active: true }];
         var eact = etabs.filter(function(t){ return t.active; })[0] || etabs[0];
         want.push({ key: rw.dataset.wiKey || 'roms', icon: eact.icon, title: eact.title, win: rw, explorer: true, tabs: etabs, min: rw.classList.contains('minimized'), fn: function(btn){
@@ -16183,4 +16207,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1146 -->
+<!-- deploy retrigger 1119-1147 -->
