@@ -3420,8 +3420,8 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .roms-clone.open
 body.os-shell.xros-full-open #romsWindow.open:not(.full),
 body.os-shell.xros-full-open .roms-clone.open:not(.full){ scale:.72; }
 /* the close button never shrinks with the window */
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-x,
-body.os-shell.xros-full-open .appwin:not(.full) .aw-x,
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-x, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-module,
+body.os-shell.xros-full-open .appwin:not(.full) .aw-x, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-module,
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #romsWindow.open:not(.full) .aw-x,
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .roms-clone.open:not(.full) .aw-x,
 body.os-shell.xros-full-open #romsWindow.open:not(.full) .aw-x,
@@ -3484,7 +3484,20 @@ body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * 
   cursor:pointer; display:grid; place-items:center; padding:0;
   opacity:0; pointer-events:none; transition:opacity .25s ease, background .2s, scale .38s ease; }
 .aw-x:hover{ background:rgba(255,255,255,.15); }
-.appwin:not(.full) .aw-x{ opacity:1; pointer-events:auto; }
+.appwin:not(.full) .aw-x{ opacity:0; pointer-events:none; }
+/* minis carry the games' liquid glass module too:
+   minimise to the dock, and close */
+.appwin:not(.full) .aw-module{ opacity:1; pointer-events:auto; }
+.aw-mini-module{ position:absolute; top:10px; right:10px; z-index:6; display:flex; align-items:center; gap:2px; padding:4px; border-radius:999px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); transition:opacity .25s ease, scale .38s ease; }
+.aw-mini-module button{ width:34px; height:34px; border-radius:999px; border:0; background:transparent; color:#fff; font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center; padding:0; }
+.aw-mini-module button:hover{ background:rgba(255,255,255,.14); }
+.aw-mini-module .aw-mini-close{ background:rgba(0,0,0,.18); }
+.aw-mini-module .aw-mini-close:hover{ background:rgba(255,255,255,.20); }
+#romsWindow.full .aw-mini-module, .roms-clone.full .aw-mini-module{ opacity:0; pointer-events:none; }
+#romsWindow:not(.full) .aw-x, .roms-clone:not(.full) .aw-x{ opacity:0 !important; pointer-events:none !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) :is(.appwin:not(.full) .aw-module, #romsWindow.open:not(.full) .aw-mini-module, .roms-clone.open:not(.full) .aw-mini-module),
+body.os-shell.xros-full-open :is(.appwin:not(.full) .aw-module, #romsWindow.open:not(.full) .aw-mini-module, .roms-clone.open:not(.full) .aw-mini-module){ scale:1.3889; transform-origin:top right; }
+.aw-module{ transition:opacity .25s ease, scale .38s ease; }
 /* a fullscreen app window behaves like a fullscreen game for the
    dock: it slides down, the bottom trigger summons it back, and
    join stays disabled while xrOS is open behind the app */
@@ -5196,6 +5209,7 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
   </div>
   <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
   <button class="aw-x" title="close">&times;</button>
+  <div class="aw-mini-module"><button class="aw-mini-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-mini-close" title="close">&#10005;</button></div>
 </div>
 <script>
   /* the file explorer dashboard loads with the page, so the
@@ -7454,7 +7468,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1160</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1161</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14034,6 +14048,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (modClose) modClose.addEventListener('click', closeRoms);
       var modMin = win.querySelector('.aw-module .aw-min');
       if (modMin) modMin.addEventListener('click', function(){ setFull(false); });
+      var miniMin = win.querySelector('.aw-mini-min');
+      if (miniMin) miniMin.addEventListener('click', function(){ if (window.__minimizeToDock) window.__minimizeToDock(win); else win.classList.add('minimized'); });
+      var miniClose = win.querySelector('.aw-mini-close');
+      if (miniClose) miniClose.addEventListener('click', closeRoms);
       document.addEventListener('keydown', function(e){
         if (e.key === 'Escape' && activeInst === inst && win.classList.contains('open') && !win.classList.contains('minimized')) closeRoms();
       });
@@ -14043,13 +14061,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          so it cannot also press a tab or a folder */
       win.addEventListener('click', function(e){
         if (!win.__miniPress) return;
-        if (e.target.closest && e.target.closest('.aw-x')) return;
+        if (e.target.closest && e.target.closest('.aw-x, .aw-mini-module')) return;
         e.preventDefault();
         e.stopPropagation();
       }, true);
       win.addEventListener('pointerdown', function(e){
         if (e.button !== 0 || win.classList.contains('full') || win.classList.contains('minimized')) return;
-        if (e.target.closest && e.target.closest('.aw-x, .aw-rz')) return;
+        if (e.target.closest && e.target.closest('.aw-x, .aw-rz, .aw-mini-module')) return;
         win.__miniPress = true;
         var r = win.getBoundingClientRect();
         var dx = e.clientX - r.left, dy = e.clientY - r.top;
@@ -15633,7 +15651,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         function killWin(){ if (win.__closing) return; win.__closing = true; win.style.opacity = '0'; win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); }, 280); }
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
-        win.querySelector('.aw-min').addEventListener('click', function(){ win.classList.remove('full'); syncShellWinState(); });
+        win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ win.classList.remove('full'); syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
         win.addEventListener('pointerdown', function(e){
           if (win.classList.contains('musicwin')) return;
           if (e.target.closest('button') || win.classList.contains('full')) return;
@@ -15722,7 +15740,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.__kill = killWin;
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
-        win.querySelector('.aw-min').addEventListener('click', function(){ win.classList.remove('full'); syncShellWinState(); });
+        win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ win.classList.remove('full'); syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
         win.addEventListener('pointerdown', function(e){
           if (e.target.closest('button') || win.classList.contains('full')) return;
           var r = win.getBoundingClientRect();
@@ -16433,7 +16451,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.querySelector('.gw-back').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-close').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-x').addEventListener('click', function(){ gameQuitAsk(win); });
-        win.querySelector('.aw-min').addEventListener('click', function(){ window.__centerGameMini(win); win.classList.remove('full'); syncShellWinState(); });
+        win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ window.__centerGameMini(win); win.classList.remove('full'); syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
         win.addEventListener('pointerdown', function(e){
           if (e.target.closest('button') || win.classList.contains('full')) return;
           var r = win.getBoundingClientRect();
@@ -16484,4 +16502,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1160 -->
+<!-- deploy retrigger 1119-1161 -->
