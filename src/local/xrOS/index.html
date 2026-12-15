@@ -7480,7 +7480,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1178</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1179</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13389,14 +13389,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
      back out here, or the window stops short at the top
      and left and runs past the margin at the bottom and
      right */
-  window.__boundWindow = function(win, left, top, r){
+  window.__boundWindow = function(win, left, top, r, layout){
     r = r || win.getBoundingClientRect();
     left = Math.max(16, Math.min(Math.max(16, innerWidth - r.width - 16), left));
     top = Math.max(16, Math.min(Math.max(16, innerHeight - r.height - 16), top));
     var tr = getComputedStyle(win).translate;
     var nums = tr === 'none' ? [] : (tr.match(/-?\d*\.?\d+/g) || []).map(Number);
-    win.style.left = (left - (win.offsetWidth - r.width) / 2 - (nums[0] || 0)) + 'px';
-    win.style.top = (top - (win.offsetHeight - r.height) / 2 - (nums[1] || 0)) + 'px';
+    var lw = layout ? layout.width : win.offsetWidth;
+    var lh = layout ? layout.height : win.offsetHeight;
+    win.style.left = (left - (lw - r.width) / 2 - (nums[0] || 0)) + 'px';
+    win.style.top = (top - (lh - r.height) / 2 - (nums[1] || 0)) + 'px';
     return { left: left, top: top };
   };
   /* a window dragged to the margin while shrunk would grow
@@ -13427,8 +13429,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         else win.classList.add(win.classList.contains('appwin') ? 'dock-min' : 'minimized');
       });
       active.style.transform = 'none';
-      var vw = active.offsetWidth * .72, vh = active.offsetHeight * .72;
-      window.__boundWindow(active, innerWidth - 16 - vw, 16, { width: vw, height: vh });
+      /* the size it is travelling to, never the animated
+         size it is passing through: a full screen window
+         measured mid transition is still full screen, and
+         top right computed from that clamps to the left */
+      var ow = parseFloat(active.style.width) || active.offsetWidth;
+      var oh = parseFloat(active.style.height) || active.offsetHeight;
+      var vw = ow * .72, vh = oh * .72;
+      window.__boundWindow(active, innerWidth - 16 - vw, 16, { width: vw, height: vh }, { width: ow, height: oh });
     }
     function restoreRoom(){
       var saved = xrosSaved;
@@ -13446,9 +13454,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)').forEach(function(win){
         if (win.classList.contains('dragging') || skip.indexOf(win) >= 0) return;
-        var r = win.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        window.__boundWindow(win, r.left + r.width / 2 - win.offsetWidth / 2, r.top + r.height / 2 - win.offsetHeight / 2, { width: win.offsetWidth, height: win.offsetHeight });
+        var ow = parseFloat(win.style.width) || win.offsetWidth;
+        var oh = parseFloat(win.style.height) || win.offsetHeight;
+        var il = parseFloat(win.style.left), it = parseFloat(win.style.top);
+        if (isNaN(il) || isNaN(it)){
+          var r = win.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          il = r.left + r.width / 2 - ow / 2; it = r.top + r.height / 2 - oh / 2;
+        }
+        window.__boundWindow(win, il, it, { width: ow, height: oh }, { width: ow, height: oh });
       });
     }
     /* a full screen avatar press animates the windows
@@ -16539,4 +16553,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1178 -->
+<!-- deploy retrigger 1119-1179 -->
