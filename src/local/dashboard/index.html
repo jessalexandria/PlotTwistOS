@@ -6,56 +6,51 @@
 <title>Dashboard</title>
 <link rel="icon" href="/favicon.ico">
 <style>
-  /* every size is vw, so the page is the same picture
-     at any window size, mini or full screen. one dark
-     glass surface over the sky, the icons carry the
-     colour, each tile only glows its own */
+  /* an ipad home screen, but ours: the sky is the
+     wallpaper, one glass widget carries the time, and
+     the apps are just their icons and names on it.
+     every size is vw, the same picture at any window */
   *{ box-sizing:border-box; margin:0; padding:0; }
   html,body{ min-height:100%; }
   body{
     font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#fff;
-    background:#05060d url('/xrOS/sky-bg.jpg') center top / cover no-repeat fixed;
+    background:#070a18 url('/xrOS/sky-bg.jpg') center 18% / cover no-repeat fixed;
     overflow-x:hidden;
   }
   .wash{ position:fixed; inset:0; pointer-events:none;
     background:
-      radial-gradient(70vw 34vw at 82% -6%, rgba(124,58,237,.20), transparent 62%),
-      linear-gradient(180deg, rgba(4,5,13,.34) 0, rgba(4,5,13,.58) 24vw, rgba(4,5,11,.92) 46vw, #04050b 100%); }
-  main{ position:relative; padding:2vw 4vw 5vw; }
-  header{ display:flex; align-items:center; gap:.85vw; }
-  .me{ width:2.7vw; height:2.7vw; border-radius:50%; object-fit:cover; border:.1vw solid rgba(255,255,255,.65); box-shadow:0 .4vw 1.4vw rgba(0,0,0,.45); }
-  .who{ line-height:1.15; }
-  .who b{ display:block; font-size:1.05vw; font-weight:600; letter-spacing:.01vw; }
-  .who span{ font-size:.82vw; color:rgba(255,255,255,.58); }
-  .clock{ margin-left:auto; text-align:right; line-height:1.05; }
-  .clock b{ display:block; font-size:1.7vw; font-weight:200; letter-spacing:.03vw; }
-  .clock span{ font-size:.82vw; color:rgba(255,255,255,.58); }
-  h1{ margin:3vw 0 2.6vw; font-size:3.7vw; font-weight:200; letter-spacing:-.07vw; text-shadow:0 .15vw 2vw rgba(0,0,0,.6); }
-  section{ margin-top:2.2vw; }
-  h2{ display:flex; align-items:center; gap:1vw; font-size:.82vw; font-weight:600; letter-spacing:.22vw; text-transform:uppercase; color:rgba(255,255,255,.52); margin-bottom:.9vw; }
-  h2::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, rgba(255,255,255,.16), transparent); }
-  .row{ display:grid; grid-template-columns:repeat(8, 1fr); gap:.75vw; }
-  .row.hero{ grid-template-columns:2.08fr repeat(4, 1fr); }
-  .tile{
-    position:relative; display:block; aspect-ratio:1; border-radius:1.15vw; overflow:hidden;
-    color:#fff; text-decoration:none;
-    background:linear-gradient(165deg, rgba(255,255,255,.105), rgba(255,255,255,.032) 58%);
-    border:1px solid rgba(255,255,255,.13);
-    box-shadow:0 1vw 2.4vw rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.16);
-    transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+      radial-gradient(76vw 36vw at 84% -8%, rgba(124,58,237,.22), transparent 62%),
+      linear-gradient(180deg, rgba(5,7,18,.16) 0, rgba(5,7,18,.34) 30vw, rgba(4,5,13,.78) 58vw, rgba(4,5,11,.94) 100%); }
+  main{ position:relative; padding:1.7vw 4.2vw 5vw; }
+  header{ display:flex; align-items:center; gap:.7vw; }
+  .me{ width:2.2vw; height:2.2vw; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.6); box-shadow:0 .35vw 1.1vw rgba(0,0,0,.4); }
+  .who b{ font-size:1vw; font-weight:600; letter-spacing:.01vw; text-shadow:0 1px .6vw rgba(0,0,0,.55); }
+  .clock{ margin-left:auto; text-align:right; line-height:1.05; text-shadow:0 1px .6vw rgba(0,0,0,.55); }
+  .clock b{ font-size:1.05vw; font-weight:600; }
+  .clock span{ display:block; font-size:.78vw; color:rgba(255,255,255,.66); }
+  .widget{
+    margin:2vw 0 .4vw; padding:1.7vw 2vw; border-radius:1.7vw;
+    display:flex; align-items:flex-end; gap:2vw;
+    background:linear-gradient(150deg, rgba(255,255,255,.13), rgba(255,255,255,.045) 58%);
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 1.4vw 3.6vw rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.2);
+    backdrop-filter:blur(18px) saturate(1.35); -webkit-backdrop-filter:blur(18px) saturate(1.35);
   }
-  .tile::before{ content:""; position:absolute; inset:0; pointer-events:none; opacity:.5; transition:opacity .2s ease;
-    background:radial-gradient(90% 68% at 50% -12%, var(--a), transparent 68%); }
-  .tile.wide{ aspect-ratio:auto; }
-  .tile:hover, .tile:focus-visible{ transform:translateY(-.22vw) scale(1.025); border-color:rgba(255,255,255,.55); z-index:2;
-    box-shadow:0 1.6vw 3.4vw rgba(0,0,0,.52), inset 0 1px 0 rgba(255,255,255,.22); outline:none; }
-  .tile:hover::before, .tile:focus-visible::before{ opacity:.85; }
-  .tile img{ position:absolute; left:50%; top:42%; transform:translate(-50%,-50%);
-    width:47%; height:47%; object-fit:contain; filter:drop-shadow(0 .55vw 1vw rgba(0,0,0,.42)); pointer-events:none; }
-  .tile.wide img{ width:7.2vw; height:7.2vw; left:2.2vw; top:50%; transform:translateY(-50%); }
-  .tile span{ position:absolute; left:.6vw; right:.6vw; bottom:.85vw; text-align:center; font-size:.92vw; font-weight:500;
-    color:rgba(255,255,255,.92); white-space:nowrap; overflow:hidden; text-overflow:clip; text-shadow:0 1px .5vw rgba(0,0,0,.5); }
-  .tile.wide span{ left:11vw; right:1vw; bottom:auto; top:50%; transform:translateY(-50%); text-align:left; font-size:2vw; font-weight:200; letter-spacing:-.02vw; }
+  h1{ font-size:3.5vw; font-weight:200; letter-spacing:-.07vw; line-height:1; }
+  .widget .date{ margin-left:auto; text-align:right; font-size:1vw; color:rgba(255,255,255,.72); font-weight:300; }
+  .widget .date b{ display:block; font-size:2.5vw; font-weight:200; color:#fff; line-height:1; margin-bottom:.3vw; }
+  section{ margin-top:2.1vw; }
+  h2{ font-size:.8vw; font-weight:600; letter-spacing:.22vw; text-transform:uppercase; color:rgba(255,255,255,.56); margin:0 0 1vw .3vw; text-shadow:0 1px .6vw rgba(0,0,0,.6); }
+  .row{ display:grid; grid-template-columns:repeat(8, 1fr); gap:1.35vw .6vw; }
+  .tile{ display:flex; flex-direction:column; align-items:center; gap:.62vw; color:#fff; text-decoration:none; outline:none; }
+  .tile img{
+    width:6vw; height:6vw; object-fit:contain; pointer-events:none;
+    filter:drop-shadow(0 .7vw 1.15vw rgba(0,0,0,.46));
+    transition:transform .2s ease, filter .2s ease;
+  }
+  .tile:hover img, .tile:focus-visible img{ transform:translateY(-.28vw) scale(1.07); filter:drop-shadow(0 1.1vw 1.6vw rgba(0,0,0,.55)); }
+  .tile span{ font-size:.9vw; font-weight:500; color:rgba(255,255,255,.94); text-align:center; white-space:nowrap;
+    text-shadow:0 1px .55vw rgba(0,0,0,.78), 0 0 1.2vw rgba(0,0,0,.35); }
 
 </style>
 </head>
@@ -65,29 +60,20 @@
   <header>
     <img class="me" src="/xrOS/sh-avatar.jpg" alt="">
     <div class="who"><b>totl</b></div>
-    <div class="clock"><b id="time"></b><span id="date"></span></div>
   </header>
-  <h1 id="greeting">Hello</h1>
+  <div class="widget"><h1 id="greeting">Hello</h1><div class="date"><b id="bigtime"></b><span id="bigdate"></span></div></div>
   <div id="rows"></div>
 </main>
 <script>
   var I = '/xrOS/app-icons/';
   var ROWS = [
-    ['Jump back in', 'hero', [
-      ['YouTube', 'https://www.youtube.com/', I + 'youtube.png', '#e62117', '#7d0d08', 'wide'],
-      ['Discord', 'https://discord.com/app', I + 'discord.png', '#5865f2', '#2b3178'],
-      ['Instagram', 'https://www.instagram.com/', I + 'instagram.png', '#c13584', '#5d1a63'],
-      ['Shared Browser', 'https://totl.us/apps/social-browser', '/img/appIcon1.png', '#3d4bdb', '#171d63'],
-      ['Mini Games', 'https://totl.us/apps/mini-games', '/img/appIcon3.png', '#0d9b76', '#064a3c']
-    ]],
     ['Applications', '', [
       ['Shared Browser', 'https://totl.us/apps/social-browser', '/img/appIcon1.png', '#3d4bdb', '#171d63'],
-      ['Mini Games', 'https://totl.us/apps/mini-games', '/img/appIcon3.png', '#0d9b76', '#064a3c'],
       ['Media Center', 'https://totl.us/apps/media-center/', '/img/appIcon2.png', '#7b2ff2', '#33105f'],
-      ['Music Player', 'https://totl.us/apps/music-player', I + 'media.png', '#d63d8c', '#5c1238'],
-      ['Live TV', 'https://totl.us/apps/live-tv/guide/?v=9', I + 'tv.png', '#1477c9', '#0a3559'],
       ['Console', '/console/', I + 'console.png', '#1c1c22', '#08080c'],
-      ['xrOS', 'https://totl.us/xrOS/', I + 'totl.png', '#23232e', '#0b0b12']
+      ['Mini Games', 'https://totl.us/apps/mini-games', '/img/appIcon3.png', '#0d9b76', '#064a3c'],
+      ['Music Player', 'https://totl.us/apps/music-player', I + 'media.png', '#d63d8c', '#5c1238'],
+      ['Live TV', 'https://totl.us/apps/live-tv/guide/?v=9', I + 'tv.png', '#1477c9', '#0a3559']
     ]],
     ['Social', '', [
       ['Instagram', 'https://www.instagram.com/', I + 'instagram.png', '#c13584', '#5d1a63'],
@@ -101,8 +87,8 @@
     ['Watch and listen', '', [
       ['YouTube', 'https://www.youtube.com/', I + 'youtube.png', '#e62117', '#7d0d08'],
       ['Spotify', 'https://open.spotify.com/', I + 'spotify.png', '#159a48', '#063d1e'],
-      ['Twitch', 'https://www.twitch.tv/', 'https://www.twitch.tv/favicon.ico', '#9146ff', '#3c1473'],
-      ['Netflix', 'https://www.netflix.com/', 'https://www.netflix.com/favicon.ico', '#3a0a0e', '#120304'],
+      ['Twitch', 'https://www.twitch.tv/', 'https://www.google.com/s2/favicons?domain=twitch.tv&sz=128', '#9146ff', '#3c1473'],
+      ['Netflix', 'https://www.netflix.com/', 'https://www.google.com/s2/favicons?domain=netflix.com&sz=128', '#3a0a0e', '#120304'],
       ['Steam', 'https://store.steampowered.com/', I + 'steam.png', '#2a475e', '#101b27'],
       ['Roblox', 'https://www.roblox.com/', I + 'roblox.png', '#3c3f45', '#141518']
     ]],
@@ -111,10 +97,10 @@
       ['Claude', 'https://claude.ai/', I + 'claude.png', '#c96f4a', '#63311d'],
       ['GitHub', 'https://github.com/', I + 'github.png', '#333a45', '#0d1117'],
       ['VS Code', 'https://vscode.dev/', I + 'vscode.png', '#1f7fd1', '#0d3d68'],
-      ['Reddit', 'https://www.reddit.com/', 'https://www.reddit.com/favicon.ico', '#d63d0c', '#631c05'],
-      ['Amazon', 'https://www.amazon.com/', 'https://www.amazon.com/favicon.ico', '#37475a', '#131921'],
-      ['Gmail', 'https://mail.google.com/', 'https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico', '#b83a30', '#571a15'],
-      ['Wikipedia', 'https://en.wikipedia.org/', 'https://en.wikipedia.org/favicon.ico', '#4a4f57', '#191b1f']
+      ['Reddit', 'https://www.reddit.com/', 'https://www.google.com/s2/favicons?domain=reddit.com&sz=128', '#d63d0c', '#631c05'],
+      ['Amazon', 'https://www.amazon.com/', 'https://www.google.com/s2/favicons?domain=amazon.com&sz=128', '#37475a', '#131921'],
+      ['Gmail', 'https://mail.google.com/', 'https://www.google.com/s2/favicons?domain=mail.google.com&sz=128', '#b83a30', '#571a15'],
+      ['Wikipedia', 'https://en.wikipedia.org/', 'https://www.google.com/s2/favicons?domain=wikipedia.org&sz=128', '#4a4f57', '#191b1f']
     ]]
   ];
   var rows = document.getElementById('rows');
@@ -138,10 +124,10 @@
     var n = new Date(), h = n.getHours();
     document.getElementById('greeting').textContent =
       h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    document.getElementById('time').textContent =
-      String(h).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+    var time = String(h).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
     var d = n.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-    document.getElementById('date').textContent = d;
+    document.getElementById('bigtime').textContent = time;
+    document.getElementById('bigdate').textContent = d;
   }
   tick(); setInterval(tick, 20000);
 </script>
