@@ -3294,10 +3294,6 @@ body.rz-on{ user-select:none !important; -webkit-user-select:none !important; }
 .aw-rz-sw{ left:0; bottom:0; }
 .aw-rz-se{ right:0; bottom:0; }
 .appwin.full .aw-rz, #romsWindow.full .aw-rz, .roms-clone.full .aw-rz{ display:none; }
-#romsWindow .uni-dots, .roms-clone .uni-dots{ position:relative; z-index:5; }
-#romsWindow .uni-dots .d1, .roms-clone .uni-dots .d1{ background:#f2cf6b; }
-#romsWindow .uni-dots .d2, .roms-clone .uni-dots .d2{ background:#63c96d; }
-#romsWindow .uni-dots .d3, .roms-clone .uni-dots .d3{ background:#f26d6d; }
 body.os-shell.ps-minimized .sh-nav{ opacity:1; visibility:visible; }
 body.ps-avatars:not(.profile-done) .sh-nav{ display:none !important; }
 .sh-nav-btn{ width:38px; height:38px; flex:none; cursor:pointer; display:grid; place-items:center; padding:0; color:#fff; background:none; border:0; }
@@ -3695,7 +3691,7 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; transition:opacity .28s ease, translate var(--wallet-motion);
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion);
   transform:translate(-50%,-50%); width:min(680px, 92vw); height:min(500px, calc(100vh - 2.5vw - 102px));
   border-radius:16px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #1d1d20, #141416);
@@ -3706,10 +3702,12 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
    sits on the desktop, just hidden behind it; it comes back as it
    was when xrOS minimizes */
 #romsWindow.minimized, .roms-clone.minimized{ display:none; }
-#romsWindow.full, .roms-clone.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
+/* maximised exactly like an app window: the 16px black
+   margin all round, the mini geometry left inline under
+   it so shrinking back lands on the same spot */
+#romsWindow.full, .roms-clone.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 32px) !important; border:0 !important; border-radius:16px !important; transform:none; }
 #romsWindow.anim, .roms-clone.anim{ transition:left .38s ease, top .38s ease, width .38s ease, height .38s ease, transform .38s ease; }
 #romsWindow.dragging, .roms-clone.dragging{ transition:none; }
-html.is-zinc #romsWindow.full, html.is-zinc .roms-clone.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 .roms-head{ height:40px; flex:none; display:flex; align-items:center; gap:10px;
   padding:0 12px 0 8px; cursor:grab; user-select:none; }
 .roms-body{ flex:1; min-height:0; display:flex; }
@@ -3756,6 +3754,53 @@ html.is-zinc #romsWindow.full, html.is-zinc .roms-clone.full{ left:0; top:0; wid
 .roms-tab-add{ width:26px; height:26px; flex:none; border-radius:50%; border:0; background:rgba(255,255,255,.09); color:#fff; font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center; margin-right:8px; }
 .roms-tab-add:hover{ background:rgba(255,255,255,.2); }
 .roms-msg{ padding:18px 10px; color:rgba(255,255,255,.5); font-size:13px; grid-column:1 / -1; }
+/* the file explorer is an app window now, not a finder
+   window: no red yellow green dots, no sidebar toggle.
+   the mini drags from anywhere, resizes from its corners
+   and carries the shared liquid glass x, a click opens
+   it full screen, and full screen carries the tab bar
+   with back and forward all the way left, the tabs
+   stretched across the bar and the shared minimise and
+   close module at the far right. in the mini the tab bar
+   shrinks and everything in it fades away except the
+   open tabs' own icons, left to right */
+#romsWindow, .roms-clone{ -webkit-user-select:none; user-select:none; }
+#romsWindow:not(.full), .roms-clone:not(.full){ cursor:grab; }
+#romsWindow:not(.full) .roms-dash, .roms-clone:not(.full) .roms-dash{ pointer-events:none; }
+body.win-resizing #romsWindow, body.win-resizing .roms-clone{ transition:none !important; }
+/* full screen beside the wallet it takes the app
+   windows' width instead of sliding off the left edge;
+   it is a dom window, so its bar and inner window
+   simply reflow into the narrower span */
+body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full{ translate:none; width:calc(100vw - var(--wallet-w, 0px) - 16px) !important; }
+body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .28s ease, left .38s ease, top .38s ease, width var(--wallet-motion), height .38s ease, translate var(--wallet-motion); }
+#romsWindow .roms-head, .roms-clone .roms-head{ height:58px; padding:7px 10px 7px 6px; gap:8px; cursor:default; transition:height .38s ease, padding .38s ease, gap .38s ease; }
+#romsWindow:not(.full) .roms-head, .roms-clone:not(.full) .roms-head{ height:38px; padding:4px 8px; gap:0; cursor:grab; }
+.roms-nav{ flex:none; width:74px; overflow:hidden; transition:width .38s ease, opacity .25s ease, visibility .38s; }
+#romsWindow .roms-nav .sh-nav-btn, .roms-clone .roms-nav .sh-nav-btn{ height:36px; flex:none; opacity:.22; transition:opacity .25s ease; }
+#romsWindow .roms-nav .sh-nav-btn:not(:disabled), .roms-clone .roms-nav .sh-nav-btn:not(:disabled){ opacity:.65; }
+#romsWindow .roms-nav .sh-nav-btn:not(:disabled):hover, .roms-clone .roms-nav .sh-nav-btn:not(:disabled):hover{ opacity:.95; }
+#romsWindow .roms-tabs, .roms-clone .roms-tabs{ flex:1 1 auto; width:auto; margin:0; transition:background .3s ease, padding .38s ease; }
+.roms-tab{ display:flex; align-items:center; justify-content:center; gap:7px; min-width:0; padding:6px 12px; transition:padding .38s ease, gap .38s ease; }
+.roms-tab-ic{ width:18px; height:18px; flex:none; object-fit:contain; pointer-events:none; }
+.roms-tab-label{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:opacity .22s ease; }
+.roms-tab-add{ margin:0; overflow:hidden; transition:width .38s ease, opacity .25s ease, visibility .38s; }
+/* the shared module sits in the tab bar itself, at its
+   far right, instead of floating over the window */
+#romsWindow .aw-module, .roms-clone .aw-module{ position:relative; top:auto; right:auto; flex:none; width:80px; overflow:hidden; transition:opacity .25s ease, width .38s ease, padding .38s ease, visibility .38s; }
+#romsWindow.full .aw-module, .roms-clone.full .aw-module{ opacity:1; pointer-events:auto; }
+#romsWindow .aw-x, .roms-clone .aw-x{ top:2px; right:8px; }
+#romsWindow:not(.full) .aw-x, .roms-clone:not(.full) .aw-x{ opacity:1; pointer-events:auto; }
+#romsWindow:not(.full) .roms-nav, .roms-clone:not(.full) .roms-nav,
+#romsWindow:not(.full) .roms-tab-add, .roms-clone:not(.full) .roms-tab-add,
+#romsWindow:not(.full) .aw-module, .roms-clone:not(.full) .aw-module{ width:0; opacity:0; visibility:hidden; pointer-events:none; }
+#romsWindow:not(.full) .aw-module, .roms-clone:not(.full) .aw-module{ padding-left:0; padding-right:0; border-color:transparent; }
+.roms-nav, .roms-tab-add{ min-width:0; }
+#romsWindow:not(.full) .roms-tab-add, .roms-clone:not(.full) .roms-tab-add{ padding-left:0; padding-right:0; }
+#romsWindow:not(.full) .roms-tabs, .roms-clone:not(.full) .roms-tabs{ background:transparent; padding:0 44px 0 0; }
+#romsWindow:not(.full) .roms-tab, .roms-clone:not(.full) .roms-tab{ flex:0 0 30px; padding:3px 0; gap:0; border-color:transparent; background:none; background-image:none !important; }
+#romsWindow:not(.full) .roms-tab-label, .roms-clone:not(.full) .roms-tab-label{ opacity:0; width:0; }
+#romsWindow:not(.full) .roms-tab-glass, .roms-clone:not(.full) .roms-tab-glass{ opacity:0 !important; }
 .uni-head{ height:40px; flex:none; display:flex; align-items:center; gap:10px;
   padding:0 12px; cursor:grab; user-select:none; }
 .uni-head .uni-q{ font-size:13px; font-weight:300; color:rgba(255,255,255,.55);
@@ -5072,17 +5117,13 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
 
 <div id="romsWindow">
   <div class="roms-head" id="romsHead">
-        <button class="roms-side-btn" title="toggle sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M9.5 5v14"/><rect x="3" y="5" width="6.5" height="14" rx="2.5" fill="currentColor" stroke="none" opacity=".45"/></svg></button>
-    <div class="roms-nav"><button id="shBackBtn" class="sh-nav-btn" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button id="shFwdBtn" class="sh-nav-btn" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
+    <div class="roms-nav"><button class="sh-nav-btn roms-back" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button class="sh-nav-btn roms-fwd" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
 
     <div class="roms-tabs"></div><button class="roms-tab-add" title="new tab">+</button>
-    <div class="uni-dots">
-      <button class="d1" id="romsMini" title="mini"></button>
-      <button class="d2" id="romsFull" title="fullscreen"></button>
-      <button class="d3" id="romsClose" title="close"></button>
-    </div>
+    <div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
   </div>
   <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
+  <button class="aw-x" title="close">&times;</button>
 </div>
 <script>
   /* the file explorer dashboard loads with the page, so the
@@ -7328,7 +7369,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1130</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1131</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -12516,7 +12557,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   function showProfiles(){
     /* a maximised game or app window takes the press first: the
        avatar button puts the topmost one away as a mini window */
-    var fulls = document.querySelectorAll('.appwin.full');
+    var fulls = document.querySelectorAll('.appwin.full, #romsWindow.full.open:not(.minimized), .roms-clone.full.open:not(.minimized)');
     if (fulls.length){
       var top = fulls[0];
       fulls.forEach(function(w){ if ((parseInt(w.style.zIndex, 10) || 0) >= (parseInt(top.style.zIndex, 10) || 0)) top = w; });
@@ -13248,14 +13289,38 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var seq = 0;
     function wireExplorer(win, key){
       win.dataset.wiKey = key;
+      /* no sidebar toggle any more: the sidebar stays hidden */
+      win.classList.add('side-off');
       if (window.__attachCornerResize) window.__attachCornerResize(win);
       var listEl = win.querySelector('.roms-list');
       var mainEl = win.querySelector('.roms-main');
       var dashEl = win.querySelector('.roms-dash');
       var dashAway = false;
+      /* the active tab's dashboard app, if it opened one:
+         the address it opened, and the app's own icon and
+         name taken from the tile that was clicked, so the
+         mini tab bar shows the real app and never a stand in */
+      var tabDash = '', tabIcon = '', tabAppName = '';
+      function faviconFor(url){
+        try { return new URL(url).origin + '/favicon.ico'; } catch (e){ return ''; }
+      }
+      function dashIconFor(a, url){
+        var img = a.querySelector ? a.querySelector('img') : null;
+        if (img && (img.currentSrc || img.src)) return img.currentSrc || img.src;
+        var els = [a];
+        if (a.querySelectorAll) a.querySelectorAll('*').forEach(function(el){ if (els.length < 14) els.push(el); });
+        for (var i = 0; i < els.length; i++){
+          var bg = '';
+          try { bg = els[i].ownerDocument.defaultView.getComputedStyle(els[i]).backgroundImage || ''; } catch (e){}
+          var m = /url\(["']?([^"')]+)["']?\)/.exec(bg);
+          if (m && m[1] && m[1].indexOf('gradient') === -1) return m[1];
+        }
+        return faviconFor(url);
+      }
       function resetDash(){
         if (!dashEl) return;
         dashAway = false;
+        tabDash = ''; tabIcon = ''; tabAppName = '';
         dashEl.removeAttribute('src');
         dashEl.src = '/dashboard/';
       }
@@ -13268,7 +13333,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           dashAway = false;
           /* every dashboard app opens in this inner window,
              never a new tab or window */
-          try { dashEl.contentWindow.open = function(url){ if (url) dashEl.src = url; return null; }; } catch (e){}
+          try { dashEl.contentWindow.open = function(url){ if (url){ tabDash = String(url); tabIcon = faviconFor(tabDash); tabAppName = ''; dashEl.src = url; renderTabs(); } return null; }; } catch (e){}
           doc.querySelectorAll('a[target]').forEach(function(a){ a.removeAttribute('target'); });
           if (!doc.getElementById('ptDashPad')){
             var st = doc.createElement('style');
@@ -13283,13 +13348,21 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             if (!a || !/^https?:/i.test(a.href)) return;
             e.preventDefault();
             e.stopPropagation();
+            /* the tab takes the clicked app's own icon and
+               name before the inner window goes there */
+            tabDash = a.href;
+            tabIcon = dashIconFor(a, a.href);
+            var tileImg = a.querySelector ? a.querySelector('img') : null;
+            tabAppName = (a.textContent || '').replace(/\s+/g, ' ').trim() || a.title || (tileImg && tileImg.alt) || '';
             dashEl.src = a.href;
+            renderTabs();
           }, true);
           doc.addEventListener('submit', function(e){
             if (e.target) e.target.removeAttribute('target');
           }, true);
         }
         if (window.shSyncNav) window.shSyncNav();
+        syncNavButtons();
       }
       if (dashEl){
         dashEl.addEventListener('load', wireDash);
@@ -13347,10 +13420,47 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (window.shPushTitle) window.shPushTitle(t, addrFor(path), '');
       }
       var glassLive = false;
+      function tabState(){
+        return { cur: cur, backStack: backStack, fwdStack: fwdStack,
+          dash: tabDash, icon: tabIcon, appName: tabAppName, dashAway: dashAway };
+      }
+      function iconForTab(tb){
+        if (tb.cur.path) return 'app-icons/new-folder.png';
+        return tb.icon || 'app-icons/my-pc3.png';
+      }
+      function labelForTab(tb){
+        if (!tb.cur.path && tb.appName) return tb.appName;
+        return titleFor(tb.cur.path);
+      }
+      function positionGlass(){
+        if (!tabsEl) return;
+        var glass = tabsEl.querySelector('.roms-tab-glass');
+        var on = tabsEl.querySelector('.roms-tab.on');
+        if (!glass || !on) return;
+        if (!glassLive){
+          glass.style.transition = 'none';
+          glass.style.left = on.offsetLeft + 'px';
+          glass.style.width = on.offsetWidth + 'px';
+          glass.style.opacity = '1';
+          requestAnimationFrame(function(){ glass.style.transition = ''; });
+          glassLive = true;
+        } else {
+          glass.style.left = on.offsetLeft + 'px';
+          glass.style.width = on.offsetWidth + 'px';
+          glass.style.opacity = '1';
+        }
+      }
+      /* the bar itself animates between the mini and full
+         shapes, so the glass is re seated as it settles
+         instead of being measured once mid flight */
+      function scheduleGlass(){
+        [60, 220, 430, 800].forEach(function(ms){ setTimeout(positionGlass, ms); });
+      }
+      win.addEventListener('transitionend', function(e){
+        if (e.target === win && (e.propertyName === 'width' || e.propertyName === 'height')) positionGlass();
+      });
       function renderTabs(){
         if (!tabsEl) return;
-        tabsEl.style.setProperty('--tabn', tabs.length);
-        var oldW = tabsEl.offsetWidth;
         var glass = tabsEl.querySelector('.roms-tab-glass');
         if (!glass){
           glass = document.createElement('div');
@@ -13360,48 +13470,35 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         tabsEl.querySelectorAll('.roms-tab').forEach(function(t){ t.remove(); });
         tabs.forEach(function(tb, i){
-          var live = i === activeTab ? cur : tb.cur;
+          var live = i === activeTab ? tabState() : tb;
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'roms-tab' + (i === activeTab ? ' on' : '');
           b.setAttribute('data-tab', i);
-          b.textContent = titleFor(live.path);
+          b.title = labelForTab(live);
+          var ic = document.createElement('img');
+          ic.className = 'roms-tab-ic';
+          ic.alt = '';
+          ic.src = iconForTab(live);
+          ic.addEventListener('error', function(){
+            if (ic.src.indexOf('my-pc3.png') === -1) ic.src = 'app-icons/my-pc3.png';
+          });
+          var lab = document.createElement('span');
+          lab.className = 'roms-tab-label';
+          lab.textContent = labelForTab(live);
+          b.appendChild(ic);
+          b.appendChild(lab);
           tabsEl.appendChild(b);
         });
-        var on = tabsEl.querySelector('.roms-tab.on');
-        if (on){
-          if (!glassLive){
-            glass.style.transition = 'none';
-            glass.style.left = on.offsetLeft + 'px';
-            glass.style.width = on.offsetWidth + 'px';
-            glass.style.opacity = '1';
-            requestAnimationFrame(function(){ glass.style.transition = ''; });
-            glassLive = true;
-          } else {
-            glass.style.left = on.offsetLeft + 'px';
-            glass.style.width = on.offsetWidth + 'px';
-            glass.style.opacity = '1';
-          }
-        }
-        /* the track itself resizes smoothly when the
-           tab count changes its natural width */
-        tabsEl.style.transition = 'none';
-        tabsEl.style.width = '';
-        var natural = tabsEl.offsetWidth;
-        if (oldW && Math.abs(natural - oldW) > 2){
-          tabsEl.style.width = oldW + 'px';
-          void tabsEl.offsetWidth;
-          tabsEl.style.transition = 'width .32s ease';
-          tabsEl.style.width = natural + 'px';
-          clearTimeout(tabsEl.__rzT);
-          tabsEl.__rzT = setTimeout(function(){ tabsEl.style.transition = 'none'; tabsEl.style.width = ''; }, 340);
-        }
+        positionGlass();
       }
       function switchTab(i){
         if (i === activeTab || !tabs[i]) { renderTabs(); return; }
-        tabs[activeTab] = { cur: cur, backStack: backStack, fwdStack: fwdStack };
+        tabs[activeTab] = tabState();
         activeTab = i;
         cur = tabs[i].cur; backStack = tabs[i].backStack; fwdStack = tabs[i].fwdStack;
+        tabDash = tabs[i].dash || ''; tabIcon = tabs[i].icon || '';
+        tabAppName = tabs[i].appName || ''; dashAway = !!tabs[i].dashAway || !!tabDash;
         popAllTitles();
         var segs = cur.path ? cur.path.split('/') : [];
         var acc = '';
@@ -13412,8 +13509,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         load();
       }
       function addTab(){
-        tabs[activeTab] = { cur: cur, backStack: backStack, fwdStack: fwdStack };
-        tabs.push({ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [] });
+        tabs[activeTab] = tabState();
+        tabs.push({ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false });
         switchTab(tabs.length - 1);
       }
       if (tabsEl) tabsEl.addEventListener('click', function(e){
@@ -13422,6 +13519,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
       function syncChrome(){
         renderTabs();
+        syncNavButtons();
         if (sideListEl){
           var seg = cur.path ? cur.path.split('/')[0] : '';
           sideListEl.querySelectorAll('.roms-side-item').forEach(function(it){
@@ -13439,15 +13537,29 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         });
         syncChrome();
       }
-      var sideBtn = win.querySelector('.roms-side-btn');
-      if (sideBtn) sideBtn.addEventListener('click', function(){ win.classList.toggle('side-off'); });
+      /* back and forward are this window's own, all the
+         way left of its tab bar: every explorer walks its
+         own tabs, clones included */
+      var backBtn = win.querySelector('.roms-back');
+      var fwdBtn = win.querySelector('.roms-fwd');
+      function syncNavButtons(){
+        if (!cur) return;
+        if (backBtn) backBtn.disabled = !(backStack.length > 0 || (cur.path === '' && dashAway));
+        if (fwdBtn) fwdBtn.disabled = !(fwdStack.length > 0);
+      }
+      if (backBtn) backBtn.addEventListener('click', function(){ if (!backBtn.disabled){ goBack(); syncNavButtons(); } });
+      if (fwdBtn) fwdBtn.addEventListener('click', function(){ if (!fwdBtn.disabled){ goFwd(); syncNavButtons(); } });
       var addBtn = win.querySelector('.roms-tab-add');
       if (addBtn) addBtn.addEventListener('click', function(){ addTab(); });
       function load(){
         syncChrome();
         if (mainEl) mainEl.classList.toggle('dash-on', cur.path === '');
         if (cur.path === ''){
-          if (dashEl && !dashEl.getAttribute('src')) dashEl.src = '/dashboard/';
+          /* one inner window per explorer, showing the
+             active tab's own page: its dashboard app if it
+             opened one, the dashboard otherwise */
+          var want = tabDash || '/dashboard/';
+          if (dashEl && dashEl.getAttribute('src') !== want) dashEl.src = want;
           return;
         }
         listEl.innerHTML = '<div class="roms-msg">loading\u2026</div>';
@@ -13465,7 +13577,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         load();
       }
       function goBack(){
-        if (cur.path === '' && dashAway){ resetDash(); if (window.shSyncNav) window.shSyncNav(); return; }
+        if (cur.path === '' && dashAway){ resetDash(); renderTabs(); syncNavButtons(); if (window.shSyncNav) window.shSyncNav(); return; }
         if (!backStack.length) return;
         fwdStack.push(cur);
         popTitle();
@@ -13515,10 +13627,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.classList.add('side-off');
         if (dashAway) resetDash();
         win.classList.add('open');
-        tabs = [{ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [] }];
+        tabs = [{ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false }];
         activeTab = 0;
         cur = { path: '', name: 'Applications' };
         backStack = []; fwdStack = [];
+        tabDash = ''; tabIcon = ''; tabAppName = ''; dashAway = false;
         pushTitle();
         if (window.shSyncNav) window.shSyncNav();
         load();
@@ -13538,6 +13651,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           if (activeInst === inst) activeInst = instances[instances.length - 1] || null;
           win.remove();
         }
+        if (window.__syncShellWinState) window.__syncShellWinState();
         if (window.__refreshWinIcons) window.__refreshWinIcons();
       }
       inst.close = closeRoms;
@@ -13555,48 +13669,67 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var name = row.getAttribute('data-name');
         go(cur.path ? cur.path + '/' + name : name, name);
       });
-      var closeBtn = win.querySelector('#romsClose');
-      if (closeBtn) closeBtn.addEventListener('click', closeRoms);
-      var miniBtn = win.querySelector('#romsMini');
-      if (miniBtn) miniBtn.addEventListener('click', function(){ win.classList.add('minimized'); if (window.__refreshWinIcons) window.__refreshWinIcons(); });
-      var fullBtn = win.querySelector('#romsFull');
-      var savedGeo = null;
-      if (fullBtn) fullBtn.addEventListener('click', function(){
-        if (!win.classList.contains('full')) {
-          var r = win.getBoundingClientRect();
-          savedGeo = { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' };
-          win.style.left = savedGeo.left; win.style.top = savedGeo.top;
-          win.style.width = savedGeo.width; win.style.height = savedGeo.height;
-          win.style.transform = 'none';
-          void win.offsetWidth;
-          win.classList.add('anim');
-          win.classList.add('full');
-          win.style.left = ''; win.style.top = ''; win.style.width = ''; win.style.height = '';
-          setTimeout(function(){ win.classList.remove('anim'); }, 420);
-        } else {
-          win.classList.add('anim');
-          win.classList.remove('full');
-          if (savedGeo) {
-            win.style.left = savedGeo.left; win.style.top = savedGeo.top;
-            win.style.width = savedGeo.width; win.style.height = savedGeo.height;
-            win.style.transform = 'none';
-          }
-          setTimeout(function(){ win.classList.remove('anim'); }, 420);
-        }
-      });
+      /* the app windows' chrome and hands, word for word
+         where it counts: the mini drags from anywhere on
+         the window (its inner iframe takes no pointer
+         while mini), a press that does not travel opens
+         it full screen, the module's minimise shrinks it
+         back to the mini geometry left inline under the
+         full class, and either close closes it entirely.
+         it stays out of the one app window pool, so
+         opening an explorer never puts an app away */
+      function setFull(on){
+        win.classList.toggle('full', !!on);
+        if (window.__syncShellWinState) window.__syncShellWinState();
+        scheduleGlass();
+      }
+      var xBtn = win.querySelector('.aw-x');
+      if (xBtn) xBtn.addEventListener('click', closeRoms);
+      var modClose = win.querySelector('.aw-module .aw-close');
+      if (modClose) modClose.addEventListener('click', closeRoms);
+      var modMin = win.querySelector('.aw-module .aw-min');
+      if (modMin) modMin.addEventListener('click', function(){ setFull(false); });
       document.addEventListener('keydown', function(e){
         if (e.key === 'Escape' && activeInst === inst && win.classList.contains('open') && !win.classList.contains('minimized')) closeRoms();
       });
-      var head = win.querySelector('.roms-head');
-      if (head) head.addEventListener('pointerdown', function(e){
-        if (e.target.closest('button') || win.classList.contains('full')) return;
+      /* a press on the mini is the window's, never the
+         thing under it: the click that trails the press
+         (the window is full screen by then) is swallowed
+         so it cannot also press a tab or a folder */
+      win.addEventListener('click', function(e){
+        if (!win.__miniPress) return;
+        if (e.target.closest && e.target.closest('.aw-x')) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+      win.addEventListener('pointerdown', function(e){
+        if (e.button !== 0 || win.classList.contains('full') || win.classList.contains('minimized')) return;
+        if (e.target.closest && e.target.closest('.aw-x, .aw-rz')) return;
+        win.__miniPress = true;
         var r = win.getBoundingClientRect();
-        win.style.left = r.left + 'px'; win.style.top = r.top + 'px'; win.style.transform = 'none';
         var dx = e.clientX - r.left, dy = e.clientY - r.top;
-        function mv(ev){ win.style.left = (ev.clientX - dx) + 'px'; win.style.top = (ev.clientY - dy) + 'px'; }
-        function up(){ document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); }
-        document.addEventListener('pointermove', mv);
-        document.addEventListener('pointerup', up);
+        var moved = false;
+        function mv(ev){
+          if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 4) { moved = true; win.classList.add('dragging'); win.style.transform = 'none'; }
+          if (!moved) return;
+          win.style.left = Math.max(16, Math.min(innerWidth - r.width - 16, ev.clientX - dx)) + 'px';
+          win.style.top = Math.max(16, Math.min(innerHeight - r.height - 16, ev.clientY - dy)) + 'px';
+        }
+        function done(){
+          removeEventListener('pointermove', mv);
+          removeEventListener('pointerup', up);
+          removeEventListener('pointercancel', cancel);
+          win.classList.remove('dragging');
+          setTimeout(function(){ win.__miniPress = false; }, 350);
+        }
+        function up(){
+          done();
+          if (!moved) setFull(true);
+        }
+        function cancel(){ done(); }
+        addEventListener('pointermove', mv);
+        addEventListener('pointerup', up);
+        addEventListener('pointercancel', cancel);
       });
       return inst;
     }
@@ -13638,6 +13771,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         el.classList.add('roms-clone');
         el.classList.remove('open'); el.classList.remove('minimized'); el.classList.remove('full');
         var lst = el.querySelector('.roms-list'); if (lst) lst.innerHTML = '';
+        el.querySelectorAll('.aw-rz').forEach(function(h){ h.remove(); });
         template.parentNode.appendChild(el);
         instances.push(wireExplorer(el, 'roms' + (++seq)));
         placeSpawn(el);
@@ -15252,7 +15386,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        down like it does for games, and join locks while xrOS is
        open behind a fullscreen app */
     function syncShellWinState(){
-      var anyFull = !!document.querySelector('.appwin.full:not(.dock-min)');
+      var anyFull = !!document.querySelector('.appwin.full:not(.dock-min), #romsWindow.full.open:not(.minimized), .roms-clone.full.open:not(.minimized)');
       document.body.classList.toggle('win-full', anyFull);
       var homeOpen = document.body.classList.contains('ps-launched') && !document.body.classList.contains('ps-minimized') && !document.body.classList.contains('ps-home-mini');
       var appMax = anyFull || document.body.classList.contains('xros-full-open');
@@ -15482,11 +15616,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!rw.classList.contains('open')) return;
         want.push({ key: rw.dataset.wiKey || 'roms', icon: 'new-folder.png', title: 'File Explorer', win: rw, min: rw.classList.contains('minimized'), fn: function(btn){
           if (rw.classList.contains('minimized')){
-            rw.classList.remove('minimized'); raiseWin(rw); dockGrow(rw, btn);
+            rw.classList.remove('minimized'); raiseWin(rw); dockGrow(rw, btn); syncShellWinState();
           } else if (wiFrontOf(rw) !== rw){
             raiseWin(rw);
           } else {
-            dockShrink(rw, btn, function(){ rw.classList.add('minimized'); });
+            dockShrink(rw, btn, function(){ rw.classList.add('minimized'); syncShellWinState(); });
           }
           refreshWinIcons();
         }});
@@ -15865,4 +15999,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1130 -->
+<!-- deploy retrigger 1119-1131 -->
