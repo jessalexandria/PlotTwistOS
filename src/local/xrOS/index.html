@@ -7468,7 +7468,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1161</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1162</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13910,12 +13910,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          dashboard tab if that is what is up otherwise.
          the inner window is replaced before the app loads,
          so the page that was up cannot flash through */
-      inst.openUrlTab = function(url, name, icon, forceNew){
+      inst.urlTabState = function(url){
         var found = -1;
         tabs.forEach(function(tb, i){
           var live = i === activeTab ? tabState() : tb;
           if (found < 0 && live.dash && live.dash.indexOf(url) === 0) found = i;
         });
+        return found < 0 ? null : { index: found, active: found === activeTab };
+      };
+      inst.openUrlTab = function(url, name, icon, forceNew){
+        var st = inst.urlTabState(url);
+        var found = st ? st.index : -1;
         if (found >= 0){
           if (found !== activeTab) freshDash();
           switchTab(found);
@@ -14162,6 +14167,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var inst = activeWindowInst();
       return inst ? inst.el : null;
     };
+    window.__findExplorerTab = function(url){
+      var out = null;
+      instances.forEach(function(o){
+        if (out || !o.el.classList.contains('open') || !o.urlTabState) return;
+        var st = o.urlTabState(url);
+        if (st) out = { inst: o, el: o.el, active: st.active };
+      });
+      return out;
+    };
     window.__openExplorerTab = function(url, name, icon, pin){
       var inst = null;
       var intoActive = false;
@@ -14169,7 +14183,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          window as a new tab. with none active it gets its
          own window, owned by its pin, so the dock never
          grows a second icon for it */
-      if (pin){
+      var already = window.__findExplorerTab(url);
+      if (already) inst = already.inst;
+      else if (pin){
         inst = activeWindowInst();
         intoActive = !!inst;
         if (!inst) instances.forEach(function(o){ if (!inst && o.el.dataset.pinKey === pin && o.el.classList.contains('open')) inst = o; });
@@ -14181,6 +14197,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       if (!inst) return;
       activeInst = inst;
+      if (inst.el.classList.contains('minimized') && window.__restoreFromDock) window.__restoreFromDock(inst.el);
       inst.el.classList.remove('minimized');
       if (window.__raiseWin) window.__raiseWin(inst.el);
       inst.openUrlTab(url, name, icon, intoActive);
@@ -16074,16 +16091,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
           min: !!(mw && mw.classList.contains('minimized')),
           fn: function(btn){
-            var win = document.querySelector('[data-pin-key="' + key + '"].open');
-            var active = window.__activeExplorerWindow ? window.__activeExplorerWindow() : null;
-            if (active && active !== win){ openAppWindow(key, btn, true); return; }
-            if (!win){ openAppWindow(key, btn, true); return; }
-            if (win.classList.contains('minimized')){
-              win.classList.remove('minimized'); raiseWin(win); dockGrow(win, btn);
-            } else if (wiFrontOf(win) !== win){
-              raiseWin(win);
+            /* an app already open anywhere is opened where
+               it lives: its window raised, its tab shown.
+               only the tab already in front minimises */
+            var found = window.__findExplorerTab ? window.__findExplorerTab(APPS[key].u) : null;
+            if (found && found.active && !found.el.classList.contains('minimized') && wiFrontOf(found.el) === found.el){
+              dockShrink(found.el, btn, function(){ found.el.classList.add('minimized'); syncShellWinState(); });
             } else {
-              dockShrink(win, btn, function(){ win.classList.add('minimized'); syncShellWinState(); });
+              openAppWindow(key, btn, true); return;
             }
             syncShellWinState(); refreshWinIcons();
           } });
@@ -16502,4 +16517,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1161 -->
+<!-- deploy retrigger 1119-1162 -->
