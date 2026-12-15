@@ -3851,7 +3851,9 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
    only once it runs out of bar do the tabs shrink
    to share what is left */
 #romsWindow .roms-tabs, .roms-clone .roms-tabs{ flex:0 1 auto; width:calc(var(--tabn, 1) * 152px); }
-#romsWindow .aw-module, .roms-clone .aw-module{ margin-left:auto; }
+#romsWindow .aw-module, .roms-clone .aw-module{ margin-left:0; }
+.roms-invite{ flex:none; margin-left:auto; margin-right:8px; padding:0 8px; background:none; border:0; color:rgba(255,255,255,.82); font:inherit; font-size:12.5px; font-weight:500; white-space:nowrap; cursor:pointer; transition:color .2s ease; }
+.roms-invite:hover{ color:#fff; }
 .roms-tab{ display:flex; align-items:center; justify-content:center; gap:7px; min-width:0; padding:4px 12px; transition:padding .38s ease, gap .38s ease; }
 .roms-tab-ic{ width:16px; height:16px; flex:none; object-fit:contain; pointer-events:none; }
 .roms-tab-label{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:opacity .22s ease; }
@@ -5208,6 +5210,7 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
     <div class="roms-nav"><button class="sh-nav-btn roms-back" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button class="sh-nav-btn roms-fwd" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
 
     <div class="roms-tabs"></div><button class="roms-tab-add" title="new tab"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
+    <button class="roms-invite" type="button">Invite to Join</button>
     <div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
   </div>
   <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
@@ -7477,7 +7480,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1166</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1167</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14071,6 +14074,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (modClose) modClose.addEventListener('click', closeRoms);
       var modMin = win.querySelector('.aw-module .aw-min');
       if (modMin) modMin.addEventListener('click', function(){ setFull(false); });
+      var inviteBtn = win.querySelector('.roms-invite');
+      if (inviteBtn) inviteBtn.addEventListener('click', function(){ var b = document.getElementById('joinServerBtn'); if (b) b.click(); });
       var miniMin = win.querySelector('.aw-mini-min');
       if (miniMin) miniMin.addEventListener('click', function(){ if (window.__minimizeToDock) window.__minimizeToDock(win); else win.classList.add('minimized'); });
       var miniClose = win.querySelector('.aw-mini-close');
@@ -16514,4 +16519,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1166 -->
+<!-- deploy retrigger 1119-1167 -->
