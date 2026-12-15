@@ -75,9 +75,11 @@ async function createWindow () {
         console.log("cache cleared")
     });
 
-    // Allow camera access for the zinc XR hand cursor (MediaPipe in renderer)
+    // Allow camera access for the zinc XR hand cursor (MediaPipe in renderer),
+    // and fullscreen so a video's own fullscreen button (youtube in the
+    // file explorer, live tv) works instead of being denied here
     mainWindow.webContents.session.setPermissionRequestHandler((webContents, permission, callback) => {
-        if (permission === 'media') callback(true);
+        if (permission === 'media' || permission === 'fullscreen') callback(true);
         else callback(false);
     });
 

@@ -3245,8 +3245,8 @@ body.os-shell .sh-searchwrap{ display:flex; }
 /* join server lives on the xrOS page under the 3d
    avatar now, never in the dock */
 body.os-shell #shJoinBar{ display:flex; opacity:0; visibility:hidden; transition:opacity .4s ease, visibility .4s, transform .45s ease; }
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #shJoinBar,
-body.os-shell.xros-full-open #shJoinBar{ opacity:1; visibility:visible; transform:translateY(0) !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shJoinBar,
+body.os-shell.xros-full-open:not(.win-full) #shJoinBar{ opacity:1; visibility:visible; transform:translateY(0) !important; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .sh-searchwrap,
 body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; pointer-events:none; transform:translateY(0) !important; }
 .sh-searchwrap input{ background:none; border:0; outline:0; color:#fff; width:100%; transition:opacity .3s ease;
@@ -3471,38 +3471,41 @@ body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shWinIcons{ transform:tr
 body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shPlusBtn{ transform:translateY(calc(100% + 24px)) !important; }
 #shWinIcons{ transition:opacity .3s ease, visibility .3s, transform .45s ease, left .6s cubic-bezier(.45,.05,.25,1); }
 /* while xrOS is open the dock stays fixed in place
-   instead of hiding. the right side elements hide,
+   instead of hiding, unless a game or a full screen
+   window (an app, the file explorer) is up: then the
+   dock hides and the bottom trigger replaces it, same
+   as everywhere else. the right side elements hide,
    and the window icons slide down off the screen and
    come back up on the right side, in reverse order */
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #shellBar,
-body.os-shell.xros-full-open #shellBar{ transform:translateY(0) !important; }
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #shAvatar,
-body.os-shell.xros-full-open #shAvatar{ transform:translateY(0) !important; }
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .sh-nav,
-body.os-shell.xros-full-open .sh-nav{ transform:translateY(0) !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shellBar,
+body.os-shell.xros-full-open:not(.win-full) #shellBar{ transform:translateY(0) !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shAvatar,
+body.os-shell.xros-full-open:not(.win-full) #shAvatar{ transform:translateY(0) !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) .sh-nav,
+body.os-shell.xros-full-open:not(.win-full) .sh-nav{ transform:translateY(0) !important; }
 .sh-tray, #shSessBtn, .sh-datetime{ transition:opacity .3s ease, visibility .3s ease; }
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .sh-tray,
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #shSessBtn,
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .sh-datetime,
-body.os-shell.xros-full-open .sh-tray,
-body.os-shell.xros-full-open #shSessBtn,
-body.os-shell.xros-full-open .sh-datetime{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) .sh-tray,
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shSessBtn,
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) .sh-datetime,
+body.os-shell.xros-full-open:not(.win-full) .sh-tray,
+body.os-shell.xros-full-open:not(.win-full) #shSessBtn,
+body.os-shell.xros-full-open:not(.win-full) .sh-datetime{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
 /* on the way back from xrOS the dock's right side
    waits a beat so the app icons get more of their
    slide home before it fades in */
 body.dock-right-wait .sh-tray,
 body.dock-right-wait #shSessBtn,
 body.dock-right-wait .sh-datetime{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #psGameTrigger,
-body.os-shell.xros-full-open #psGameTrigger,
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #footerTrigger,
-body.os-shell.xros-full-open #footerTrigger{ display:none !important; }
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #footerTriggerLine,
-body.os-shell.xros-full-open #footerTriggerLine{ opacity:0 !important; }
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #shWinIcons,
-body.os-shell.xros-full-open #shWinIcons{ transform:translateY(0) !important; }
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #shPlusBtn,
-body.os-shell.xros-full-open #shPlusBtn{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transform:translateY(0) !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #psGameTrigger,
+body.os-shell.xros-full-open:not(.win-full) #psGameTrigger,
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #footerTrigger,
+body.os-shell.xros-full-open:not(.win-full) #footerTrigger{ display:none !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #footerTriggerLine,
+body.os-shell.xros-full-open:not(.win-full) #footerTriggerLine{ opacity:0 !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shWinIcons,
+body.os-shell.xros-full-open:not(.win-full) #shWinIcons{ transform:translateY(0) !important; }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shPlusBtn,
+body.os-shell.xros-full-open:not(.win-full) #shPlusBtn{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transform:translateY(0) !important; }
 #shPlusBtn.plus-wait{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
 body.os-shell.win-full #psGameTrigger{ display:block; visibility:visible; opacity:1; position:fixed; left:0; width:100%; bottom:0; height:40px; z-index:2147483000 !important; pointer-events:auto; background:transparent; transition:opacity .3s ease; }
 /* the 16px margin around xrOS is always black: a
@@ -7373,7 +7376,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1133</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1134</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16004,4 +16007,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1133 -->
+<!-- deploy retrigger 1119-1134 -->
