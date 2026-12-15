@@ -7480,7 +7480,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1174</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1175</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -12658,36 +12658,34 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     if (document.body.classList.contains('ps-avatars')) window.shPushTitle('Choose an Avatar', '');
   }
   function showProfiles(){
-    /* a maximised game or app window takes the press first: the
-       avatar button puts the topmost one away as a mini window */
+    function toggleXros(){
+      if (document.body.classList.contains('xros-full-open')){
+        var fsb = document.getElementById('xrosFsBtn');
+        if (fsb){ fsb.click(); return; }
+      }
+      /* the dock avatar button toggles the xrOS window: minimize it
+         when it is open, grow it back when it is minimized */
+      document.body.classList.remove('ps-avatars');
+      document.body.classList.remove('profile-done');
+      var pw = document.querySelector('.ps-window');
+      if (pw && pw.classList.contains('minimized')) { restorePs(); psSyncTitle(); return; }
+      minimizePs();
+      psSyncTitle();
+    }
+    /* a maximised window animates first, xrOS opens or
+       closes only once that animation has finished */
     var fulls = document.querySelectorAll('.appwin.full, #romsWindow.full.open:not(.minimized), .roms-clone.full.open:not(.minimized)');
     if (fulls.length){
       var top = fulls[0];
       fulls.forEach(function(w){ if ((parseInt(w.style.zIndex, 10) || 0) >= (parseInt(top.style.zIndex, 10) || 0)) top = w; });
       if (top.__setExplorerFull) top.__setExplorerFull(false);
       else top.classList.remove('full');
+      if (top.classList.contains('gamewin') && window.__centerGameMini) window.__centerGameMini(top);
       if (window.__syncShellWinState) window.__syncShellWinState();
-      /* putting a fullscreen game away as a mini also puts the
-         xrOS window away into the plot twist desktop behind it */
-      if (top.classList.contains('gamewin')){
-        if (window.__centerGameMini) window.__centerGameMini(top);
-        var pw2 = document.querySelector('.ps-window');
-        if (pw2 && !pw2.classList.contains('minimized') && document.body.classList.contains('ps-launched')) { minimizePs(); psSyncTitle(); }
-      }
+      setTimeout(toggleXros, 400);
       return;
     }
-    if (document.body.classList.contains('xros-full-open')){
-      var fsb = document.getElementById('xrosFsBtn');
-      if (fsb){ fsb.click(); return; }
-    }
-    /* the dock avatar button toggles the xrOS window: minimize it
-       when it is open, grow it back when it is minimized */
-    document.body.classList.remove('ps-avatars');
-    document.body.classList.remove('profile-done');
-    var pw = document.querySelector('.ps-window');
-    if (pw && pw.classList.contains('minimized')) { restorePs(); psSyncTitle(); return; }
-    minimizePs();
-    psSyncTitle();
+    toggleXros();
   }
   setTimeout(psSyncTitle, 0);
   /* the xrOS window embeds a live xrOS; the embedded copy embeds
@@ -16519,4 +16517,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1174 -->
+<!-- deploy retrigger 1119-1175 -->
