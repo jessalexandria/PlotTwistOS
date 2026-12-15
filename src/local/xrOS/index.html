@@ -7487,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1195</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1196</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16066,7 +16066,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       win.style.transition = 'transform .6s ease, opacity .6s ease';
       win.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sc + ')';
       win.style.opacity = '0';
-      setTimeout(function(){
+      win.__dockAnim = { dir: 'shrink', target: win.style.transform, hide: hide, pin: win.__dockPin };
+      win.__dockAnim.timer = setTimeout(function(){ dockFinish(win); }, 630);
+      if (false) setTimeout(function(){
         win.__shrinking = false;
         win.__animating = false;
         hide();
@@ -16102,7 +16104,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       win.style.transition = 'transform .6s ease, opacity .6s ease';
       win.style.transform = 'translate(0px, 0px) scale(1)';
       win.style.opacity = '1';
-      setTimeout(function(){
+      win.__dockPin = pin;
+      win.__dockAnim = { dir: 'grow', target: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sc + ')', pin: pin,
+        hide: function(){ if (win.classList.contains('appwin')) win.classList.add('dock-min'); else if (win.matches('#romsWindow, .roms-clone')) win.classList.add('minimized'); else win.classList.remove('open'); syncShellWinState(); } };
+      win.__dockAnim.timer = setTimeout(function(){ dockFinish(win); }, 630);
+      if (false) setTimeout(function(){
         win.style.transition = 'none';
         win.style.left = pin.left; win.style.top = pin.top;
         win.style.width = pin.width; win.style.height = pin.height;
@@ -16113,6 +16119,37 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.__animating = false;
       }, 630);
     }
+    function dockFinish(win){
+      var a = win.__dockAnim; if (!a) return;
+      win.__dockAnim = null;
+      win.__shrinking = false;
+      win.__animating = false;
+      if (a.dir === 'shrink' && a.hide) a.hide();
+      win.style.transition = 'none';
+      if (a.pin){
+        win.style.left = a.pin.left; win.style.top = a.pin.top;
+        win.style.width = a.pin.width; win.style.height = a.pin.height;
+        win.style.transform = a.pin.transform;
+        win.style.opacity = a.pin.opacity; win.style.scale = a.pin.scale;
+        win.__dockPin = null;
+      }
+      void win.offsetWidth;
+      win.style.transition = '';
+      refreshWinIcons();
+    }
+    /* a second press stops it exactly where it is and
+       sends it back the other way from there */
+    window.__reverseDock = function(win){
+      var a = win.__dockAnim; if (!a) return false;
+      clearTimeout(a.timer);
+      a.dir = a.dir === 'shrink' ? 'grow' : 'shrink';
+      win.__shrinking = a.dir === 'shrink';
+      win.style.transform = a.dir === 'shrink' ? a.target : 'translate(0px, 0px) scale(1)';
+      win.style.opacity = a.dir === 'shrink' ? '0' : '1';
+      a.timer = setTimeout(function(){ dockFinish(win); }, 630);
+      refreshWinIcons();
+      return true;
+    };
     window.__minimizeToDock = function(win){
       if (win.__animating) return;
       var btn = win.dataset.wiKey ? wiKeys[win.dataset.wiKey] : wiKeys['win:' + win.id];
@@ -16262,7 +16299,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           img.src = wiIconSrc(e.icon); img.alt = '';
           b.appendChild(img);
           b.addEventListener('click', function(ev){
-            if (window.__xrosAnimating || (b.__win && b.__win.__animating)) return;
+            if (window.__xrosAnimating) return;
+            if (b.__win && b.__win.__dockAnim && window.__reverseDock(b.__win)) return;
+            if (b.__win && b.__win.__animating) return;
             var ti = ev.target && ev.target.classList && ev.target.classList.contains('wi-tab-ic') ? ev.target : null;
             if (ti && b.__explorerWin && b.__explorerWin.__switchExplorerTab){
               var rw2 = b.__explorerWin;
@@ -16600,4 +16639,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1195 -->
+<!-- deploy retrigger 1119-1196 -->
