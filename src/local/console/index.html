@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console</title>
+<link rel="icon" href="/xrOS/app-icons/console.png">
+<style>
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  body{ background:#0c0c0c; }
+  #cmdTerm{ position:fixed; inset:0; display:flex; flex-direction:column; background:var(--cbg); --cbg:#0c0c0c; --cfg:#d4d4d4; --cprompt:#6abe30; --ccmd:#dcdcaa; --cerr:#f48771; --ctitle:#1f1f1f;
+    font-family:ui-monospace,'SF Mono','Cascadia Mono','Consolas','Courier New',monospace; }
+  #cmdTerm.th-matrix{ --cbg:rgba(0,0,0,.76); --cfg:#33ff66; --cprompt:#33ff66; --ccmd:#a8ffc0; --cerr:#ff5555; --ctitle:rgba(6,18,6,.92); }
+  #cmdTerm.th-amber{ --cbg:rgba(12,8,0,.76); --cfg:#ffb000; --cprompt:#ffb000; --ccmd:#ffd34d; --cerr:#ff6b4a; --ctitle:rgba(23,16,2,.92); }
+  #cmdTerm.th-powershell{ --cbg:rgba(1,36,86,.78); --cfg:#eeedf0; --cprompt:#4ec9b0; --ccmd:#dcdcaa; --cerr:#f48771; --ctitle:rgba(43,108,176,.92); }
+  #cmdTerm.th-paper{ --cbg:rgba(244,241,234,.82); --cfg:#222222; --cprompt:#0a6e2c; --ccmd:#7a4d00; --cerr:#b00020; --ctitle:rgba(226,222,210,.94); }
+  #cmdTerm.open{ display:flex; }
+  #cmdTitlebar{ background:var(--ctitle); color:var(--cfg); padding:8px 8px 8px 12px; font-size:13px;
+    display:flex; justify-content:space-between; align-items:center;
+    cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none; flex:none; }
+  #cmdTitlebar:active{ cursor:grabbing; }
+  #cmdTitlebar .cmd-x{ cursor:pointer; padding:2px 9px; border-radius:6px; font-size:13px; }
+  #cmdTitlebar .cmd-x:hover{ background:rgba(255,255,255,.2); }
+  #cmdOutput{ flex:1; overflow-y:auto; padding:12px 12px 4px; color:var(--cfg); font-size:14px;
+    white-space:pre-wrap; line-height:1.5; cursor:text; }
+  #cmdOutput .cmd-prompt{ color:var(--cprompt); }
+  #cmdOutput .cmd-cmd{ color:var(--ccmd); }
+  #cmdOutput .cmd-err{ color:var(--cerr); }
+  #cmdInputWrap{ display:flex; align-items:center; padding:2px 12px 12px; flex:none; cursor:text; }
+  #cmdInputWrap .cmd-prompt{ color:var(--cprompt); font-size:14px; margin-right:8px; white-space:nowrap; }
+  #cmdInput{ flex:1; background:none; border:0; outline:0; color:var(--cfg); caret-color:var(--cfg);
+    font-family:ui-monospace,'SF Mono','Cascadia Mono','Consolas','Courier New',monospace; font-size:14px; }
+
+  #cmdTitlebar{ display:none; }
+</style>
+</head>
+<body>
+<div id="cmdTerm">
+  <div id="cmdTitlebar"><span>user@plot-twist: ~</span><span class="cmd-x" id="cmdClose">✕</span></div>
+  <div id="cmdOutput"></div>
+  <div id="cmdInputWrap"><span class="cmd-prompt">user@plot-twist:~$</span><input id="cmdInput" autocomplete="off" spellcheck="false"></div>
+</div>
+<script>
+  /* the shell owns the music, the background and the theme
+     creator; the console asks it by message */
+  function ptSay(m){ try { window.parent.postMessage(m, '*'); } catch(e){} }
+  window.playTrackOne = function(){ ptSay({ ptConsole: 'playTrackOne' }); };
+  window.refreshMusicPlaylist = function(){ ptSay({ ptConsole: 'refreshMusicPlaylist' }); };
+  window.applyCustomHallBg = function(u){ ptSay({ ptConsole: 'applyCustomHallBg', url: u }); };
+  window.disengageThemeVideo = function(){ ptSay({ ptConsole: 'disengageThemeVideo' }); };
+  window.openThemeCreator = function(){ ptSay({ ptConsole: 'openThemeCreator' }); };
+  window.ytPlayer = { stopVideo: function(){ ptSay({ ptConsole: 'stopVideo' }); } };
+  // Command line (press C)
+  (function(){
+    var term = document.getElementById('cmdTerm');
+    var dim = document.getElementById('cmdDim');
+    var out = document.getElementById('cmdOutput');
+    var input = document.getElementById('cmdInput');
+    var isOpen = false;
+    function print(text, cls){
+      var div = document.createElement('div');
+      if (cls) div.className = cls;
+      div.textContent = text;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+    }
+    var PROMPT = 'user@plot-twist:~$ ';
+    function printCmd(cmd){
+      var div = document.createElement('div');
+      div.innerHTML = '<span class="cmd-prompt">' + PROMPT + '</span><span class="cmd-cmd">' + cmd.replace(/</g,'&lt;') + '</span>';
+      out.appendChild(div);
+    }
+    function runHelp(){
+      print('available commands:');
+      print('  help               show this help');
+      print('  clear              clear the terminal');
+      print('  exit               close the terminal');
+      print('  echo <text>        print text');
+      print('  date               current date and time');
+      print('  whoami             who you are');
+      print('  pwd                current directory');
+      print('  ls                 list this directory');
+      print('  cd <dir>           change directory');
+      print('  history            commands you have run');
+      print('  theme <name>       terminal theme: dark, matrix, amber, powershell, paper');
+      print('  bg <colour>        set the terminal background colour');
+      print('  fg <colour>        set the terminal text colour');
+      print('  ver                version');
+      print('  style              open the css editor');
+      print('  music              music tracks (then use add, remove, list)');
+      print('  change bg to <url> set the page background image');
+      print('  save to theme <#>  save bg and music to a theme');
+    }
+    // Music track list (persisted in localStorage)
+    var musicTracks = JSON.parse(localStorage.getItem('totlMusicTracks') || 'null') || [];
+    function saveTracks(){ localStorage.setItem('totlMusicTracks', JSON.stringify(musicTracks)); }
+    function listTracks(){
+      if (musicTracks.length === 0) { print('no tracks.'); return; }
+      musicTracks.forEach((t, i) => {
+        print('  ' + (i+1) + '. ' + t.title + '\n     ' + t.url);
+      });
+    }
+    function runMusic(args){
+      var parts = args.trim().split(/\s+/);
+      var sub = (parts[0] || '').toLowerCase();
+      if (sub === '' || sub === 'list') { listTracks(); return; }
+      if (sub === 'add') {
+        var link = parts[1] || '';
+        if (!link) { print('usage: add <youtube link> [to <#n>]', 'cmd-err'); return; }
+        var title = 'track ' + (musicTracks.length + 1);
+        // Try to extract video id for a nicer label
+        var vidMatch = link.match(/(?:v=|youtu\.be\/)([\w-]{11})/);
+        if (vidMatch) title = 'youtube: ' + vidMatch[1];
+        var track = { title: title, url: link };
+        var toIdx = parts.indexOf('to');
+        var addedAtOne = false;
+        if (toIdx >= 0 && parts[toIdx+1]) {
+          var n = parseInt(parts[toIdx+1].replace('#','')) - 1;
+          if (isNaN(n) || n < 0) n = musicTracks.length;
+          if (n > musicTracks.length) n = musicTracks.length;
+          musicTracks.splice(n, 0, track);
+          print('added at position ' + (n+1));
+          if (n === 0) addedAtOne = true;
+        } else {
+          musicTracks.push(track);
+          print('added at position ' + musicTracks.length);
+        }
+        saveTracks();
+        if (addedAtOne && window.playTrackOne) {
+          window.playTrackOne();
+        } else {
+          if (window.refreshMusicPlaylist) window.refreshMusicPlaylist();
+        }
+        return;
+      }
+      if (sub === 'remove') {
+        var n = parseInt((parts[1] || '').replace('#','')) - 1;
+        if (isNaN(n) || n < 0 || n >= musicTracks.length) {
+          print('usage: remove <#n> (1-' + musicTracks.length + ')', 'cmd-err'); return;
+        }
+        var removed = musicTracks.splice(n, 1)[0];
+        var wasPlaying = (n === 0);
+        saveTracks();
+        if (wasPlaying) {
+          if (musicTracks.length > 0) {
+            // Advance to the next track (new #1)
+            if (window.playTrackOne) window.playTrackOne();
+          } else {
+            // No tracks left, stop
+            try {
+              if (window.ytPlayer && window.ytPlayer.stopVideo) window.ytPlayer.stopVideo();
+            } catch(e){}
+          }
+        }
+        if (window.refreshMusicPlaylist) window.refreshMusicPlaylist();
+        print('removed: ' + removed.title);
+        return;
+      }
+      print("unknown music subcommand. try: add, remove, list", 'cmd-err');
+    }
+    var musicMode = false;
+    function setPrompt(){
+      var p = term.querySelector('#cmdInputWrap .cmd-prompt');
+      if (p) p.textContent = musicMode ? 'music>' : 'user@plot-twist:~$';
+    }
+    var CMD_THEMES = ['dark', 'matrix', 'amber', 'powershell', 'paper'];
+    function applyCmdTheme(name, silent){
+      if (CMD_THEMES.indexOf(name) < 0) { print('unknown theme: ' + name + '. try: ' + CMD_THEMES.join(', '), 'cmd-err'); return; }
+      CMD_THEMES.forEach(function(t){ term.classList.remove('th-' + t); });
+      if (name !== 'dark') term.classList.add('th-' + name);
+      try { localStorage.setItem('totlCmdTheme', name); } catch(e){}
+      if (!silent) print('theme set to ' + name + '.');
+    }
+    function setCmdVar(k, v){
+      if (!v) { print('usage: ' + (k === '--cbg' ? 'bg' : 'fg') + ' <colour>', 'cmd-err'); return; }
+      term.style.setProperty(k, v);
+      try {
+        var cc = JSON.parse(localStorage.getItem('totlCmdCustom') || '{}');
+        cc[k] = v; localStorage.setItem('totlCmdCustom', JSON.stringify(cc));
+      } catch(e){}
+      print('set.');
+    }
+    (function restoreCmdLook(){
+      try {
+        var t = localStorage.getItem('totlCmdTheme');
+        if (t && t !== 'dark') applyCmdTheme(t, true);
+        var cc = JSON.parse(localStorage.getItem('totlCmdCustom') || '{}');
+        for (var k in cc) term.style.setProperty(k, cc[k]);
+      } catch(e){}
+    })();
+    function runCmd(raw){
+      var cmd = raw.trim().toLowerCase();
+      var rawTrim = raw.trim();
+      printCmd(raw);
+      // Music submode: bare add/remove/list work directly
+      if (musicMode) {
+        if (cmd === 'exit' || cmd === 'back' || cmd === 'quit') {
+          musicMode = false; setPrompt();
+          print('exited music mode.');
+          return;
+        }
+        if (cmd === 'help' || cmd === 'h') { print('music commands: add <link> [to <#n>], remove <#n>, list, exit'); return; }
+        if (cmd === 'clear' || cmd === 'c') { out.innerHTML = ''; return; }
+        if (cmd === '' || cmd === 'list' || cmd === 'l') { listTracks(); return; }
+        // Route bare add/remove (and a/r shortcuts) to runMusic
+        // Preserve original case for URLs (YouTube IDs are case-sensitive)
+        var mcRaw = raw.trim();
+        var mc = mcRaw.toLowerCase();
+        var finalCmd = mcRaw;
+        if (mc === 'a' || mc.startsWith('a ')) { finalCmd = 'add' + mcRaw.substring(1); mc = 'add' + mc.substring(1); }
+        else if (mc === 'r' || mc.startsWith('r ')) { finalCmd = 'remove' + mcRaw.substring(1); mc = 'remove' + mc.substring(1); }
+        if (mc.startsWith('add ') || mc.startsWith('remove ') || mc === 'add' || mc === 'remove') {
+          runMusic(finalCmd);
+          return;
+        }
+        print("'" + raw.trim() + "' is not recognized. try: add, remove, list, exit", 'cmd-err');
+        return;
+      }
+      if (cmd === 'help' || cmd === 'h') runHelp();
+      else if (cmd === 'clear' || cmd === 'c') out.innerHTML = '';
+      else if (cmd === 'exit' || cmd === 'e') closeTerm();
+      else if (cmd === 'echo') print('');
+      else if (cmd.startsWith('echo ')) print(rawTrim.substring(5));
+      else if (cmd === 'date') print(new Date().toString());
+      else if (cmd === 'whoami') print('user');
+      else if (cmd === 'pwd') print('/home/user');
+      else if (cmd === 'ls' || cmd === 'dir') print('games   music   roms   themes   verse   wallet');
+      else if (cmd === 'ls -a' || cmd === 'ls -la' || cmd === 'ls -al') print('.   ..   games   music   roms   themes   verse   wallet');
+      else if (cmd === 'cd' || cmd === 'cd ~' || cmd === 'cd /home/user') {}
+      else if (cmd.startsWith('cd ')) print('cd: no such file or directory: ' + rawTrim.substring(3), 'cmd-err');
+      else if (cmd === 'history') { cmdHistory.forEach(function(h, i){ print('  ' + (i + 1) + '  ' + h); }); }
+      else if (cmd === 'ver' || cmd === 'version') print('plot-twist shell 1.2.0');
+      else if (cmd === 'uname') print('plot-twist web 1.2.0');
+      else if (cmd === 'theme') { print('terminal themes: ' + CMD_THEMES.join(', ')); print('usage: theme <name>'); }
+      else if (cmd.startsWith('theme ')) applyCmdTheme(cmd.substring(6).trim());
+      else if (cmd.startsWith('bg ')) setCmdVar('--cbg', rawTrim.substring(3).trim());
+      else if (cmd.startsWith('fg ')) setCmdVar('--cfg', rawTrim.substring(3).trim());
+      else if (cmd === 'style' || cmd === 's') { closeTerm(); openStyleEditor(); }
+      else if (cmd === 'm' || cmd === 'music list' || cmd === 'm list') {
+        listTracks();
+      }
+      else if (cmd.startsWith('add ') || cmd === 'add' || cmd.startsWith('remove ') || cmd === 'remove') {
+        runMusic(raw.trim());
+      }
+      else if (cmd.startsWith('change bg to ')) {
+        var url = raw.trim().substring(13).trim();
+        if (!url) { print('usage: change bg to <image url>', 'cmd-err'); }
+        else {
+          if (window.applyCustomHallBg) window.applyCustomHallBg(url);
+          if (window.disengageThemeVideo) window.disengageThemeVideo();
+          try { localStorage.setItem('totlCustomBg', url); } catch(e){}
+          print('3d background changed.');
+        }
+      }
+      else if (cmd.startsWith('save to theme ')) {
+        var num = raw.trim().substring(14).trim().replace('#','');
+        if (!['1','2','3'].includes(num)) { print('usage: save to theme <1|2|3>', 'cmd-err'); }
+        else {
+          var themeKey = 'theme' + num;
+          try {
+            var bg = localStorage.getItem('totlCustomBg') || '';
+            var tracks = localStorage.getItem('totlMusicTracks') || '[]';
+            // Capture CSS from live style elements (more reliable than localStorage)
+            var cssData = {};
+            ['icons', 'bg', 'cmd', 'custom'].forEach(function(tab){
+              var el = document.getElementById('custom-style-' + tab);
+              if (el && el.textContent) cssData[tab] = el.textContent;
+            });
+            // Fallback to localStorage if no live styles
+            if (Object.keys(cssData).length === 0) {
+              try { cssData = JSON.parse(localStorage.getItem('totlCustomCss') || '{}'); } catch(e){}
+            }
+            var css = JSON.stringify(cssData);
+            var saved = JSON.parse(localStorage.getItem('totlSavedThemes') || '{}');
+            saved[themeKey] = { bg: bg, tracks: tracks, css: css };
+            localStorage.setItem('totlSavedThemes', JSON.stringify(saved));
+            var parts = [];
+            if (bg) parts.push('background');
+            else print('debug: no bg in localStorage', 'cmd-err');
+            if (tracks && tracks !== '[]') parts.push('music');
+            if (Object.keys(cssData).length > 0) parts.push('css (' + Object.keys(cssData).join(',') + ')');
+            print('saved to ' + themeKey + ' (' + parts.join(', ') + ').');
+          } catch(e){ print('save failed.', 'cmd-err'); }
+        }
+      }
+      else if (cmd === 'music' || cmd.startsWith('music ')) {
+        // Enter music mode
+        musicMode = true; setPrompt();
+        var args = raw.trim();
+        if (args.toLowerCase().startsWith('music ')) args = args.substring(6).trim();
+        else args = '';
+        if (args) runMusic(args);
+        else listTracks();
+        print('music mode. type add, remove, list, or exit.');
+      }
+      else if (cmd === '') {}
+      else print('command not found: ' + rawTrim.split(/\s+/)[0], 'cmd-err');
+    }
+    var termBooted = false;
+    window.__openTerm = openTerm;
+    function openTerm(){
+      isOpen = true;
+      term.classList.add('open');
+      if (!termBooted) {
+        termBooted = true;
+        print('plot-twist shell 1.2.0');
+        print('type "help" for the list of commands.');
+        print('');
+      }
+      setTimeout(() => input.focus(), 100);
+    }
+    function closeTerm(){ try { window.parent.postMessage({ ptCloseTab: 1 }, '*'); } catch(e){} }
+    var cmdHistory = [];
+    var histIdx = -1;
+    var histDraft = '';
+    var cmdWords = ['help', 'clear', 'exit', 'style', 'music', 'change bg to', 'save to theme', 'add', 'remove', 'list', 'echo', 'date', 'whoami', 'pwd', 'ls', 'cd', 'history', 'theme', 'bg', 'fg', 'ver', 'uname'];
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Enter') {
+        var v = input.value;
+        if (v.trim()) { cmdHistory.push(v); if (cmdHistory.length > 100) cmdHistory.shift(); }
+        histIdx = -1; histDraft = '';
+        runCmd(v);
+        input.value = '';
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!cmdHistory.length) return;
+        if (histIdx === -1) { histDraft = input.value; histIdx = cmdHistory.length; }
+        if (histIdx > 0) { histIdx--; input.value = cmdHistory[histIdx]; }
+        setTimeout(() => { input.selectionStart = input.selectionEnd = input.value.length; }, 0);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (histIdx === -1) return;
+        histIdx++;
+        if (histIdx >= cmdHistory.length) { histIdx = -1; input.value = histDraft; }
+        else input.value = cmdHistory[histIdx];
+        setTimeout(() => { input.selectionStart = input.selectionEnd = input.value.length; }, 0);
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        var cur = input.value;
+        if (cur && !/\s/.test(cur)) {
+          var hits = cmdWords.filter(function(w){ return w.indexOf(cur.toLowerCase()) === 0; });
+          if (hits.length === 1) input.value = hits[0] + (hits[0].indexOf(' ') >= 0 ? ' ' : '');
+          else if (hits.length > 1) { printCmd(cur); print('  ' + hits.join('   ')); }
+        }
+      } else if (e.ctrlKey && (e.key === 'l' || e.key === 'L')) {
+        e.preventDefault();
+        out.innerHTML = '';
+      } else if (e.ctrlKey && (e.key === 'c' || e.key === 'C')) {
+        if (!input.value || input.selectionStart !== input.selectionEnd) return;
+        e.preventDefault();
+        printCmd(input.value + '^C');
+        input.value = '';
+        histIdx = -1;
+      }
+      e.stopPropagation();
+    });
+    /* clicking anywhere in the window puts the cursor on the
+       prompt line, like a real terminal */
+    term.addEventListener('pointerdown', function(e){
+      if (e.target === input) return;
+      if (window.getSelection && String(window.getSelection())) return;
+      setTimeout(() => input.focus(), 0);
+    });
+    // The css editor now lives inside the theme creator (no separate
+    // popup, no key shortcut). The terminal `style` command opens the
+    // theme creator, which carries the css tabs. Keep the saved css
+    // loaded so themes that carry css keep applying.
+    var styleData = {};
+    try {
+      var saved = JSON.parse(localStorage.getItem('totlCustomCss') || '{}');
+      for (var k in saved) { if (saved[k]) styleData[k] = saved[k]; }
+      window.totlStyleData = styleData;
+    } catch(e){}
+    window.openStyleEditor = function(){
+      if (window.openThemeCreator) window.openThemeCreator();
+    };
+      openTerm();
+  })();
+</script>
+</body>
+</html>

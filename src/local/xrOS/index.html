@@ -3844,7 +3844,7 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
 #romsWindow .aw-module button, .roms-clone .aw-module button{ width:36px; height:30px; border-radius:6px; background:transparent; }
 #romsWindow .aw-module button:hover, .roms-clone .aw-module button:hover{ background:rgba(255,255,255,.09); }
 #romsWindow .aw-module .aw-close, .roms-clone .aw-module .aw-close{ background:transparent; }
-#romsWindow .roms-tab-label, .roms-clone .roms-tab-label{ min-width:0; flex:1; text-overflow:clip; }
+#romsWindow .roms-tab-label, .roms-clone .roms-tab-label{ min-width:0; flex:1; text-overflow:clip; text-align:left; }
 .roms-tab-x{ flex:none; width:20px; height:20px; margin-left:auto; display:grid; place-items:center; border-radius:5px; font-size:11px; line-height:1; color:rgba(255,255,255,.8); opacity:0; transition:opacity .15s ease, background .15s ease; }
 .roms-tab:hover .roms-tab-x{ opacity:1; }
 .roms-tab-x:hover{ background:rgba(255,255,255,.14); color:#fff; }
@@ -7416,7 +7416,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1148</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1149</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -8716,17 +8716,9 @@ window.showAvatarDetail = function(item){
     var termBooted = false;
     window.__openTerm = openTerm;
     function openTerm(){
-      isOpen = true;
-      term.classList.add('open');
-      if (window.__refreshWinIcons) window.__refreshWinIcons();
-      if (window.shPushTitle) window.shPushTitle('Console', '');
-      if (!termBooted) {
-        termBooted = true;
-        print('plot-twist shell 1.2.0');
-        print('type "help" for the list of commands.');
-        print('');
-      }
-      setTimeout(() => input.focus(), 100);
+      /* the console is an app like any other: a tab in a
+         high functioning window, its own local page */
+      if (window.__openExplorerTab) window.__openExplorerTab('/console/', 'Console', '/xrOS/app-icons/console.png');
     }
     function closeTerm(){
       isOpen = false;
@@ -13393,7 +13385,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           }
           doc.addEventListener('click', function(e){
             var a = e.target.closest ? e.target.closest('a[href]') : null;
-            if (!a || !/^https?:/i.test(a.href)) return;
+            if (!a || !/^(https?:|plot-twist:)/i.test(a.href)) return;
             e.preventDefault();
             e.stopPropagation();
             /* the tab takes the clicked app's own icon and
@@ -13424,7 +13416,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          web a cross origin page cannot report, so the
          tile name and the site favicon stand */
       window.addEventListener('message', function(e){
-        if (!dashEl || e.source !== dashEl.contentWindow || !e.data || !e.data.ptFrameMeta) return;
+        if (!dashEl || e.source !== dashEl.contentWindow || !e.data) return;
+        if (e.data.ptCloseTab){ closeTab(activeTab); return; }
+        if (!e.data.ptFrameMeta) return;
         if (!cur || cur.path !== '') return;
         var url = String(e.data.url || '');
         var path = '';
@@ -13777,9 +13771,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       listEl.addEventListener('click', function(e){
         var app = e.target.closest ? e.target.closest('.roms-tile.apptile') : null;
         if (app){
-          if (window.__openTerm) window.__openTerm();
-          win.classList.add('minimized');
-          if (window.__refreshWinIcons) window.__refreshWinIcons();
+          inst.openUrlTab('/console/', 'Console', '/xrOS/app-icons/console.png');
           return;
         }
         var row = e.target.closest ? e.target.closest('.roms-tile.folder') : null;
@@ -13927,6 +13919,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (window.__syncShellWinState) window.__syncShellWinState();
       if (window.__refreshWinIcons) window.__refreshWinIcons();
     };
+    window.addEventListener('message', function(e){
+      if (!e.data) return;
+      if (e.data.ptConsole){
+        var c = e.data.ptConsole;
+        if (c === 'applyCustomHallBg' && window.applyCustomHallBg) window.applyCustomHallBg(e.data.url);
+        else if (c === 'stopVideo'){ try { if (window.ytPlayer && window.ytPlayer.stopVideo) window.ytPlayer.stopVideo(); } catch (err){} }
+        else if (typeof window[c] === 'function' && ['playTrackOne','refreshMusicPlaylist','disengageThemeVideo','openThemeCreator'].indexOf(c) >= 0) window[c]();
+      }
+    });
     /* the shell nav and search drive whichever explorer was
        touched last */
     window.shNavOverride = {
@@ -16215,4 +16216,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1148 -->
+<!-- deploy retrigger 1119-1149 -->
