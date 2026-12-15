@@ -29,12 +29,7 @@
   .clock b{ font-size:1.05vw; font-weight:600; }
   .clock span{ display:block; font-size:.78vw; color:rgba(255,255,255,.66); }
   .widget{
-    margin:2vw 0 .4vw; padding:1.7vw 2vw; border-radius:1.7vw;
-    display:flex; align-items:flex-end; gap:2vw;
-    background:linear-gradient(150deg, rgba(255,255,255,.13), rgba(255,255,255,.045) 58%);
-    border:1px solid rgba(255,255,255,.16);
-    box-shadow:0 1.4vw 3.6vw rgba(0,0,0,.36), inset 0 1px 0 rgba(255,255,255,.2);
-    backdrop-filter:blur(18px) saturate(1.35); -webkit-backdrop-filter:blur(18px) saturate(1.35);
+    margin:1.2vw 0 .4vw; display:flex; align-items:flex-end; gap:2vw;
   }
   h1{ font-size:3.5vw; font-weight:200; letter-spacing:-.07vw; line-height:1; }
   .widget .date{ margin-left:auto; text-align:right; font-size:1vw; color:rgba(255,255,255,.72); font-weight:300; }
@@ -57,10 +52,6 @@
 <body>
 <div class="wash"></div>
 <main>
-  <header>
-    <img class="me" src="/xrOS/sh-avatar.jpg" alt="">
-    <div class="who"><b>totl</b></div>
-  </header>
   <div class="widget"><h1 id="greeting">Hello</h1><div class="date"><b id="bigtime"></b><span id="bigdate"></span></div></div>
   <div id="rows"></div>
 </main>
