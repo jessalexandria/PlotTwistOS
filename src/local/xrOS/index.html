@@ -3778,17 +3778,17 @@ body.win-resizing #romsWindow, body.win-resizing .roms-clone{ transition:none !i
    simply reflow into the narrower span */
 body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full{ translate:none; width:calc(100vw - var(--wallet-w, 0px) - 16px) !important; }
 body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .28s ease, left .38s ease, top .38s ease, width var(--wallet-motion), height .38s ease, translate var(--wallet-motion); }
-#romsWindow .roms-head, .roms-clone .roms-head{ height:58px; padding:7px 10px 7px 6px; gap:8px; cursor:default; z-index:1; transition:margin-bottom .38s ease, transform .38s ease, visibility 0s; }
+#romsWindow .roms-head, .roms-clone .roms-head{ height:46px; padding:4px 8px 4px 6px; gap:8px; background:#000; cursor:default; z-index:1; transition:margin-bottom .38s ease, transform .38s ease, visibility 0s; }
 #romsWindow .roms-body, .roms-clone .roms-body{ position:relative; z-index:2; }
 #romsWindow .roms-main, .roms-clone .roms-main{ transition:margin-top .38s ease; }
 /* mini: the whole bar slides down behind the inner
    window, which rises to take its place, so the mini
    is just the app. full screen reverses it and the bar
    slides back up into view */
-#romsWindow:not(.full) .roms-head, .roms-clone:not(.full) .roms-head{ margin-bottom:-58px; transform:translateY(58px); visibility:hidden; pointer-events:none; transition:margin-bottom .38s ease, transform .38s ease, visibility 0s .38s; }
+#romsWindow:not(.full) .roms-head, .roms-clone:not(.full) .roms-head{ margin-bottom:-46px; transform:translateY(46px); visibility:hidden; pointer-events:none; transition:margin-bottom .38s ease, transform .38s ease, visibility 0s .38s; }
 #romsWindow:not(.full) .roms-main, .roms-clone:not(.full) .roms-main{ margin-top:0; }
 .roms-nav{ flex:none; width:74px; overflow:hidden; transition:width .38s ease, opacity .25s ease, visibility .38s; }
-#romsWindow .roms-nav .sh-nav-btn, .roms-clone .roms-nav .sh-nav-btn{ height:36px; flex:none; opacity:.22; transition:opacity .25s ease; }
+#romsWindow .roms-nav .sh-nav-btn, .roms-clone .roms-nav .sh-nav-btn{ height:30px; flex:none; opacity:.22; transition:opacity .25s ease; }
 #romsWindow .roms-nav .sh-nav-btn:not(:disabled), .roms-clone .roms-nav .sh-nav-btn:not(:disabled){ opacity:.65; }
 #romsWindow .roms-nav .sh-nav-btn:not(:disabled):hover, .roms-clone .roms-nav .sh-nav-btn:not(:disabled):hover{ opacity:.95; }
 #romsWindow .roms-tabs, .roms-clone .roms-tabs{ flex:1 1 auto; width:auto; margin:0; transition:background .3s ease, padding .38s ease; }
@@ -3798,13 +3798,14 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
    to share what is left */
 #romsWindow .roms-tabs, .roms-clone .roms-tabs{ flex:0 1 auto; width:calc(var(--tabn, 1) * 120px + 4px); }
 #romsWindow .aw-module, .roms-clone .aw-module{ margin-left:auto; }
-.roms-tab{ display:flex; align-items:center; justify-content:center; gap:7px; min-width:0; padding:6px 12px; transition:padding .38s ease, gap .38s ease; }
-.roms-tab-ic{ width:18px; height:18px; flex:none; object-fit:contain; pointer-events:none; }
+.roms-tab{ display:flex; align-items:center; justify-content:center; gap:7px; min-width:0; padding:4px 12px; transition:padding .38s ease, gap .38s ease; }
+.roms-tab-ic{ width:16px; height:16px; flex:none; object-fit:contain; pointer-events:none; }
 .roms-tab-label{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transition:opacity .22s ease; }
 .roms-tab-add{ margin:0; overflow:hidden; transition:width .38s ease, opacity .25s ease, visibility .38s; }
 /* the shared module sits in the tab bar itself, at its
    far right, instead of floating over the window */
-#romsWindow .aw-module, .roms-clone .aw-module{ position:relative; top:auto; right:auto; flex:none; width:80px; opacity:1; }
+#romsWindow .aw-module, .roms-clone .aw-module{ position:relative; top:auto; right:auto; flex:none; width:68px; padding:3px; opacity:1; }
+#romsWindow .aw-module button, .roms-clone .aw-module button{ width:28px; height:28px; }
 #romsWindow.full .aw-module, .roms-clone.full .aw-module{ pointer-events:auto; }
 #romsWindow:not(.full) .aw-x, .roms-clone:not(.full) .aw-x{ opacity:1; pointer-events:auto; }
 .roms-nav, .roms-tab-add{ min-width:0; }
@@ -7376,7 +7377,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1134</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1135</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16007,4 +16008,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1134 -->
+<!-- deploy retrigger 1119-1135 -->
