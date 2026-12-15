@@ -7453,7 +7453,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1158</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1159</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13557,7 +13557,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       window.addEventListener('message', function(e){
         if (!dashEl || e.source !== dashEl.contentWindow || !e.data) return;
         if (e.data.ptCloseTab){ closeTab(activeTab); return; }
-        if (e.data.mcHome !== undefined){ win.classList.toggle('mc-home', !!e.data.mcHome); return; }
+        if (e.data.mcHome !== undefined){ win.__mcOff = !e.data.mcHome; win.classList.toggle('mc-home', !!e.data.mcHome); return; }
         if (!e.data.ptFrameMeta) return;
         if (!cur || cur.path !== '') return;
         var url = String(e.data.url || '');
@@ -13671,7 +13671,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function renderTabs(){
         if (!tabsEl) return;
         tabsEl.style.setProperty('--tabn', tabs.length);
-        if (!tabDash || tabDash.indexOf('media-center') === -1) win.classList.remove('mc-home');
+        if (!tabDash || tabDash.indexOf('media-center') === -1){ win.classList.remove('mc-home'); win.__mcOff = false; }
+        else if (!win.__mcOff) win.classList.add('mc-home');
         var glass = tabsEl.querySelector('.roms-tab-glass');
         if (!glass){
           glass = document.createElement('div');
@@ -16474,4 +16475,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1158 -->
+<!-- deploy retrigger 1119-1159 -->
