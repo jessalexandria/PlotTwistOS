@@ -3403,6 +3403,7 @@ body.os-shell.ps-game-mini:not(.ps-minimized):not(.win-full) #psGameTrigger{ dis
 .sh-win-ic.explorer-ic:hover{ width:var(--stack-open-w, 40px); z-index:2; }
 .sh-win-ic .wi-tab-ic{ position:absolute; top:5px; left:calc(5px + var(--i, 0) * 8px); width:30px; height:30px; object-fit:contain; border-radius:6px; transition:left .28s ease, opacity .28s ease; }
 .sh-win-ic.explorer-ic:hover .wi-tab-ic{ left:calc(5px + var(--i, 0) * 38px); opacity:1 !important; }
+.sh-win-ic.explorer-ic .wi-dot{ left:20px; }
 /* one window per app, opened from the apps popup or the apps window */
 .appwin{ position:fixed; z-index:200050; border-radius:16px; overflow:hidden; background:#000;
   transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion); }
@@ -7405,7 +7406,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1142</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1143</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16151,4 +16152,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1142 -->
+<!-- deploy retrigger 1119-1143 -->
