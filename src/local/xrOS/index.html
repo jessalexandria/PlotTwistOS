@@ -7484,7 +7484,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1180</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1181</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13490,23 +13490,26 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         else {
           document.body.classList.add('xros-closing');
           clearTimeout(xrosCloseT);
-          xrosCloseT = setTimeout(function(){ document.body.classList.remove('xros-closing'); }, 480);
+          xrosCloseT = setTimeout(function(){ document.body.classList.remove('xros-closing'); }, 180);
         }
         return;
       }
       if (up){
         clearTimeout(xrosCloseT); document.body.classList.remove('xros-closing');
+        document.body.classList.add('xros-fluid');
         clearRoom();
+        setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 800);
         return;
       }
-      /* the windows wait for xrOS to finish closing,
-         still shrunk, then the room puts itself back */
-      document.body.classList.add('xros-closing');
+      /* one fluid motion: the windows start back while
+         xrOS is still closing, on the same curve */
+      document.body.classList.add('xros-closing', 'xros-fluid');
       clearTimeout(xrosCloseT);
       xrosCloseT = setTimeout(function(){
         document.body.classList.remove('xros-closing');
         restoreRoom();
-      }, 480);
+        setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 750);
+      }, 180);
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   })();
   /* the roms file explorer: draggable, closable windows over
@@ -16559,4 +16562,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1180 -->
+<!-- deploy retrigger 1119-1181 -->
