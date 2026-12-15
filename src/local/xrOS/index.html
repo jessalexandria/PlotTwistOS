@@ -3430,7 +3430,7 @@ body.os-shell.xros-full-open #romsWindow.open:not(.full) .aw-x,
 body.os-shell.xros-full-open .roms-clone.open:not(.full) .aw-x{ scale:calc(1 / var(--xros-scale, .72)); transform-origin:top right; }
 /* one window per app, opened from the apps popup or the apps window */
 .appwin{ position:fixed; z-index:200050; border-radius:24px; overflow:hidden; background:#000; scale:1;
-  transition:opacity .28s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), scale .6s ease, border-radius .6s ease; }
+  transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), scale .6s ease, border-radius .6s ease; }
 .appwin.dragging{ transition:none; }
 /* while the screen itself is resizing, windows track
    it instantly instead of trailing their .38s
@@ -3743,7 +3743,7 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .28s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
   transform:translate(-50%,-50%); width:min(680px, 92vw); height:min(500px, calc(100vh - 2.5vw - 102px));
   border-radius:24px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #1d1d20, #141416);
@@ -3838,7 +3838,7 @@ body.win-resizing #romsWindow, body.win-resizing .roms-clone{ transition:none !i
    picture on the shared wallet curve, never a narrower
    layout with everything inside reflowed */
 body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full{ translate:none; }
-body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .28s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform var(--wallet-motion), scale .6s ease; }
+body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform var(--wallet-motion), scale .6s ease; }
 #romsWindow .roms-head, .roms-clone .roms-head{ height:46px; padding:4px 8px 4px 6px; gap:8px; background:#000; cursor:default; z-index:1; transition:margin-bottom .6s ease, transform .6s ease, visibility 0s; }
 #romsWindow .roms-body, .roms-clone .roms-body{ position:relative; z-index:2; }
 #romsWindow .roms-main, .roms-clone .roms-main{ transition:margin-top .6s ease; }
@@ -7487,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1196</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1197</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16639,4 +16639,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1196 -->
+<!-- deploy retrigger 1119-1197 -->
