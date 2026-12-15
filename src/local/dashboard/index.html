@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ min-height:100%; }
+  body{
+    font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#fff;
+    background:#060912 url('/xrOS/sky-bg.jpg') center top / cover no-repeat fixed;
+    overflow-x:hidden;
+  }
+  /* the picture is the page, the tiles sit on it: a wash
+     that leaves the sky alone at the top and settles to
+     near black where the rows live */
+  .wash{ position:fixed; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(4,6,16,.18) 0, rgba(4,6,16,.38) 34vh, rgba(4,5,12,.86) 68vh, #05060d 100%); }
+  main{ position:relative; max-width:1560px; margin:0 auto; padding:26px 3.4vw 72px; }
+  header{ display:flex; align-items:center; gap:14px; }
+  .me{ width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.75); }
+  .who{ line-height:1.15; }
+  .who b{ display:block; font-size:16px; font-weight:600; letter-spacing:.1px; }
+  .who span{ font-size:12.5px; color:rgba(255,255,255,.68); }
+  .clock{ margin-left:auto; text-align:right; line-height:1.1; }
+  .clock b{ display:block; font-size:22px; font-weight:300; letter-spacing:.4px; }
+  .clock span{ font-size:12.5px; color:rgba(255,255,255,.68); }
+  h1{ margin:7.5vh 0 6px; font-size:clamp(38px, 5.2vw, 72px); font-weight:200; letter-spacing:-1.5px; text-shadow:0 2px 30px rgba(0,0,0,.55); }
+  .sub{ font-size:16px; color:rgba(255,255,255,.76); font-weight:300; margin-bottom:5vh; }
+  section{ margin-top:38px; }
+  h2{ font-size:19px; font-weight:600; letter-spacing:.1px; margin-bottom:14px; }
+  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(148px, 1fr)); gap:10px; }
+  .row.hero{ grid-template-columns:2.06fr repeat(4, 1fr); }
+  .tile{
+    position:relative; display:block; aspect-ratio:1; border-radius:10px; overflow:hidden;
+    color:#fff; text-decoration:none; outline:2px solid transparent; outline-offset:2px;
+    background:linear-gradient(150deg, var(--a), var(--b));
+    box-shadow:0 14px 34px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.22);
+    transition:transform .18s ease, outline-color .18s ease, box-shadow .18s ease;
+  }
+  .tile.wide{ aspect-ratio:auto; }
+  .tile:hover, .tile:focus-visible{ transform:scale(1.045); outline-color:#fff; z-index:2;
+    box-shadow:0 22px 48px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.25); }
+  .tile img{ position:absolute; left:50%; top:43%; transform:translate(-50%,-50%);
+    width:46%; height:46%; object-fit:contain; filter:drop-shadow(0 8px 16px rgba(0,0,0,.35)); pointer-events:none; }
+  .tile.wide img{ width:120px; height:120px; left:34px; transform:translateY(-50%); }
+  .tile span{ position:absolute; left:14px; right:12px; bottom:12px; font-size:14.5px; font-weight:600;
+    letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:clip; text-shadow:0 1px 8px rgba(0,0,0,.45); }
+  .tile.wide span{ left:178px; bottom:auto; top:50%; transform:translateY(-50%); font-size:30px; font-weight:300; }
+  .tile small{ position:absolute; left:14px; bottom:34px; font-size:11px; font-weight:600;
+    letter-spacing:1.6px; text-transform:uppercase; color:rgba(255,255,255,.72); }
+  footer{ margin-top:56px; font-size:12.5px; color:rgba(255,255,255,.42); }
+  @media (max-width:900px){
+    .row.hero{ grid-template-columns:repeat(2, 1fr); }
+    .tile.wide{ grid-column:span 2; aspect-ratio:2.6; }
+    h1{ margin-top:5vh; }
+  }
+  @media (max-width:560px){
+    .row{ grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); }
+    .tile.wide img{ width:72px; height:72px; left:20px; }
+    .tile.wide span{ left:112px; font-size:22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wash"></div>
+<main>
+  <header>
+    <img class="me" src="/xrOS/sh-avatar.jpg" alt="">
+    <div class="who"><b>totl</b><span id="day"></span></div>
+    <div class="clock"><b id="time"></b><span id="date"></span></div>
+  </header>
+  <h1 id="greeting">Hello</h1>
+  <p class="sub">Your apps and the web, in one place.</p>
+  <div id="rows"></div>
+  <footer>totl dashboard</footer>
+</main>
+<script>
+  var I = '/xrOS/app-icons/';
+  var ROWS = [
+    ['Jump back in', 'hero', [
+      ['YouTube', 'https://www.youtube.com/', I + 'youtube.png', '#e62117', '#7d0d08', 'wide'],
+      ['Discord', 'https://discord.com/app', I + 'discord.png', '#5865f2', '#2b3178'],
+      ['Instagram', 'https://www.instagram.com/', I + 'instagram.png', '#c13584', '#5d1a63'],
+      ['Shared Browser', 'https://totl.us/apps/social-browser', '/img/appIcon1.png', '#3d4bdb', '#171d63'],
+      ['Mini Games', 'https://totl.us/apps/mini-games', '/img/appIcon3.png', '#0d9b76', '#064a3c']
+    ]],
+    ['Applications', '', [
+      ['Shared Browser', 'https://totl.us/apps/social-browser', '/img/appIcon1.png', '#3d4bdb', '#171d63'],
+      ['Mini Games', 'https://totl.us/apps/mini-games', '/img/appIcon3.png', '#0d9b76', '#064a3c'],
+      ['Media Center', 'https://totl.us/apps/media-center/', '/img/appIcon2.png', '#7b2ff2', '#33105f'],
+      ['Music Player', 'https://totl.us/apps/music-player', I + 'media.png', '#d63d8c', '#5c1238'],
+      ['Live TV', 'https://totl.us/apps/live-tv/guide/?v=9', I + 'tv.png', '#1477c9', '#0a3559'],
+      ['xrOS', 'https://totl.us/xrOS/', I + 'totl.png', '#23232e', '#0b0b12']
+    ]],
+    ['Social', '', [
+      ['Instagram', 'https://www.instagram.com/', I + 'instagram.png', '#c13584', '#5d1a63'],
+      ['Discord', 'https://discord.com/app', I + 'discord.png', '#5865f2', '#2b3178'],
+      ['X', 'https://x.com/', I + 'x.png', '#2a2a2a', '#000000'],
+      ['WhatsApp', 'https://web.whatsapp.com/', I + 'whatsapp.png', '#12a35c', '#07522f'],
+      ['Messenger', 'https://www.messenger.com/', I + 'messenger.png', '#2b7fff', '#5b2bd6'],
+      ['Facebook', 'https://www.facebook.com/', I + 'facebook.png', '#1877f2', '#0a3f83'],
+      ['Snapchat', 'https://web.snapchat.com/', I + 'snapchat.png', '#d9c400', '#7a6e00']
+    ]],
+    ['Watch and listen', '', [
+      ['YouTube', 'https://www.youtube.com/', I + 'youtube.png', '#e62117', '#7d0d08'],
+      ['Spotify', 'https://open.spotify.com/', I + 'spotify.png', '#159a48', '#063d1e'],
+      ['Twitch', 'https://www.twitch.tv/', 'https://www.twitch.tv/favicon.ico', '#9146ff', '#3c1473'],
+      ['Netflix', 'https://www.netflix.com/', 'https://www.netflix.com/favicon.ico', '#3a0a0e', '#120304'],
+      ['Steam', 'https://store.steampowered.com/', I + 'steam.png', '#2a475e', '#101b27'],
+      ['Roblox', 'https://www.roblox.com/', I + 'roblox.png', '#3c3f45', '#141518']
+    ]],
+    ['Around the web', '', [
+      ['ChatGPT', 'https://chatgpt.com/', I + 'chatgpt.png', '#17685a', '#07332c'],
+      ['Claude', 'https://claude.ai/', I + 'claude.png', '#c96f4a', '#63311d'],
+      ['GitHub', 'https://github.com/', I + 'github.png', '#333a45', '#0d1117'],
+      ['VS Code', 'https://vscode.dev/', I + 'vscode.png', '#1f7fd1', '#0d3d68'],
+      ['Reddit', 'https://www.reddit.com/', 'https://www.reddit.com/favicon.ico', '#d63d0c', '#631c05'],
+      ['Amazon', 'https://www.amazon.com/', 'https://www.amazon.com/favicon.ico', '#37475a', '#131921'],
+      ['Gmail', 'https://mail.google.com/', 'https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico', '#b83a30', '#571a15'],
+      ['Wikipedia', 'https://en.wikipedia.org/', 'https://en.wikipedia.org/favicon.ico', '#4a4f57', '#191b1f']
+    ]]
+  ];
+  var rows = document.getElementById('rows');
+  ROWS.forEach(function(r){
+    var sec = document.createElement('section');
+    var h = document.createElement('h2'); h.textContent = r[0]; sec.appendChild(h);
+    var row = document.createElement('div'); row.className = 'row ' + r[1];
+    r[2].forEach(function(t){
+      var a = document.createElement('a');
+      a.className = 'tile' + (t[5] ? ' ' + t[5] : '');
+      a.href = t[1];
+      a.style.setProperty('--a', t[3]); a.style.setProperty('--b', t[4]);
+      var img = document.createElement('img'); img.src = t[2]; img.alt = '';
+      img.addEventListener('error', function(){ img.src = '/favicon.ico'; });
+      var s = document.createElement('span'); s.textContent = t[0];
+      a.appendChild(img); a.appendChild(s); row.appendChild(a);
+    });
+    sec.appendChild(row); rows.appendChild(sec);
+  });
+  function tick(){
+    var n = new Date(), h = n.getHours();
+    document.getElementById('greeting').textContent =
+      h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('time').textContent =
+      String(h).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+    var d = n.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    document.getElementById('date').textContent = d;
+    document.getElementById('day').textContent = d;
+  }
+  tick(); setInterval(tick, 20000);
+</script>
+</body>
+</html>
