@@ -3272,7 +3272,7 @@ body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; point
 /* the plus sits right of the search bar and slides right as
    window icons join the dock, always ending up on their right */
 #shPlusBtn{ position:absolute; left:360px; bottom:24px; z-index:2147483002; width:36px; height:36px; border-radius:0; border:0; background:none; color:#fff; font-size:21px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
-.sh-win-ic{ width:40px; min-width:0; height:40px; border-radius:0; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, visibility .3s; }
+.sh-win-ic{ width:40px; min-width:0; height:40px; border-radius:0; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, transform .45s ease, visibility .3s; }
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.7); }
 .sh-win-ic img{ width:100%; height:100%; object-fit:contain; border-radius:6px; display:block; }
@@ -7487,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1186</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1187</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16218,6 +16218,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var dead = wiKeys[k]; dead.__wiDead = true;
           delete wiKeys[k];
           dead.style.opacity = '0';
+          dead.style.transform = 'scale(0)';
           dead.style.width = '0px';
           dead.style.paddingLeft = '0px';
           dead.style.paddingRight = '0px';
@@ -16573,4 +16574,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1186 -->
+<!-- deploy retrigger 1119-1187 -->
