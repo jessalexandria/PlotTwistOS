@@ -7480,7 +7480,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1177</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1178</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13442,11 +13442,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           if (window.__restoreFromDock) window.__restoreFromDock(win);
           else win.classList.remove('minimized', 'dock-min');
         });
-        var act = saved.active;
-        if (!saved.touched && act.isConnected && act.classList.contains('open') && !act.classList.contains('full') && !act.classList.contains('minimized') && !act.classList.contains('dock-min')){
-          skip.push(act);
-          act.style.left = saved.geo.left; act.style.top = saved.geo.top; act.style.transform = saved.geo.transform;
-        }
+        /* where xrOS put the active window is simply where it lives now */
       }
       document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)').forEach(function(win){
         if (win.classList.contains('dragging') || skip.indexOf(win) >= 0) return;
@@ -16543,4 +16539,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1177 -->
+<!-- deploy retrigger 1119-1178 -->
