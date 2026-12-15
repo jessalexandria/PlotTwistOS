@@ -3427,8 +3427,8 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .roms-clone.open
 body.os-shell.xros-full-open #romsWindow.open:not(.full) .aw-x,
 body.os-shell.xros-full-open .roms-clone.open:not(.full) .aw-x{ scale:1.3889; transform-origin:top right; }
 /* one window per app, opened from the apps popup or the apps window */
-.appwin{ position:fixed; z-index:200050; border-radius:16px; overflow:hidden; background:#000; scale:1;
-  transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), scale .38s ease; }
+.appwin{ position:fixed; z-index:200050; border-radius:24px; overflow:hidden; background:#000; scale:1;
+  transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), scale .38s ease, border-radius .38s ease; }
 .appwin.dragging{ transition:none; }
 /* while the screen itself is resizing, windows track
    it instantly instead of trailing their .38s
@@ -3724,9 +3724,9 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), transform .38s ease, scale .38s ease;
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), transform .38s ease, scale .38s ease, border-radius .38s ease;
   transform:translate(-50%,-50%); width:min(680px, 92vw); height:min(500px, calc(100vh - 2.5vw - 102px));
-  border-radius:16px; overflow:hidden; flex-direction:column;
+  border-radius:24px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #1d1d20, #141416);
   border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
@@ -3766,6 +3766,12 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
 .roms-dash{ display:none; width:100%; height:100%; border:0; background:#0e0e10; }
 .roms-main.dash-on .roms-dash{ display:block; }
 .roms-main.dash-on .roms-list{ display:none; }
+/* media center's edge shadows live on the shell, on
+   the window's own box, so they are flush with its
+   edges on every frame of a resize instead of trailing
+   the inner page's relayout */
+#romsWindow.mc-home .roms-main, .roms-clone.mc-home .roms-main{ position:relative; }
+#romsWindow.mc-home .roms-main::after, .roms-clone.mc-home .roms-main::after{ content:""; position:absolute; inset:0; z-index:3; border-radius:inherit; pointer-events:none; background:linear-gradient(to left, rgba(4,4,6,.92) 0%, rgba(4,4,6,.5) 55%, rgba(4,4,6,0) 100%) right top / 33% 100% no-repeat, linear-gradient(to top, rgba(4,4,6,.94) 0%, rgba(4,4,6,.55) 55%, rgba(4,4,6,0) 100%) left bottom / 100% 22% no-repeat, linear-gradient(to bottom, rgba(4,4,6,.94) 0%, rgba(4,4,6,.55) 55%, rgba(4,4,6,0) 100%) left top / 100% 22% no-repeat; }
 .roms-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:18px 10px; }
 .roms-tile{ display:flex; flex-direction:column; align-items:center; gap:7px; background:none; border:0; padding:8px 2px 6px; border-radius:10px; cursor:pointer; font:inherit; }
 .roms-tile:hover{ background:rgba(255,255,255,.07); }
@@ -7447,7 +7453,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1157</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1158</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13371,6 +13377,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       return b.contains('os-shell') && ((b.contains('ps-launched') && !b.contains('ps-minimized') && !b.contains('ps-home-mini')) || b.contains('xros-full-open'));
     }
     var wasUp = xrosUp();
+    var xrosSaved = null;
+    document.addEventListener('pointerdown', function(e){
+      if (xrosSaved && xrosSaved.active && xrosSaved.active.contains(e.target)) xrosSaved.touched = true;
+    }, true);
     new MutationObserver(function(){
       var up = xrosUp();
       if (up === wasUp) return;
@@ -13382,8 +13392,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var wins = Array.prototype.slice.call(document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)'));
         if (!wins.length) return;
         var active = wins.indexOf(window.__frontWin) >= 0 ? window.__frontWin : wins.reduce(function(a, c){ return (parseInt(c.style.zIndex, 10) || 0) >= (parseInt(a.style.zIndex, 10) || 0) ? c : a; });
-        wins.forEach(function(win){
-          if (win === active) return;
+        xrosSaved = { active: active, touched: false,
+          geo: { left: active.style.left, top: active.style.top, transform: active.style.transform },
+          minimized: wins.filter(function(w){ return w !== active; }).sort(function(a, c){ return (parseInt(a.style.zIndex, 10) || 0) - (parseInt(c.style.zIndex, 10) || 0); }) };
+        xrosSaved.minimized.forEach(function(win){
           if (window.__minimizeToDock) window.__minimizeToDock(win);
           else win.classList.add(win.classList.contains('appwin') ? 'dock-min' : 'minimized');
         });
@@ -13392,8 +13404,29 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         window.__boundWindow(active, innerWidth - 16 - vw, 16, { width: vw, height: vh });
         return;
       }
+      /* closing xrOS puts the room back: an untouched
+         active window returns to its exact spot, and the
+         windows xrOS minimised reopen in their own order,
+         their stacking never touched */
+      var saved = xrosSaved;
+      xrosSaved = null;
+      var skip = [];
+      if (saved){
+        saved.minimized.forEach(function(win){
+          if (!win.isConnected || !win.classList.contains('open')) return;
+          if (!(win.classList.contains('minimized') || win.classList.contains('dock-min'))) return;
+          skip.push(win);
+          if (window.__restoreFromDock) window.__restoreFromDock(win);
+          else win.classList.remove('minimized', 'dock-min');
+        });
+        var act = saved.active;
+        if (!saved.touched && act.isConnected && act.classList.contains('open') && !act.classList.contains('full') && !act.classList.contains('minimized') && !act.classList.contains('dock-min')){
+          skip.push(act);
+          act.style.left = saved.geo.left; act.style.top = saved.geo.top; act.style.transform = saved.geo.transform;
+        }
+      }
       document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)').forEach(function(win){
-        if (win.classList.contains('dragging')) return;
+        if (win.classList.contains('dragging') || skip.indexOf(win) >= 0) return;
         var r = win.getBoundingClientRect();
         if (!r.width || !r.height) return;
         window.__boundWindow(win, r.left + r.width / 2 - win.offsetWidth / 2, r.top + r.height / 2 - win.offsetHeight / 2, { width: win.offsetWidth, height: win.offsetHeight });
@@ -13524,6 +13557,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       window.addEventListener('message', function(e){
         if (!dashEl || e.source !== dashEl.contentWindow || !e.data) return;
         if (e.data.ptCloseTab){ closeTab(activeTab); return; }
+        if (e.data.mcHome !== undefined){ win.classList.toggle('mc-home', !!e.data.mcHome); return; }
         if (!e.data.ptFrameMeta) return;
         if (!cur || cur.path !== '') return;
         var url = String(e.data.url || '');
@@ -13637,6 +13671,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function renderTabs(){
         if (!tabsEl) return;
         tabsEl.style.setProperty('--tabn', tabs.length);
+        if (!tabDash || tabDash.indexOf('media-center') === -1) win.classList.remove('mc-home');
         var glass = tabsEl.querySelector('.roms-tab-glass');
         if (!glass){
           glass = document.createElement('div');
@@ -15942,6 +15977,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (btn && !win.__shrinking) dockShrink(win, btn, function(){ win.classList.add(cls); syncShellWinState(); });
       else { win.classList.add(cls); syncShellWinState(); }
     };
+    window.__restoreFromDock = function(win){
+      var btn = win.dataset.pinKey ? wiKeys['pin:' + win.dataset.pinKey] : (win.dataset.wiKey ? wiKeys[win.dataset.wiKey] : wiKeys['win:' + win.id]);
+      win.classList.remove('minimized', 'dock-min');
+      if (btn) dockGrow(win, btn);
+      syncShellWinState(); refreshWinIcons();
+    };
     window.__refreshWinIcons = function(){ refreshWinIcons(); };
     window.__raiseWin = raiseWin;
     function wiAppTier(el){
@@ -16433,4 +16474,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1157 -->
+<!-- deploy retrigger 1119-1158 -->
