@@ -3418,16 +3418,16 @@ body.os-shell.xros-full-open .appwin:not(.full),
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #romsWindow.open:not(.full),
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .roms-clone.open:not(.full),
 body.os-shell.xros-full-open #romsWindow.open:not(.full),
-body.os-shell.xros-full-open .roms-clone.open:not(.full){ scale:.72; }
-body.os-shell.xros-closing :is(.appwin:not(.full), #romsWindow.open:not(.full), .roms-clone.open:not(.full)){ scale:.72; }
-body.os-shell.xros-closing :is(.appwin:not(.full) .aw-module, #romsWindow.open:not(.full) .aw-mini-module, .roms-clone.open:not(.full) .aw-mini-module){ scale:1.3889; transform-origin:top right; }
+body.os-shell.xros-full-open .roms-clone.open:not(.full){ scale:var(--xros-scale, .72); }
+body.os-shell.xros-closing :is(.appwin:not(.full), #romsWindow.open:not(.full), .roms-clone.open:not(.full)){ scale:var(--xros-scale, .72); }
+body.os-shell.xros-closing :is(.appwin:not(.full) .aw-module, #romsWindow.open:not(.full) .aw-mini-module, .roms-clone.open:not(.full) .aw-mini-module){ scale:calc(1 / var(--xros-scale, .72)); transform-origin:top right; }
 /* the close button never shrinks with the window */
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-x, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-module,
 body.os-shell.xros-full-open .appwin:not(.full) .aw-x, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-module,
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #romsWindow.open:not(.full) .aw-x,
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .roms-clone.open:not(.full) .aw-x,
 body.os-shell.xros-full-open #romsWindow.open:not(.full) .aw-x,
-body.os-shell.xros-full-open .roms-clone.open:not(.full) .aw-x{ scale:1.3889; transform-origin:top right; }
+body.os-shell.xros-full-open .roms-clone.open:not(.full) .aw-x{ scale:calc(1 / var(--xros-scale, .72)); transform-origin:top right; }
 /* one window per app, opened from the apps popup or the apps window */
 .appwin{ position:fixed; z-index:200050; border-radius:24px; overflow:hidden; background:#000; scale:1;
   transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), scale .38s ease, border-radius .38s ease; }
@@ -3499,7 +3499,7 @@ body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * 
 #romsWindow.full .aw-mini-module, .roms-clone.full .aw-mini-module{ opacity:0; pointer-events:none; }
 #romsWindow:not(.full) .aw-x, .roms-clone:not(.full) .aw-x{ opacity:0 !important; pointer-events:none !important; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) :is(.appwin:not(.full) .aw-module, #romsWindow.open:not(.full) .aw-mini-module, .roms-clone.open:not(.full) .aw-mini-module),
-body.os-shell.xros-full-open :is(.appwin:not(.full) .aw-module, #romsWindow.open:not(.full) .aw-mini-module, .roms-clone.open:not(.full) .aw-mini-module){ scale:1.3889; transform-origin:top right; }
+body.os-shell.xros-full-open :is(.appwin:not(.full) .aw-module, #romsWindow.open:not(.full) .aw-mini-module, .roms-clone.open:not(.full) .aw-mini-module){ scale:calc(1 / var(--xros-scale, .72)); transform-origin:top right; }
 .aw-module{ transition:opacity .25s ease, scale .38s ease; }
 /* a fullscreen app window behaves like a fullscreen game for the
    dock: it slides down, the bottom trigger summons it back, and
@@ -7487,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1189</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1190</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -12666,6 +12666,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   }
   function showProfiles(){
     if (window.__xrosAnimating) return;
+    if (window.__syncXrosScale) window.__syncXrosScale();
     window.__xrosAnimating = true;
     setTimeout(function(){ window.__xrosAnimating = false; }, 1000);
     function toggleXros(){
@@ -13430,6 +13431,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     document.addEventListener('pointerdown', function(e){
       if (xrosSaved && xrosSaved.active && xrosSaved.active.contains(e.target)) xrosSaved.touched = true;
     }, true);
+    /* the default mini shrunk by xrOS is the biggest a
+       mini gets in there, never a ratio: a smaller window
+       shrinks only down to that size, and one already
+       smaller does not shrink at all */
+    window.__xrosScale = function(win, ow, oh){
+      if (!win.matches('#romsWindow, .roms-clone')) return .72;
+      var sc = Math.min(1, 489.6 / ow, 360 / oh);
+      win.style.setProperty('--xros-scale', sc);
+      return sc;
+    };
+    window.__syncXrosScale = function(){
+      document.querySelectorAll('#romsWindow.open:not(.full), .roms-clone.open:not(.full)').forEach(function(win){
+        window.__xrosScale(win, parseFloat(win.style.width) || win.offsetWidth, parseFloat(win.style.height) || win.offsetHeight);
+      });
+    };
+    document.addEventListener('pointerup', function(){ if (window.__syncXrosScale) window.__syncXrosScale(); });
     function clearRoom(){
       var wins = Array.prototype.slice.call(document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)'));
       if (!wins.length) return;
@@ -13448,7 +13465,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          top right computed from that clamps to the left */
       var ow = parseFloat(active.style.width) || active.offsetWidth;
       var oh = parseFloat(active.style.height) || active.offsetHeight;
-      var vw = ow * .72, vh = oh * .72;
+      var xsc = window.__xrosScale(active, ow, oh);
+      var vw = ow * xsc, vh = oh * xsc;
       window.__boundWindow(active, innerWidth - 16 - vw, 16, { width: vw, height: vh }, { width: ow, height: oh });
     }
     function restoreRoom(){
@@ -16582,4 +16600,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1189 -->
+<!-- deploy retrigger 1119-1190 -->
