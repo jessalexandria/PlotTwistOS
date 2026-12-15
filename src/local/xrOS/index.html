@@ -3751,7 +3751,7 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
    sits on the desktop, just hidden behind it; it comes back as it
    was when xrOS minimizes */
 #romsWindow.minimized, .roms-clone.minimized{ display:none; }
-#romsWindow.win-closing, .roms-clone.win-closing{ opacity:0 !important; pointer-events:none !important; }
+#romsWindow.win-closing, .roms-clone.win-closing{ opacity:0 !important; pointer-events:none !important; transition:opacity .45s ease !important; }
 /* maximised exactly like an app window: the 16px black
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
@@ -7484,7 +7484,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1181</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1182</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -12934,7 +12934,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var mty = (ar.top - pr.top + ar.height / 2) - (r.top - pr.top) - (r.height / 2) * ms;
     psWin.style.transformOrigin = '0 0';
     void psWin.offsetWidth;
-    psWin.style.transition = 'transform .58s cubic-bezier(.32,.72,0,1)';
+    psWin.style.transition = 'transform .85s cubic-bezier(.4,0,.2,1)';
     psWin.style.transform = 'translate(' + mtx + 'px, ' + mty + 'px) scale(' + ms + ')';
     document.body.classList.add('ps-minimized');
     psSyncTitle();
@@ -12948,7 +12948,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       psWin.style.height = psMinGeo ? psMinGeo.height : '';
       psWin.style.transform = '';
       psWin.style.transformOrigin = '';
-    }, 610);
+    }, 880);
   }
   function restorePs(){
     document.body.classList.add('ps-launched');
@@ -14036,7 +14036,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (win.__closing) return;
         win.__closing = true;
         win.classList.add('win-closing');
-        setTimeout(function(){ closeRomsNow(); }, 290);
+        document.body.classList.add('dock-up');
+        setTimeout(function(){ closeRomsNow(); }, 460);
       }
       function closeRomsNow(){
         win.__closing = false;
@@ -15731,7 +15732,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             addEventListener('pointerup', up);
           });
         }
-        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.opacity = '0'; win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); }, 280); }
+        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); }, 460); }
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
         win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ win.classList.remove('full'); syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
@@ -16506,7 +16507,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (window.__psPostScene) window.__psPostScene({ totlScenePause: 1 });
         win.dataset.title = title || 'Game';
         win.dataset.url = url;
-        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.opacity = '0'; win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(win.dataset.title); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); if (!document.querySelector('.appwin.gamewin') && window.__psPostScene) window.__psPostScene({ totlScenePause: 0 }); }, 280); }
+        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(win.dataset.title); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); if (!document.querySelector('.appwin.gamewin') && window.__psPostScene) window.__psPostScene({ totlScenePause: 0 }); }, 460); }
         win.__kill = killWin;
         win.querySelector('.gw-back').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-close').addEventListener('click', function(){ gameQuitAsk(win); });
@@ -16562,4 +16563,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1181 -->
+<!-- deploy retrigger 1119-1182 -->
