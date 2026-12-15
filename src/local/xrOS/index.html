@@ -3809,6 +3809,23 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
 #romsWindow.full .aw-module, .roms-clone.full .aw-module{ pointer-events:auto; }
 #romsWindow:not(.full) .aw-x, .roms-clone:not(.full) .aw-x{ opacity:1; pointer-events:auto; }
 .roms-nav, .roms-tab-add{ min-width:0; }
+/* windows file explorer tabs: flat tabs sitting on the
+   bottom of the black bar, rounded only at the top, the
+   active one lifted out of the bar in flat grey with its
+   icon and name at the left, no pill track and no glass.
+   minimise and close are just their icons */
+#romsWindow .roms-head, .roms-clone .roms-head{ padding-bottom:0; }
+#romsWindow .roms-tabs, .roms-clone .roms-tabs{ align-self:stretch; align-items:stretch; gap:0; padding:0; background:none; border-radius:0; }
+#romsWindow .roms-tab-glass, .roms-clone .roms-tab-glass{ display:none; }
+#romsWindow .roms-tab, .roms-clone .roms-tab{ justify-content:flex-start; border:0; border-radius:8px 8px 0 0; padding:0 12px; color:rgba(255,255,255,.65); font-size:12.5px; }
+#romsWindow .roms-tab:hover, .roms-clone .roms-tab:hover{ background:rgba(255,255,255,.07); }
+#romsWindow .roms-tab.on, .roms-clone .roms-tab.on{ background:#202020; color:#fff; }
+#romsWindow .roms-tab-add, .roms-clone .roms-tab-add{ background:none; border-radius:6px; }
+#romsWindow .roms-tab-add:hover, .roms-clone .roms-tab-add:hover{ background:rgba(255,255,255,.09); }
+#romsWindow .aw-module, .roms-clone .aw-module{ width:auto; padding:0; gap:2px; background:none; border:0; border-radius:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; }
+#romsWindow .aw-module button, .roms-clone .aw-module button{ width:36px; height:30px; border-radius:6px; background:transparent; }
+#romsWindow .aw-module button:hover, .roms-clone .aw-module button:hover{ background:rgba(255,255,255,.09); }
+#romsWindow .aw-module .aw-close, .roms-clone .aw-module .aw-close{ background:transparent; }
 .uni-head{ height:40px; flex:none; display:flex; align-items:center; gap:10px;
   padding:0 12px; cursor:grab; user-select:none; }
 .uni-head .uni-q{ font-size:13px; font-weight:300; color:rgba(255,255,255,.55);
@@ -7377,7 +7394,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1135</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1136</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16008,4 +16025,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1135 -->
+<!-- deploy retrigger 1119-1136 -->
