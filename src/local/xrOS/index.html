@@ -7405,7 +7405,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1141</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1142</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -15570,6 +15570,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var wiKeys = {};
     var wiOrderArr = [];
     var wiPointerDown = false;
+    var wiHoverExtra = 0;
     /* dock icon minimize and restore use the same
        motion as the xrOS window opening and closing:
        the window's geometry is pinned, then it scales
@@ -15694,6 +15695,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var ordered = act ? [act].concat(tabs.filter(function(t){ return t !== act; })) : [];
       var sig = ordered.map(function(t){ return tabs.indexOf(t) + '|' + t.icon + '|' + t.title; }).join('~');
       b.__wiW = 40 + Math.max(0, ordered.length - 1) * 8;
+      b.__stackExtra = Math.max(0, ordered.length - 1) * 30;
       b.style.setProperty('--stack-w', b.__wiW + 'px');
       b.style.setProperty('--stack-open-w', (40 + Math.max(0, ordered.length - 1) * 38) + 'px');
       if (b.__stackSig === sig) return;
@@ -15898,7 +15900,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* the plus keeps the same 8px gap on its left
            that the dock icons keep between each other */
         pb.style.right = 'auto';
-        var pbLeft = shWinIcons.children.length ? (372 + wiRowWidth()) : 360;
+        var pbLeft = (shWinIcons.children.length ? (372 + wiRowWidth()) : 360) + wiHoverExtra;
         if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
@@ -16026,6 +16028,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     });
     /* moving onto any other dock app icon closes the
        apps popup right away */
+    /* the plus slides over while a grouped explorer's
+       tab icons are spread out, and back when they stack */
+    shWinIcons.addEventListener('mouseover', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic.explorer-ic') : null;
+      var extra = b ? (b.__stackExtra || 0) : 0;
+      if (extra !== wiHoverExtra){ wiHoverExtra = extra; refreshWinIcons(); }
+    });
+    shWinIcons.addEventListener('mouseleave', function(){
+      if (wiHoverExtra){ wiHoverExtra = 0; refreshWinIcons(); }
+    });
     shWinIcons.addEventListener('pointerover', function(e){
       if (!pinPop || !pinPop.classList.contains('show')) return;
       var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic') : null;
@@ -16139,4 +16151,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1141 -->
+<!-- deploy retrigger 1119-1142 -->
