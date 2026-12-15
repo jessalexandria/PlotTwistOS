@@ -11,7 +11,7 @@
      the apps are just their icons and names on it.
      every size is vw, the same picture at any window */
   *{ box-sizing:border-box; margin:0; padding:0; }
-  html,body{ min-height:100%; }
+  html,body{ height:100%; overflow:hidden; }
   html{ scrollbar-width:none; }
   ::-webkit-scrollbar{ display:none; }
   body{
@@ -23,31 +23,32 @@
     background:
       radial-gradient(76vw 36vw at 84% -8%, rgba(124,58,237,.22), transparent 62%),
       linear-gradient(180deg, rgba(5,7,18,.16) 0, rgba(5,7,18,.34) 30vw, rgba(4,5,13,.78) 58vw, rgba(4,5,11,.94) 100%); }
-  main{ position:relative; padding:1.7vw 4.2vw 5vw; }
-  header{ display:flex; align-items:center; gap:.7vw; }
-  .me{ width:2.2vw; height:2.2vw; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.6); box-shadow:0 .35vw 1.1vw rgba(0,0,0,.4); }
-  .who b{ font-size:1vw; font-weight:600; letter-spacing:.01vw; text-shadow:0 1px .6vw rgba(0,0,0,.55); }
-  .clock{ margin-left:auto; text-align:right; line-height:1.05; text-shadow:0 1px .6vw rgba(0,0,0,.55); }
-  .clock b{ font-size:1.05vw; font-weight:600; }
-  .clock span{ display:block; font-size:.78vw; color:rgba(255,255,255,.66); }
+  main{ position:absolute; left:50%; top:50%; width:1440px; height:900px; transform:translate(-50%,-50%) scale(var(--s,1)); display:flex; flex-direction:column; justify-content:space-between; padding:27px 60px 31px; }
+  header{ display:flex; align-items:center; gap:10.1px; }
+  .me{ width:31.7px; height:31.7px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.6); box-shadow:0 5px 15.8px rgba(0,0,0,.4); }
+  .who b{ font-size:14.4px; font-weight:600; letter-spacing:0.1px; text-shadow:0 1px 8.6px rgba(0,0,0,.55); }
+  .clock{ margin-left:auto; text-align:right; line-height:1.05; text-shadow:0 1px 8.6px rgba(0,0,0,.55); }
+  .clock b{ font-size:15.1px; font-weight:600; }
+  .clock span{ display:block; font-size:11.2px; color:rgba(255,255,255,.66); }
   .widget{
-    margin:1.2vw 0 .4vw; display:flex; align-items:flex-end; gap:2vw;
+    margin:0; display:flex; align-items:flex-end; gap:28.8px;
   }
-  h1{ font-size:3.5vw; font-weight:200; letter-spacing:-.07vw; line-height:1; }
-  .widget .date{ margin-left:auto; text-align:right; font-size:1vw; color:rgba(255,255,255,.72); font-weight:300; }
-  .widget .date b{ display:block; font-size:2.5vw; font-weight:200; color:#fff; line-height:1; margin-bottom:.3vw; }
-  section{ margin-top:2.1vw; }
-  h2{ font-size:.8vw; font-weight:600; letter-spacing:.22vw; text-transform:uppercase; color:rgba(255,255,255,.56); margin:0 0 1vw .3vw; text-shadow:0 1px .6vw rgba(0,0,0,.6); }
-  .row{ display:grid; grid-template-columns:repeat(8, 1fr); gap:1.35vw .6vw; }
-  .tile{ display:flex; flex-direction:column; align-items:center; gap:.62vw; color:#fff; text-decoration:none; outline:none; }
+  h1{ font-size:54px; font-weight:200; letter-spacing:-1px; line-height:1; }
+  .widget .date{ margin-left:auto; text-align:right; font-size:15.3px; color:rgba(255,255,255,.72); font-weight:300; }
+  .widget .date b{ display:block; font-size:37.8px; font-weight:200; color:#fff; line-height:1; margin-bottom:4.3px; }
+  #rows{ display:contents; }
+  section{ margin-top:0; }
+  h2{ font-size:12.2px; font-weight:600; letter-spacing:3.2px; text-transform:uppercase; color:rgba(255,255,255,.56); margin:0 0 10.8px 4.3px; text-shadow:0 1px 8.6px rgba(0,0,0,.6); }
+  .row{ display:grid; grid-template-columns:repeat(8, 1fr); gap:0 8.6px; }
+  .tile{ display:flex; flex-direction:column; align-items:center; gap:8.1px; color:#fff; text-decoration:none; outline:none; }
   .tile img{
-    width:6vw; height:6vw; object-fit:contain; pointer-events:none;
-    filter:drop-shadow(0 .7vw 1.15vw rgba(0,0,0,.46));
+    width:94.5px; height:94.5px; object-fit:contain; pointer-events:none;
+    filter:drop-shadow(0 10.1px 16.6px rgba(0,0,0,.46));
     transition:transform .2s ease, filter .2s ease;
   }
-  .tile:hover img, .tile:focus-visible img{ transform:translateY(-.28vw) scale(1.07); filter:drop-shadow(0 1.1vw 1.6vw rgba(0,0,0,.55)); }
-  .tile span{ font-size:.9vw; font-weight:500; color:rgba(255,255,255,.94); text-align:center; white-space:nowrap;
-    text-shadow:0 1px .55vw rgba(0,0,0,.78), 0 0 1.2vw rgba(0,0,0,.35); }
+  .tile:hover img, .tile:focus-visible img{ transform:translateY(-4px) scale(1.07); filter:drop-shadow(0 15.8px 23px rgba(0,0,0,.55)); }
+  .tile span{ font-size:14.4px; font-weight:500; color:rgba(255,255,255,.94); text-align:center; white-space:nowrap;
+    text-shadow:0 1px 7.9px rgba(0,0,0,.78), 0 0 17.3px rgba(0,0,0,.35); }
 
 </style>
 </head>
@@ -123,6 +124,11 @@
     document.getElementById('bigdate').textContent = d;
   }
   tick(); setInterval(tick, 20000);
+  /* one 1440x900 picture, scaled whole to whatever
+     window it is in, so mini and maximised are the
+     exact same proportions and nothing ever scrolls */
+  function fit(){ document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1440, innerHeight / 900)); }
+  fit(); addEventListener('resize', fit);
 </script>
 </body>
 </html>
