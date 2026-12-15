@@ -7,53 +7,56 @@
 <link rel="icon" href="/favicon.ico">
 <style>
   /* every size is vw, so the page is the same picture
-     at any window size, mini or full screen */
+     at any window size, mini or full screen. one dark
+     glass surface over the sky, the icons carry the
+     colour, each tile only glows its own */
   *{ box-sizing:border-box; margin:0; padding:0; }
   html,body{ min-height:100%; }
   body{
     font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#fff;
-    background:#060912 url('/xrOS/sky-bg.jpg') center top / cover no-repeat fixed;
+    background:#05060d url('/xrOS/sky-bg.jpg') center top / cover no-repeat fixed;
     overflow-x:hidden;
   }
-  /* the picture is the page, the tiles sit on it: a wash
-     that leaves the sky alone at the top and settles to
-     near black where the rows live */
   .wash{ position:fixed; inset:0; pointer-events:none;
-    background:linear-gradient(180deg, rgba(4,6,16,.18) 0, rgba(4,6,16,.38) 21.250vw, rgba(4,5,12,.86) 42.500vw, #05060d 100%); }
-  main{ position:relative; padding:1.806vw 3.4vw 5.000vw; }
-  header{ display:flex; align-items:center; gap:0.972vw; }
-  .me{ width:3.056vw; height:3.056vw; border-radius:50%; object-fit:cover; border:0.139vw solid rgba(255,255,255,.75); }
+    background:
+      radial-gradient(70vw 34vw at 82% -6%, rgba(124,58,237,.20), transparent 62%),
+      linear-gradient(180deg, rgba(4,5,13,.34) 0, rgba(4,5,13,.58) 24vw, rgba(4,5,11,.92) 46vw, #04050b 100%); }
+  main{ position:relative; padding:2vw 4vw 5vw; }
+  header{ display:flex; align-items:center; gap:.85vw; }
+  .me{ width:2.7vw; height:2.7vw; border-radius:50%; object-fit:cover; border:.1vw solid rgba(255,255,255,.65); box-shadow:0 .4vw 1.4vw rgba(0,0,0,.45); }
   .who{ line-height:1.15; }
-  .who b{ display:block; font-size:1.111vw; font-weight:600; letter-spacing:0.007vw; }
-  .who span{ font-size:0.868vw; color:rgba(255,255,255,.68); }
-  .clock{ margin-left:auto; text-align:right; line-height:1.1; }
-  .clock b{ display:block; font-size:1.528vw; font-weight:300; letter-spacing:0.028vw; }
-  .clock span{ font-size:0.868vw; color:rgba(255,255,255,.68); }
-  h1{ margin:4.688vw 0 0.417vw; font-size:5vw; font-weight:200; letter-spacing:-0.104vw; text-shadow:0 0.139vw 2.083vw rgba(0,0,0,.55); }
-  .sub{ font-size:1.111vw; color:rgba(255,255,255,.76); font-weight:300; margin-bottom:3.125vw; }
-  section{ margin-top:2.639vw; }
-  h2{ font-size:1.319vw; font-weight:600; letter-spacing:0.007vw; margin-bottom:0.972vw; }
-  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(10.278vw, 1fr)); gap:0.694vw; }
-  .row.hero{ grid-template-columns:2.06fr repeat(4, 1fr); }
+  .who b{ display:block; font-size:1.05vw; font-weight:600; letter-spacing:.01vw; }
+  .who span{ font-size:.82vw; color:rgba(255,255,255,.58); }
+  .clock{ margin-left:auto; text-align:right; line-height:1.05; }
+  .clock b{ display:block; font-size:1.7vw; font-weight:200; letter-spacing:.03vw; }
+  .clock span{ font-size:.82vw; color:rgba(255,255,255,.58); }
+  h1{ margin:3vw 0 2.6vw; font-size:3.7vw; font-weight:200; letter-spacing:-.07vw; text-shadow:0 .15vw 2vw rgba(0,0,0,.6); }
+  section{ margin-top:2.2vw; }
+  h2{ display:flex; align-items:center; gap:1vw; font-size:.82vw; font-weight:600; letter-spacing:.22vw; text-transform:uppercase; color:rgba(255,255,255,.52); margin-bottom:.9vw; }
+  h2::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, rgba(255,255,255,.16), transparent); }
+  .row{ display:grid; grid-template-columns:repeat(8, 1fr); gap:.75vw; }
+  .row.hero{ grid-template-columns:2.08fr repeat(4, 1fr); }
   .tile{
-    position:relative; display:block; aspect-ratio:1; border-radius:0.694vw; overflow:hidden;
-    color:#fff; text-decoration:none; outline:0.139vw solid transparent; outline-offset:0.139vw;
-    background:linear-gradient(150deg, var(--a), var(--b));
-    box-shadow:0 0.972vw 2.361vw rgba(0,0,0,.42), inset 0 0.069vw 0 rgba(255,255,255,.22);
-    transition:transform .18s ease, outline-color .18s ease, box-shadow .18s ease;
+    position:relative; display:block; aspect-ratio:1; border-radius:1.15vw; overflow:hidden;
+    color:#fff; text-decoration:none;
+    background:linear-gradient(165deg, rgba(255,255,255,.105), rgba(255,255,255,.032) 58%);
+    border:1px solid rgba(255,255,255,.13);
+    box-shadow:0 1vw 2.4vw rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.16);
+    transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
   }
+  .tile::before{ content:""; position:absolute; inset:0; pointer-events:none; opacity:.5; transition:opacity .2s ease;
+    background:radial-gradient(90% 68% at 50% -12%, var(--a), transparent 68%); }
   .tile.wide{ aspect-ratio:auto; }
-  .tile:hover, .tile:focus-visible{ transform:scale(1.045); outline-color:#fff; z-index:2;
-    box-shadow:0 1.528vw 3.333vw rgba(0,0,0,.55), inset 0 0.069vw 0 rgba(255,255,255,.25); }
-  .tile img{ position:absolute; left:50%; top:43%; transform:translate(-50%,-50%);
-    width:46%; height:46%; object-fit:contain; filter:drop-shadow(0 0.556vw 1.111vw rgba(0,0,0,.35)); pointer-events:none; }
-  .tile.wide img{ width:8.333vw; height:8.333vw; left:2.361vw; transform:translateY(-50%); }
-  .tile span{ position:absolute; left:0.972vw; right:0.833vw; bottom:0.833vw; font-size:1.007vw; font-weight:600;
-    letter-spacing:0.007vw; white-space:nowrap; overflow:hidden; text-overflow:clip; text-shadow:0 0.069vw 0.556vw rgba(0,0,0,.45); }
-  .tile.wide span{ left:12.361vw; bottom:auto; top:50%; transform:translateY(-50%); font-size:2.083vw; font-weight:300; }
-  .tile small{ position:absolute; left:0.972vw; bottom:2.361vw; font-size:0.764vw; font-weight:600;
-    letter-spacing:0.111vw; text-transform:uppercase; color:rgba(255,255,255,.72); }
-  footer{ margin-top:3.889vw; font-size:0.868vw; color:rgba(255,255,255,.42); }
+  .tile:hover, .tile:focus-visible{ transform:translateY(-.22vw) scale(1.025); border-color:rgba(255,255,255,.55); z-index:2;
+    box-shadow:0 1.6vw 3.4vw rgba(0,0,0,.52), inset 0 1px 0 rgba(255,255,255,.22); outline:none; }
+  .tile:hover::before, .tile:focus-visible::before{ opacity:.85; }
+  .tile img{ position:absolute; left:50%; top:42%; transform:translate(-50%,-50%);
+    width:47%; height:47%; object-fit:contain; filter:drop-shadow(0 .55vw 1vw rgba(0,0,0,.42)); pointer-events:none; }
+  .tile.wide img{ width:7.2vw; height:7.2vw; left:2.2vw; top:50%; transform:translateY(-50%); }
+  .tile span{ position:absolute; left:.6vw; right:.6vw; bottom:.85vw; text-align:center; font-size:.92vw; font-weight:500;
+    color:rgba(255,255,255,.92); white-space:nowrap; overflow:hidden; text-overflow:clip; text-shadow:0 1px .5vw rgba(0,0,0,.5); }
+  .tile.wide span{ left:11vw; right:1vw; bottom:auto; top:50%; transform:translateY(-50%); text-align:left; font-size:2vw; font-weight:200; letter-spacing:-.02vw; }
+
 </style>
 </head>
 <body>
@@ -61,13 +64,11 @@
 <main>
   <header>
     <img class="me" src="/xrOS/sh-avatar.jpg" alt="">
-    <div class="who"><b>totl</b><span id="day"></span></div>
+    <div class="who"><b>totl</b></div>
     <div class="clock"><b id="time"></b><span id="date"></span></div>
   </header>
   <h1 id="greeting">Hello</h1>
-  <p class="sub">Your apps and the web, in one place.</p>
   <div id="rows"></div>
-  <footer>totl dashboard</footer>
 </main>
 <script>
   var I = '/xrOS/app-icons/';
@@ -141,7 +142,6 @@
       String(h).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
     var d = n.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     document.getElementById('date').textContent = d;
-    document.getElementById('day').textContent = d;
   }
   tick(); setInterval(tick, 20000);
 </script>
