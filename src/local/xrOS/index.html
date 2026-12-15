@@ -6585,6 +6585,12 @@ const lookTarget = CAM_HOME.tgt.clone();
 function tick(){
   requestAnimationFrame(tick);
   if (window.__scenePause) return;
+  /* a covered desktop does not render: xrOS or a full
+     screen window over it was still paying for a whole
+     3d scene underneath, which is what ran chromium
+     out of tile memory */
+  var _b = document.body.classList;
+  if (_b.contains('os-shell') && ((_b.contains('ps-launched') && !_b.contains('ps-minimized') && !_b.contains('ps-home-mini')) || _b.contains('xros-full-open') || _b.contains('win-full'))) return;
   const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
   stepTweens(dt);
   /* camera pose tween (board view) */
@@ -7471,7 +7477,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1165</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1166</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16508,4 +16514,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1165 -->
+<!-- deploy retrigger 1119-1166 -->
