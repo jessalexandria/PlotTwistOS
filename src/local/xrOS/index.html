@@ -3404,9 +3404,19 @@ body.os-shell.ps-game-mini:not(.ps-minimized):not(.win-full) #psGameTrigger{ dis
 .sh-win-ic .wi-tab-ic{ position:absolute; top:5px; left:calc(5px + var(--i, 0) * 8px); width:30px; height:30px; object-fit:contain; border-radius:6px; transition:left .28s ease, opacity .28s ease; }
 .sh-win-ic.explorer-ic:hover .wi-tab-ic{ left:calc(5px + var(--i, 0) * 38px); opacity:1 !important; }
 .sh-win-ic.explorer-ic .wi-dot{ left:20px; }
+/* mini windows sit smaller while xrOS is open, and
+   come back to their own size on the desktop. the
+   scale property, never transform, so centring and
+   the dock shrink keep their own motion */
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full),
+body.os-shell.xros-full-open .appwin:not(.full),
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #romsWindow.open:not(.full),
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .roms-clone.open:not(.full),
+body.os-shell.xros-full-open #romsWindow.open:not(.full),
+body.os-shell.xros-full-open .roms-clone.open:not(.full){ scale:.72; }
 /* one window per app, opened from the apps popup or the apps window */
 .appwin{ position:fixed; z-index:200050; border-radius:16px; overflow:hidden; background:#000;
-  transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion); }
+  transition:opacity .28s ease, left .38s ease, top .38s ease, width .38s ease, height .38s ease, translate var(--wallet-motion), scale .38s ease; }
 .appwin.dragging{ transition:none; }
 /* while the screen itself is resizing, windows track
    it instantly instead of trailing their .38s
@@ -3785,7 +3795,7 @@ body.win-resizing #romsWindow, body.win-resizing .roms-clone{ transition:none !i
    it is a dom window, so its bar and inner window
    simply reflow into the narrower span */
 body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full{ translate:none; width:calc(100vw - var(--wallet-w, 0px) - 16px) !important; }
-body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .28s ease, left .38s ease, top .38s ease, width var(--wallet-motion), height .38s ease, translate var(--wallet-motion); }
+body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.wallet-anim #romsWindow.full, body.wallet-anim .roms-clone.full{ transition:opacity .28s ease, left .38s ease, top .38s ease, width var(--wallet-motion), height .38s ease, translate var(--wallet-motion), scale .38s ease; }
 #romsWindow .roms-head, .roms-clone .roms-head{ height:46px; padding:4px 8px 4px 6px; gap:8px; background:#000; cursor:default; z-index:1; transition:margin-bottom .38s ease, transform .38s ease, visibility 0s; }
 #romsWindow .roms-body, .roms-clone .roms-body{ position:relative; z-index:2; }
 #romsWindow .roms-main, .roms-clone .roms-main{ transition:margin-top .38s ease; }
@@ -7406,7 +7416,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1143</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1144</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16152,4 +16162,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1143 -->
+<!-- deploy retrigger 1119-1144 -->
