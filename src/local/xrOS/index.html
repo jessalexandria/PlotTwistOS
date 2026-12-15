@@ -7480,7 +7480,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1176</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1177</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -12684,10 +12684,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (window.__syncShellWinState) window.__syncShellWinState();
       var b = document.body.classList;
       var up = (b.contains('ps-launched') && !b.contains('ps-minimized') && !b.contains('ps-home-mini')) || b.contains('xros-full-open');
-      setTimeout(function(){
-        if (window.__xrosPrepare) window.__xrosPrepare(!up);
-        setTimeout(toggleXros, 420);
-      }, 400);
+      /* same breath, not stages: leaving full screen and
+         taking its xrOS spot are one transition straight
+         to the final geometry, inactive windows move with
+         it, and xrOS itself starts as that motion settles */
+      if (window.__xrosPrepare) window.__xrosPrepare(!up);
+      setTimeout(toggleXros, 260);
       return;
     }
     toggleXros();
@@ -16541,4 +16543,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1176 -->
+<!-- deploy retrigger 1119-1177 -->
