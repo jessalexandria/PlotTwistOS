@@ -7416,7 +7416,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1144</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1145</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13704,6 +13704,21 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         load();
         return true;
       }
+      /* an app is a normal tab in this window: its own
+         tab if one is already showing it, the clean
+         dashboard tab if that is what is up, a new tab
+         otherwise */
+      inst.openUrlTab = function(url, name, icon){
+        var found = -1;
+        tabs.forEach(function(tb, i){
+          var live = i === activeTab ? tabState() : tb;
+          if (found < 0 && live.dash && live.dash.indexOf(url) === 0) found = i;
+        });
+        if (found >= 0){ switchTab(found); return; }
+        if (!(cur.path === '' && !tabDash)) addTab();
+        tabDash = url; tabAppName = name || ''; tabIcon = icon || faviconFor(url); dashAway = true;
+        renderTabs(); load(); syncNavButtons();
+      };
       inst.api = {
         isCurrent: isCurrent,
         canBack: function(){ return backStack.length > 0 || (cur.path === '' && dashAway); },
@@ -13881,6 +13896,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (window.__refreshWinIcons) window.__refreshWinIcons();
     }
     window.openRomsWindow = spawn;
+    window.__openExplorerTab = function(url, name, icon){
+      var inst = (activeInst && activeInst.el.classList.contains('open')) ? activeInst : null;
+      if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open')) inst = o; });
+      if (!inst){ spawn(); inst = activeInst; }
+      if (!inst) return;
+      activeInst = inst;
+      inst.el.classList.remove('minimized');
+      if (window.__raiseWin) window.__raiseWin(inst.el);
+      inst.openUrlTab(url, name, icon);
+      if (window.__syncShellWinState) window.__syncShellWinState();
+      if (window.__refreshWinIcons) window.__refreshWinIcons();
+    };
     /* the shell nav and search drive whichever explorer was
        touched last */
     window.shNavOverride = {
@@ -15277,6 +15304,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var def = APPS[key];
       if (!def) return;
       popHide();
+      /* the totl.us/apps windows are scrapped: every app
+         opens as a normal tab in the file explorer */
+      if (window.__openExplorerTab){
+        window.__openExplorerTab(def.u, def.t, WIN_ICONS[key] || '');
+        return;
+      }
       var id = 'appwin-' + key;
       var win = document.getElementById(id);
       var fresh = !win;
@@ -15728,28 +15761,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function refreshWinIcons(){
       if (!shWinIcons || wiPointerDown) return;
       var want = [];
-      /* the pinned icons lead the dock, always there.
-         each is also its window's own dock icon while
-         that window is open */
+      /* the pinned icons lead the dock, always there,
+         and open their app as a file explorer tab */
       ['mediacenter', 'youtube'].forEach(function(key){
-        var mw = document.getElementById('appwin-' + key);
-        want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
-          min: !!(mw && (mw.classList.contains('dock-min') || mw.__shrinking)),
-          fn: function(btn){
-            var win = document.getElementById('appwin-' + key);
-            if (!win){ openAppWindow(key, btn); }
-            else if (win.classList.contains('dock-min')){
-              win.__stackMin = false;
-              win.classList.remove('dock-min'); raiseWin(win); dockGrow(win, btn); winSolo(win);
-            } else if (wiFrontOf(win) !== win){
-              raiseWin(win); focusAppWin(win);
-            } else {
-              win.__stackMin = false;
-              dockShrink(win, btn, function(){ win.classList.add('dock-min'); syncShellWinState(); });
-            }
-            syncShellWinState();
-            refreshWinIcons();
-          } });
+        want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: null, min: false,
+          fn: function(btn){ openAppWindow(key, btn); } });
       });
       document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(rw){
         if (!rw.classList.contains('open')) return;
@@ -16162,4 +16178,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1144 -->
+<!-- deploy retrigger 1119-1145 -->
