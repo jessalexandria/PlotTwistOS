@@ -3271,8 +3271,8 @@ body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; point
 #shWinIcons{ position:absolute; left:368px; bottom:22px; z-index:2147483002; display:flex; align-items:center; gap:8px; }
 /* the plus sits right of the search bar and slides right as
    window icons join the dock, always ending up on their right */
-#shPlusBtn{ position:absolute; left:360px; bottom:24px; z-index:2147483002; width:36px; height:36px; border-radius:0; border:0; background:none; color:#fff; font-size:21px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .28s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
-.sh-win-ic{ width:40px; min-width:0; height:40px; border-radius:0; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .3s ease, width .29s ease, padding .29s ease, margin .29s ease, visibility .3s; }
+#shPlusBtn{ position:absolute; left:360px; bottom:24px; z-index:2147483002; width:36px; height:36px; border-radius:0; border:0; background:none; color:#fff; font-size:21px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
+.sh-win-ic{ width:40px; min-width:0; height:40px; border-radius:0; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, visibility .3s; }
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.7); }
 .sh-win-ic img{ width:100%; height:100%; object-fit:contain; border-radius:6px; display:block; }
@@ -7487,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1185</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1186</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16215,7 +16215,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!seen[k]){
           /* icons fade out, they do not just vanish:
              the plus settles back once the icon is gone */
-          var dead = wiKeys[k];
+          var dead = wiKeys[k]; dead.__wiDead = true;
           delete wiKeys[k];
           dead.style.opacity = '0';
           dead.style.width = '0px';
@@ -16223,7 +16223,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           dead.style.paddingRight = '0px';
           dead.style.marginLeft = '-8px';
           dead.style.pointerEvents = 'none';
-          setTimeout(function(){ dead.remove(); refreshWinIcons(); }, 290);
+          setTimeout(function(){ dead.remove(); refreshWinIcons(); }, 460);
         }
       });
       want.forEach(function(e){
@@ -16322,7 +16322,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* the plus keeps the same 8px gap on its left
            that the dock icons keep between each other */
         pb.style.right = 'auto';
-        var pbLeft = (shWinIcons.children.length ? (372 + wiRowWidth()) : 360) + wiHoverExtra;
+        var pbLeft = (liveBtns.length ? (372 + wiRowWidth()) : 360) + wiHoverExtra;
         if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
@@ -16349,6 +16349,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function wiRowWidth(){
       var w = 0;
       for (var i = 0; i < shWinIcons.children.length; i++){
+        if (shWinIcons.children[i].__wiDead) continue;
         w += (shWinIcons.children[i].__wiW || 40) + 8;
       }
       return w ? w - 8 : 0;
@@ -16572,4 +16573,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1185 -->
+<!-- deploy retrigger 1119-1186 -->
