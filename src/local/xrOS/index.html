@@ -7469,7 +7469,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1163</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1164</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16018,13 +16018,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }, 460);
     }
     window.__minimizeToDock = function(win){
-      var btn = win.dataset.pinKey ? wiKeys['pin:' + win.dataset.pinKey] : (win.dataset.wiKey ? wiKeys[win.dataset.wiKey] : wiKeys['win:' + win.id]);
+      var btn = win.dataset.wiKey ? wiKeys[win.dataset.wiKey] : wiKeys['win:' + win.id];
       var cls = win.classList.contains('appwin') ? 'dock-min' : 'minimized';
       if (btn && !win.__shrinking) dockShrink(win, btn, function(){ win.classList.add(cls); syncShellWinState(); });
       else { win.classList.add(cls); syncShellWinState(); }
     };
     window.__restoreFromDock = function(win){
-      var btn = win.dataset.pinKey ? wiKeys['pin:' + win.dataset.pinKey] : (win.dataset.wiKey ? wiKeys[win.dataset.wiKey] : wiKeys['win:' + win.id]);
+      var btn = win.dataset.wiKey ? wiKeys[win.dataset.wiKey] : wiKeys['win:' + win.id];
       win.classList.remove('minimized', 'dock-min');
       if (btn) dockGrow(win, btn);
       syncShellWinState(); refreshWinIcons();
@@ -16085,27 +16085,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function refreshWinIcons(){
       if (!shWinIcons || wiPointerDown) return;
       var want = [];
-      /* the pinned icons lead the dock, always there,
-         and open their app as a file explorer tab */
-      ['mediacenter', 'youtube'].forEach(function(key){
-        var mw = document.querySelector('[data-pin-key="' + key + '"].open');
-        want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
-          min: !!(mw && mw.classList.contains('minimized')),
-          fn: function(btn){
-            /* an app already open anywhere is opened where
-               it lives: its window raised, its tab shown.
-               only the tab already in front minimises */
-            var found = window.__findExplorerTab ? window.__findExplorerTab(APPS[key].u) : null;
-            if (found && found.active && !found.el.classList.contains('minimized') && wiFrontOf(found.el) === found.el){
-              dockShrink(found.el, btn, function(){ found.el.classList.add('minimized'); syncShellWinState(); });
-            } else {
-              openAppWindow(key, btn, true); return;
-            }
-            syncShellWinState(); refreshWinIcons();
-          } });
-      });
       document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(rw){
-        if (!rw.classList.contains('open') || rw.dataset.pinKey) return;
+        if (!rw.classList.contains('open')) return;
         var etabs = rw.__explorerTabs && rw.__explorerTabs.length ? rw.__explorerTabs : [{ icon: '/favicon.ico', title: 'Applications', active: true }];
         var eact = etabs.filter(function(t){ return t.active; })[0] || etabs[0];
         want.push({ key: rw.dataset.wiKey || 'roms', icon: eact.icon, title: eact.title, win: rw, explorer: true, tabs: etabs, min: rw.classList.contains('minimized'), fn: function(btn){
@@ -16252,8 +16233,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       wiOrderArr = wiOrderArr.filter(function(k){ return wanted[k]; });
       want.forEach(function(e){ if (wiOrderArr.indexOf(e.key) === -1) wiOrderArr.push(e.key); });
       /* the pinned icon always leads the row */
-      wiOrderArr = wiOrderArr.filter(function(k){ return k.indexOf('pin:') !== 0; });
-      wiOrderArr = ['pin:mediacenter', 'pin:youtube'].filter(function(k){ return wanted[k]; }).concat(wiOrderArr);
       /* only the relative order of the live icons matters,
          and a fading icon keeps its slot while it collapses
          so its neighbours glide in behind it */
@@ -16518,4 +16497,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1163 -->
+<!-- deploy retrigger 1119-1164 -->
