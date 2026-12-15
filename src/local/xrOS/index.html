@@ -3735,6 +3735,7 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
    sits on the desktop, just hidden behind it; it comes back as it
    was when xrOS minimizes */
 #romsWindow.minimized, .roms-clone.minimized{ display:none; }
+#romsWindow.win-closing, .roms-clone.win-closing{ opacity:0 !important; pointer-events:none !important; }
 /* maximised exactly like an app window: the 16px black
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
@@ -7453,7 +7454,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1159</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1160</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13949,6 +13950,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       inst.open = openRoms;
       function closeRoms(){
+        if (win.__closing) return;
+        win.__closing = true;
+        win.classList.add('win-closing');
+        setTimeout(function(){ closeRomsNow(); }, 290);
+      }
+      function closeRomsNow(){
+        win.__closing = false;
+        win.classList.remove('win-closing', 'mc-home');
         delete win.dataset.pinKey;
         miniGeo = null;
         win.classList.remove('open');
@@ -16475,4 +16484,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1159 -->
+<!-- deploy retrigger 1119-1160 -->
