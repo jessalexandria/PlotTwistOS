@@ -3826,6 +3826,10 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
 #romsWindow .aw-module button, .roms-clone .aw-module button{ width:36px; height:30px; border-radius:6px; background:transparent; }
 #romsWindow .aw-module button:hover, .roms-clone .aw-module button:hover{ background:rgba(255,255,255,.09); }
 #romsWindow .aw-module .aw-close, .roms-clone .aw-module .aw-close{ background:transparent; }
+#romsWindow .roms-tab-label, .roms-clone .roms-tab-label{ min-width:0; }
+.roms-tab-x{ flex:none; width:20px; height:20px; margin-left:auto; display:grid; place-items:center; border-radius:5px; font-size:11px; line-height:1; color:rgba(255,255,255,.8); opacity:0; transition:opacity .15s ease, background .15s ease; }
+.roms-tab:hover .roms-tab-x{ opacity:1; }
+.roms-tab-x:hover{ background:rgba(255,255,255,.14); color:#fff; }
 .uni-head{ height:40px; flex:none; display:flex; align-items:center; gap:10px;
   padding:0 12px; cursor:grab; user-select:none; }
 .uni-head .uni-q{ font-size:13px; font-weight:300; color:rgba(255,255,255,.55);
@@ -7394,7 +7398,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1136</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1137</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13512,15 +13516,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var lab = document.createElement('span');
           lab.className = 'roms-tab-label';
           lab.textContent = labelForTab(live);
+          var x = document.createElement('span');
+          x.className = 'roms-tab-x';
+          x.title = 'close tab';
+          x.textContent = '\u2715';
           b.appendChild(ic);
           b.appendChild(lab);
+          b.appendChild(x);
           tabsEl.appendChild(b);
         });
         positionGlass();
       }
       function switchTab(i){
         if (i === activeTab || !tabs[i]) { renderTabs(); return; }
-        tabs[activeTab] = tabState();
+        if (activeTab >= 0) tabs[activeTab] = tabState();
         activeTab = i;
         cur = tabs[i].cur; backStack = tabs[i].backStack; fwdStack = tabs[i].fwdStack;
         tabDash = tabs[i].dash || ''; tabIcon = tabs[i].icon || '';
@@ -13539,9 +13548,21 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         tabs.push({ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false });
         switchTab(tabs.length - 1);
       }
+      function closeTab(i){
+        if (!tabs[i]) return;
+        if (tabs.length === 1){ closeRoms(); return; }
+        if (i !== activeTab) tabs[activeTab] = tabState();
+        tabs.splice(i, 1);
+        if (i < activeTab){ activeTab--; renderTabs(); }
+        else if (i > activeTab) renderTabs();
+        else { var next = Math.min(i, tabs.length - 1); activeTab = -1; switchTab(next); }
+      }
       if (tabsEl) tabsEl.addEventListener('click', function(e){
         var t = e.target.closest ? e.target.closest('.roms-tab') : null;
-        if (t) switchTab(parseInt(t.getAttribute('data-tab'), 10) || 0);
+        if (!t) return;
+        var i = parseInt(t.getAttribute('data-tab'), 10) || 0;
+        if (e.target.closest && e.target.closest('.roms-tab-x')) closeTab(i);
+        else switchTab(i);
       });
       function syncChrome(){
         renderTabs();
@@ -16025,4 +16046,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1136 -->
+<!-- deploy retrigger 1119-1137 -->
