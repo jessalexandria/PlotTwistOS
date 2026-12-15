@@ -7416,7 +7416,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1145</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1146</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -15750,6 +15750,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         img.className = 'wi-tab-ic';
         img.alt = ''; img.title = t.title;
         img.dataset.tab = tabs.indexOf(t);
+        img.dataset.active = i === 0 ? '1' : '';
         img.style.setProperty('--i', i);
         img.style.zIndex = ordered.length - i;
         if (i) img.style.opacity = Math.max(.35, .8 - i * .12);
@@ -15847,6 +15848,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             var ti = ev.target && ev.target.classList && ev.target.classList.contains('wi-tab-ic') ? ev.target : null;
             if (ti && b.__explorerWin && b.__explorerWin.__switchExplorerTab){
               var rw2 = b.__explorerWin;
+              /* the active icon is the window's own dock
+                 icon: front, it minimises into the dock
+                 with the normal animation */
+              if (ti.dataset.active && !rw2.classList.contains('minimized') && wiFrontOf(rw2) === rw2){ if (b.__fn) b.__fn(b); return; }
               rw2.__switchExplorerTab(parseInt(ti.dataset.tab, 10) || 0);
               if (rw2.classList.contains('minimized')){ rw2.classList.remove('minimized'); dockGrow(rw2, b); }
               raiseWin(rw2); syncShellWinState(); refreshWinIcons();
@@ -16178,4 +16183,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1145 -->
+<!-- deploy retrigger 1119-1146 -->
