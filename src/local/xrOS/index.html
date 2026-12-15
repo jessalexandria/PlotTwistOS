@@ -3815,7 +3815,7 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
 #romsWindow .roms-nav .sh-nav-btn, .roms-clone .roms-nav .sh-nav-btn{ height:30px; flex:none; opacity:.22; transition:opacity .25s ease; }
 #romsWindow .roms-nav .sh-nav-btn:not(:disabled), .roms-clone .roms-nav .sh-nav-btn:not(:disabled){ opacity:.65; }
 #romsWindow .roms-nav .sh-nav-btn:not(:disabled):hover, .roms-clone .roms-nav .sh-nav-btn:not(:disabled):hover{ opacity:.95; }
-#romsWindow .roms-tabs, .roms-clone .roms-tabs{ flex:1 1 auto; width:auto; margin:0; transition:background .3s ease, padding .38s ease; }
+#romsWindow .roms-tabs, .roms-clone .roms-tabs{ flex:1 1 auto; width:auto; margin:0; transition:background .3s ease, padding .38s ease, width .28s ease; }
 /* full screen tabs keep their original 120px size:
    the track grows tab by tab across the bar, and
    only once it runs out of bar do the tabs shrink
@@ -3855,6 +3855,10 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
 .roms-tab-x{ flex:none; width:20px; height:20px; margin-left:auto; display:grid; place-items:center; border-radius:5px; font-size:11px; line-height:1; color:rgba(255,255,255,.8); opacity:0; transition:opacity .15s ease, background .15s ease; }
 .roms-tab:hover .roms-tab-x{ opacity:1; }
 .roms-tab-x:hover{ background:rgba(255,255,255,.14); color:#fff; }
+/* tabs open and close by growing and shrinking in
+   place, the bar and the plus travelling with them */
+#romsWindow .roms-tab, .roms-clone .roms-tab{ flex:0 1 152px; transition:flex-basis .28s ease, opacity .2s ease, padding .28s ease, background .15s ease, color .15s ease; }
+#romsWindow .roms-tab.tab-enter, .roms-clone .roms-tab.tab-enter, #romsWindow .roms-tab.tab-closing, .roms-clone .roms-tab.tab-closing{ flex-basis:0 !important; opacity:0; padding-left:0 !important; padding-right:0 !important; pointer-events:none; }
 .uni-head{ height:40px; flex:none; display:flex; align-items:center; gap:10px;
   padding:0 12px; cursor:grab; user-select:none; }
 .uni-head .uni-q{ font-size:13px; font-weight:300; color:rgba(255,255,255,.55);
@@ -7436,7 +7440,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1154</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1155</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13556,7 +13560,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       var tabsEl = win.querySelector('.roms-tabs');
       var sideListEl = win.querySelector('.roms-side');
-      var tabs = [{ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [] }];
+      var tabSeq = 0;
+      var tabs = [{ id: ++tabSeq, cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [] }];
+      var closingTabs = [];
+      var tabBarLive = false;
       var activeTab = 0;
       function pushTitleText(t, path){
         myTitles.push(t);
@@ -13564,7 +13571,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       var glassLive = false;
       function tabState(){
-        return { cur: cur, backStack: backStack, fwdStack: fwdStack,
+        return { id: tabs[activeTab] ? tabs[activeTab].id : ++tabSeq, cur: cur, backStack: backStack, fwdStack: fwdStack,
           dash: tabDash, icon: tabIcon, appName: tabAppName, dashAway: dashAway };
       }
       function iconForTab(tb){
@@ -13612,33 +13619,56 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           glass.style.opacity = '0';
           tabsEl.appendChild(glass);
         }
-        tabsEl.querySelectorAll('.roms-tab').forEach(function(t){ t.remove(); });
+        /* tab nodes are kept, never rebuilt, so a new tab
+           can grow in and a closing one shrink out while
+           the rest travel with the bar */
+        var have = {};
+        tabsEl.querySelectorAll('.roms-tab:not(.tab-closing)').forEach(function(t){
+          if (t.dataset.tabId) have[t.dataset.tabId] = t; else t.remove();
+        });
+        var nodes = [];
         tabs.forEach(function(tb, i){
           var live = i === activeTab ? tabState() : tb;
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'roms-tab' + (i === activeTab ? ' on' : '');
+          var b = have[live.id];
+          delete have[live.id];
+          if (!b){
+            b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.tabId = live.id;
+            var ic0 = document.createElement('img');
+            ic0.className = 'roms-tab-ic';
+            ic0.alt = '';
+            ic0.addEventListener('error', function(){
+              if (ic0.src.indexOf('my-pc3.png') === -1) ic0.src = 'app-icons/my-pc3.png';
+            });
+            var lab0 = document.createElement('span');
+            lab0.className = 'roms-tab-label';
+            var x0 = document.createElement('span');
+            x0.className = 'roms-tab-x';
+            x0.title = 'close tab';
+            x0.textContent = '\u2715';
+            b.appendChild(ic0);
+            b.appendChild(lab0);
+            b.appendChild(x0);
+            if (tabBarLive){
+              b.classList.add('tab-enter');
+              requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.classList.remove('tab-enter'); }); });
+            }
+          }
+          b.className = 'roms-tab' + (i === activeTab ? ' on' : '') + (b.classList.contains('tab-enter') ? ' tab-enter' : '');
           b.setAttribute('data-tab', i);
           b.title = labelForTab(live);
-          var ic = document.createElement('img');
-          ic.className = 'roms-tab-ic';
-          ic.alt = '';
-          ic.src = iconForTab(live);
-          ic.addEventListener('error', function(){
-            if (ic.src.indexOf('my-pc3.png') === -1) ic.src = 'app-icons/my-pc3.png';
-          });
-          var lab = document.createElement('span');
-          lab.className = 'roms-tab-label';
-          lab.textContent = labelForTab(live);
-          var x = document.createElement('span');
-          x.className = 'roms-tab-x';
-          x.title = 'close tab';
-          x.textContent = '\u2715';
-          b.appendChild(ic);
-          b.appendChild(lab);
-          b.appendChild(x);
-          tabsEl.appendChild(b);
+          var ic = b.querySelector('.roms-tab-ic');
+          if (ic.getAttribute('src') !== iconForTab(live)) ic.src = iconForTab(live);
+          b.querySelector('.roms-tab-label').textContent = labelForTab(live);
+          nodes.push(b);
         });
+        Object.keys(have).forEach(function(k){ have[k].remove(); });
+        closingTabs.slice().sort(function(a, c){ return a.index - c.index; }).forEach(function(g){
+          nodes.splice(Math.min(g.index, nodes.length), 0, g.el);
+        });
+        nodes.forEach(function(n){ tabsEl.appendChild(n); });
+        tabBarLive = true;
         win.__explorerTabs = tabs.map(function(tb, i){
           var live = i === activeTab ? tabState() : tb;
           return { icon: iconForTab(live), title: labelForTab(live), active: i === activeTab };
@@ -13664,12 +13694,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       function addTab(skipLoad){
         tabs[activeTab] = tabState();
-        tabs.push({ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false });
+        tabs.push({ id: ++tabSeq, cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false });
         switchTab(tabs.length - 1, skipLoad);
       }
       function closeTab(i){
         if (!tabs[i]) return;
         if (tabs.length === 1){ closeRoms(); return; }
+        var node = tabsEl && tabsEl.querySelector('.roms-tab[data-tab-id="' + tabs[i].id + '"]');
+        if (node && !node.classList.contains('tab-closing')){
+          var ghost = { el: node, index: i };
+          closingTabs.push(ghost);
+          node.classList.add('tab-closing');
+          setTimeout(function(){
+            closingTabs = closingTabs.filter(function(g){ return g !== ghost; });
+            node.remove();
+          }, 300);
+        }
         if (i !== activeTab) tabs[activeTab] = tabState();
         tabs.splice(i, 1);
         if (i < activeTab){ activeTab--; renderTabs(); }
@@ -13816,7 +13856,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (pendingTab) freshDash();
         else if (dashAway) resetDash();
         win.classList.add('open');
-        tabs = [{ cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false }];
+        tabs = [{ id: ++tabSeq, cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false }];
+        closingTabs = [];
+        tabBarLive = false;
         activeTab = 0;
         cur = { path: '', name: 'Applications' };
         backStack = []; fwdStack = [];
@@ -16346,4 +16388,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1154 -->
+<!-- deploy retrigger 1119-1155 -->
