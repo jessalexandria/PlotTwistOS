@@ -3419,6 +3419,8 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #romsWindow.open
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .roms-clone.open:not(.full),
 body.os-shell.xros-full-open #romsWindow.open:not(.full),
 body.os-shell.xros-full-open .roms-clone.open:not(.full){ scale:.72; }
+body.os-shell.xros-closing :is(.appwin:not(.full), #romsWindow.open:not(.full), .roms-clone.open:not(.full)){ scale:.72; }
+body.os-shell.xros-closing :is(.appwin:not(.full) .aw-module, #romsWindow.open:not(.full) .aw-mini-module, .roms-clone.open:not(.full) .aw-mini-module){ scale:1.3889; transform-origin:top right; }
 /* the close button never shrinks with the window */
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-x, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-module,
 body.os-shell.xros-full-open .appwin:not(.full) .aw-x, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .appwin:not(.full) .aw-module,
@@ -7469,7 +7471,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1164</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1165</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13394,6 +13396,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     var wasUp = xrosUp();
     var xrosSaved = null;
+    var xrosCloseT = null;
     document.addEventListener('pointerdown', function(e){
       if (xrosSaved && xrosSaved.active && xrosSaved.active.contains(e.target)) xrosSaved.touched = true;
     }, true);
@@ -13402,6 +13405,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (up === wasUp) return;
       wasUp = up;
       if (up){
+        clearTimeout(xrosCloseT); document.body.classList.remove('xros-closing');
         /* xrOS opening clears the room: the active mini
            slides to the top right, every other window
            minimises into the dock */
@@ -13420,6 +13424,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         window.__boundWindow(active, innerWidth - 16 - vw, 16, { width: vw, height: vh });
         return;
       }
+      /* the windows wait for xrOS to finish closing,
+         still shrunk, then the room puts itself back */
+      document.body.classList.add('xros-closing');
+      clearTimeout(xrosCloseT);
+      xrosCloseT = setTimeout(function(){
+      document.body.classList.remove('xros-closing');
       /* closing xrOS puts the room back: an untouched
          active window returns to its exact spot, and the
          windows xrOS minimised reopen in their own order,
@@ -13447,6 +13457,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!r.width || !r.height) return;
         window.__boundWindow(win, r.left + r.width / 2 - win.offsetWidth / 2, r.top + r.height / 2 - win.offsetHeight / 2, { width: win.offsetWidth, height: win.offsetHeight });
       });
+      }, 480);
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   })();
   /* the roms file explorer: draggable, closable windows over
@@ -16497,4 +16508,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1164 -->
+<!-- deploy retrigger 1119-1165 -->
