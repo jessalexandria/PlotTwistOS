@@ -3552,6 +3552,9 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):no
 body.os-shell.xros-full-open:not(.win-full) #shWinIcons{ transform:translateY(0) !important; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shPlusBtn,
 body.os-shell.xros-full-open:not(.win-full) #shPlusBtn{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transform:translateY(0) !important; }
+/* the search bar only ever fades with xrOS, never slides */
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .sh-searchwrap,
+body.os-shell.xros-full-open .sh-searchwrap{ transform:translateY(0) !important; }
 #shPlusBtn.plus-wait{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
 body.os-shell.win-full #psGameTrigger{ display:block; visibility:visible; opacity:1; position:fixed; left:0; width:100%; bottom:0; height:40px; z-index:2147483000 !important; pointer-events:auto; background:transparent; transition:opacity .3s ease; }
 /* the 16px margin around xrOS is always black: a
@@ -7484,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1183</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1184</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14040,6 +14043,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.__closing = true;
         win.classList.add('win-closing');
         document.body.classList.add('dock-up');
+        if (window.__refreshWinIcons) window.__refreshWinIcons();
         setTimeout(function(){ closeRomsNow(); }, 460);
       }
       function closeRomsNow(){
@@ -15735,7 +15739,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             addEventListener('pointerup', up);
           });
         }
-        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); }, 460); }
+        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); }, 460); }
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
         win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ win.classList.remove('full'); syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
@@ -16155,7 +16159,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (!shWinIcons || wiPointerDown) return;
       var want = [];
       document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(rw){
-        if (!rw.classList.contains('open')) return;
+        if (!rw.classList.contains('open') || rw.__closing) return;
         var etabs = rw.__explorerTabs && rw.__explorerTabs.length ? rw.__explorerTabs : [{ icon: '/favicon.ico', title: 'Applications', active: true }];
         var eact = etabs.filter(function(t){ return t.active; })[0] || etabs[0];
         want.push({ key: rw.dataset.wiKey || 'roms', icon: eact.icon, title: eact.title, win: rw, explorer: true, tabs: etabs, min: rw.classList.contains('minimized'), fn: function(btn){
@@ -16185,6 +16189,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }});
       }
       document.querySelectorAll('.appwin').forEach(function(win){
+        if (win.__closing) return;
         if (win.id === 'appwin-mediacenter' || win.id === 'appwin-youtube') return;
         var isGame = win.classList.contains('gamewin');
         var key = win.id.replace('appwin-', '');
@@ -16510,7 +16515,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (window.__psPostScene) window.__psPostScene({ totlScenePause: 1 });
         win.dataset.title = title || 'Game';
         win.dataset.url = url;
-        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(win.dataset.title); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); if (!document.querySelector('.appwin.gamewin') && window.__psPostScene) window.__psPostScene({ totlScenePause: 0 }); }, 460); }
+        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(win.dataset.title); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); if (!document.querySelector('.appwin.gamewin') && window.__psPostScene) window.__psPostScene({ totlScenePause: 0 }); }, 460); }
         win.__kill = killWin;
         win.querySelector('.gw-back').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-close').addEventListener('click', function(){ gameQuitAsk(win); });
@@ -16566,4 +16571,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1183 -->
+<!-- deploy retrigger 1119-1184 -->
