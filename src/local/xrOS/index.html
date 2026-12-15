@@ -3254,7 +3254,7 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):no
 body.os-shell.xros-full-open:not(.win-full) #shJoinBar{ opacity:1; visibility:visible; transform:translateY(0) !important; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .sh-searchwrap,
 body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; pointer-events:none; transform:translateY(0) !important; }
-.sh-searchwrap input{ background:none; border:0; outline:0; color:#fff; width:100%; transition:opacity .3s ease;
+.sh-searchwrap input{ background:none; border:0; outline:0; color:#fff; width:100%; transition:opacity .22s ease;
   font-family:inherit; font-size:14px; font-weight:300; }
 .sh-searchwrap input::placeholder{ color:rgba(255,255,255,.22); }
 .sh-searchwrap input.sh-addr{ color:rgba(255,255,255,.6); }
@@ -7487,7 +7487,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1184</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1185</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13226,7 +13226,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       inp.placeholder = t ? '' : 'Search...';
       inp.classList.toggle('sh-addr', !!(w && w.d));
       inp.style.opacity = '';
-    }, 150);
+    }, 230);
   };
   /* unfocusing the search bar switches it back from the typed
      address to the current window title */
@@ -14044,6 +14044,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.classList.add('win-closing');
         document.body.classList.add('dock-up');
         if (window.__refreshWinIcons) window.__refreshWinIcons();
+        popAllTitles();
         setTimeout(function(){ closeRomsNow(); }, 460);
       }
       function closeRomsNow(){
@@ -16571,4 +16572,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1184 -->
+<!-- deploy retrigger 1119-1185 -->
