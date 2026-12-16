@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1217</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1218</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14312,6 +14312,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var lst = el.querySelector('.roms-list'); if (lst) lst.innerHTML = '';
         var cd = el.querySelector('.roms-dash'); if (cd) cd.removeAttribute('src');
         el.classList.remove('mc-home', 'win-closing');
+        delete el.dataset.pinKey; /* a new window is nobody's pin, it gets its own dock icon */
         el.querySelectorAll('.aw-rz').forEach(function(h){ h.remove(); });
         template.parentNode.appendChild(el);
         instances.push(wireExplorer(el, 'roms' + (++seq)));
@@ -16815,4 +16816,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1217 -->
+<!-- deploy retrigger 1119-1218 -->
