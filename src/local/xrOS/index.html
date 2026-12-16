@@ -3422,7 +3422,7 @@ body.os-shell.ps-game-mini:not(.ps-minimized):not(.win-full) #psGameTrigger{ dis
    every one while the mouse is on them */
 .sh-win-ic.explorer-ic{ width:var(--stack-w, 40px); }
 .sh-win-ic.explorer-ic:hover{ width:var(--stack-open-w, 40px); z-index:2; }
-.sh-win-ic .wi-tab-ic{ position:absolute; top:5px; left:calc(5px + var(--i, 0) * 8px); width:30px; height:30px; object-fit:contain; border-radius:6px; transition:left .28s ease, opacity .28s ease; }
+.sh-win-ic .wi-tab-ic{ position:absolute; top:5px; left:calc(5px + var(--i, 0) * 8px); width:30px; height:30px; object-fit:contain; border-radius:6px; transition:left .45s ease, opacity .45s ease; }
 .sh-win-ic.explorer-ic:hover .wi-tab-ic{ left:calc(5px + var(--i, 0) * 38px); opacity:1 !important; }
 .sh-win-ic.explorer-ic .wi-dot{ left:20px; }
 /* mini windows sit smaller while xrOS is open, and
@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1220</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1221</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13895,7 +13895,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         tabBarLive = true;
         win.__explorerTabs = tabs.map(function(tb, i){
           var live = i === activeTab ? tabState() : tb;
-          return { icon: iconForTab(live), title: labelForTab(live), active: i === activeTab };
+          return { id: tb.id, icon: iconForTab(live), title: labelForTab(live), active: i === activeTab };
         });
         positionGlass();
       }
@@ -16329,20 +16329,35 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       b.style.setProperty('--stack-open-w', (40 + Math.max(0, ordered.length - 1) * 38) + 'px');
       if (b.__stackSig === sig) return;
       b.__stackSig = sig;
-      b.querySelectorAll('img').forEach(function(im){ im.remove(); });
+      /* the same icon elements live on, so a newly selected
+         tab slides to the front and the rest slide around it
+         on their left transition, never a rebuild */
+      var have = {};
+      b.querySelectorAll('img').forEach(function(im){
+        if (im.dataset.tid) have[im.dataset.tid] = im; else im.remove();
+      });
       ordered.forEach(function(t, i){
-        var img = document.createElement('img');
-        img.className = 'wi-tab-ic';
-        img.alt = ''; img.title = t.title;
+        var tid = String(t.id != null ? t.id : tabs.indexOf(t));
+        var img = have[tid];
+        delete have[tid];
+        if (!img){
+          img = document.createElement('img');
+          img.className = 'wi-tab-ic';
+          img.alt = '';
+          img.dataset.tid = tid;
+          img.style.setProperty('--i', i);
+          img.addEventListener('error', function(){ if (img.src.indexOf('my-pc3.png') === -1) img.src = 'app-icons/my-pc3.png'; });
+          b.insertBefore(img, b.querySelector('.wi-dot'));
+        }
+        img.title = t.title;
         img.dataset.tab = tabs.indexOf(t);
         img.dataset.active = i === 0 ? '1' : '';
         img.style.setProperty('--i', i);
         img.style.zIndex = ordered.length - i;
-        if (i) img.style.opacity = Math.max(.35, .8 - i * .12);
-        img.src = wiIconSrc(t.icon);
-        img.addEventListener('error', function(){ if (img.src.indexOf('my-pc3.png') === -1) img.src = 'app-icons/my-pc3.png'; });
-        b.insertBefore(img, b.querySelector('.wi-dot'));
+        img.style.opacity = i ? Math.max(.35, .8 - i * .12) : '';
+        if (img.getAttribute('src') !== wiIconSrc(t.icon)) img.src = wiIconSrc(t.icon);
       });
+      Object.keys(have).forEach(function(k){ have[k].remove(); });
     }
     function refreshWinIcons(){
       if (!shWinIcons || wiPointerDown) return;
@@ -16819,4 +16834,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1220 -->
+<!-- deploy retrigger 1119-1221 -->
