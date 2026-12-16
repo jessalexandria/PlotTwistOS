@@ -1233,6 +1233,8 @@ html.embed-xrOS #appDock .app-btn:nth-child(7n+6):last-child{ grid-column:6; }
   .hp-tile{ position:relative; display:block; aspect-ratio:1; background-size:cover; background-position:center; border-radius:4px; overflow:hidden; text-decoration:none; }
   .hp-tile.wide{ grid-column:span 2; aspect-ratio:auto; }
   .hp-tile::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 55%, rgba(0,0,0,.45)); }
+  /* comic book halftone dots over the board art, under its text */
+  .hp-sec-board .hp-tile::before{ content:""; position:absolute; inset:0; pointer-events:none; background-image:radial-gradient(circle, rgba(0,0,0,.5) 1.1px, transparent 1.3px), radial-gradient(circle, rgba(255,244,214,.18) .8px, transparent 1px); background-size:6px 6px, 6px 6px; background-position:0 0, 3px 3px; mix-blend-mode:multiply; }
   .hp-tile span{ position:absolute; left:10px; bottom:8px; z-index:1; color:#fff; font-size:12.5px; font-weight:600; text-shadow:0 1px 6px rgba(0,0,0,.8); }
   #homePanel[data-tab="games"] .hp-sec-games{ display:grid; justify-content:stretch; }
 .hp-connect{ justify-content:flex-start; margin-left:0; padding-left:8px; }
@@ -3969,7 +3971,7 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
 #macMenu .mm-sep{ height:1px; background:rgba(90,90,100,.25); margin:5px 0; }
 </style>
 <link rel="preload" as="image" href="plot-twist-bg.png">
-<link rel="preload" as="image" href="win7-bg2.jpg">
+<link rel="preload" as="image" href="comic-bg.png">
 <link rel="preload" as="image" href="solomon-bg.jpg">
 <link rel="preload" as="image" href="leopard-bg2.jpg">
 <link rel="preload" as="image" href="xbox-green.jpg">
@@ -7496,7 +7498,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1200</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1201</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -7625,7 +7627,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
       tracks: JSON.stringify([{ title: 'youtube: lHkV2mULSlU', url: 'https://www.youtube.com/watch?v=lHkV2mULSlU' }])
     },
     theme5: {
-      bg: 'win7-bg2.jpg',
+      bg: 'comic-bg.png',
       tracks: JSON.stringify([{ title: 'youtube: 4qifv2s882M', url: 'https://www.youtube.com/watch?v=4qifv2s882M' }])
     },
     theme6: {
@@ -16693,4 +16695,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1200 -->
+<!-- deploy retrigger 1119-1201 -->
