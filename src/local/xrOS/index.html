@@ -3806,6 +3806,9 @@ body.xros-fluid :is(#romsWindow, .roms-clone) .roms-head{ transition:margin-bott
 .roms-dash{ display:none; width:100%; height:100%; border:0; background:#0e0e10; }
 .roms-main.dash-on .roms-dash{ display:block; }
 .roms-main.dash-on .roms-list{ display:none; }
+.roms-main{ position:relative; }
+.roms-electron{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; z-index:2; }
+#romsWindow:not(.full) .roms-electron, .roms-clone:not(.full) .roms-electron{ pointer-events:none; }
 /* media center's edge shadows live on the shell, on
    the window's own box, so they are flush with its
    edges on every frame of a resize instead of trailing
@@ -7505,7 +7508,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1209</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1210</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13632,6 +13635,44 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         tabDash = ''; tabIcon = ''; tabAppName = '';
         dashEl.removeAttribute('src');
         dashEl.src = '/dashboard/';
+        syncElectronMedia();
+      }
+
+      /* media center in PlotTwistOS is a real electron
+         webview owned by this high functioning window,
+         never the tab iframe, and its tv/movies section
+         gets its own electron window from here too */
+      var mcView = null;
+      function syncElectronMedia(){
+        if (!/Electron/i.test(navigator.userAgent) || !mainEl) return;
+        var want = typeof cur !== 'undefined' && cur && cur.path === '' &&
+          String(tabDash || '').indexOf('/apps/media-center') !== -1;
+        if (!want){
+          if (mcView){ mcView.remove(); mcView = null; }
+          return;
+        }
+        if (dashEl) dashEl.removeAttribute('src');
+        if (mcView) return;
+        mcView = document.createElement('webview');
+        mcView.className = 'roms-electron';
+        mcView.setAttribute('allowpopups', '');
+        mcView.setAttribute('allowfullscreen', '');
+        mcView.setAttribute('webpreferences', 'webviewTag=yes');
+        mcView.addEventListener('dom-ready', function(){
+          mcView.executeJavaScript(
+            "(function(){ if (document.getElementById('mcElectronWindow')) return;" +
+            "var st=document.createElement('style');" +
+            "st.textContent='.kodi-side,.kodi-main,#kodiInfo{display:none!important}" +
+            "#mcElectronWindow{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}';" +
+            "document.head.appendChild(st);" +
+            "var w=document.createElement('webview'); w.id='mcElectronWindow';" +
+            "w.setAttribute('allowpopups',''); w.setAttribute('allowfullscreen','');" +
+            "w.setAttribute('src','https://totl.us/dashboard');" +
+            "document.getElementById('secMovies').appendChild(w); })()"
+          ).catch(function(){});
+        });
+        mcView.setAttribute('src', tabDash);
+        mainEl.appendChild(mcView);
       }
       function wireDash(){
         var doc = null;
@@ -13665,6 +13706,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             var tileImg = a.querySelector ? a.querySelector('img') : null;
             tabAppName = (a.textContent || '').replace(/\s+/g, ' ').trim() || a.title || (tileImg && tileImg.alt) || '';
             dashEl.src = a.href;
+            syncElectronMedia();
             renderTabs();
           }, true);
           doc.addEventListener('submit', function(e){
@@ -13958,6 +14000,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
              opened one, the dashboard otherwise */
           var want = tabDash || '/dashboard/';
           if (dashEl && dashEl.getAttribute('src') !== want) dashEl.src = want;
+          syncElectronMedia();
           return;
         }
         listEl.innerHTML = '<div class="roms-msg">loading\u2026</div>';
@@ -13993,6 +14036,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           tabDash = dashFwd.dash; tabIcon = dashFwd.icon; tabAppName = dashFwd.appName;
           dashFwd = null; dashAway = true;
           if (dashEl) dashEl.src = tabDash;
+          syncElectronMedia();
           renderTabs(); syncNavButtons(); if (window.shSyncNav) window.shSyncNav();
           return;
         }
@@ -16759,4 +16803,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1209 -->
+<!-- deploy retrigger 1119-1210 -->
