@@ -11,7 +11,7 @@ const fs = require('fs')
 const { Readable } = require('stream')
 const { getInstalledApps } = require('./services/app-scanner')
 const { createIconService } = require('./services/app-icons')
-const { scanSteamGames, scanRoms, normalizeLibraryConfig, findCod4Install, buildCod4Manifest, buildCod4FileTree, hasJunkSegment } = require('./services/library-scanner')
+const { scanSteamGames, scanXboxGames, scanRoms, normalizeLibraryConfig, findCod4Install, buildCod4Manifest, buildCod4FileTree, hasJunkSegment } = require('./services/library-scanner')
 const { createArtService } = require('./services/art-resolver')
 const { findNativeApp } = require('./services/open-router')
 const { createLocalSiteHandler } = require('./services/local-site')
@@ -32,14 +32,71 @@ try {
 } catch (e) { console.error('scheme registration failed:', e); }
 
 let localSiteRegistered = false;
+
+/* the xrOS connect buttons: the local page asks here, the app reads
+   the real steam and xbox libraries from disk. steam is found where
+   it always lives; a folder is only asked for when nothing is found. */
+async function libraryApi(request, u) {
+  const json = (obj) => new Response(JSON.stringify(obj), {
+    status: 200,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+  });
+  const steamGames = async (cfg) => (await scanSteamGames(cfg.steamPaths)).games.map(g => ({
+    name: g.name,
+    appid: g.appid,
+    art: 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + g.appid + '/library_600x900.jpg',
+    artFallback: 'https://cdn.cloudflare.steamstatic.com/steam/apps/' + g.appid + '/header.jpg'
+  }));
+  const xboxGames = async (cfg) => (await scanXboxGames(cfg.xboxPaths)).games;
+  const cfg = readLibraryConfig();
+  const parts = u.pathname.split('/').filter(Boolean); // __library, action, lib
+  if (parts[1] === 'games') {
+    return json({
+      steam: cfg.steamConnected ? await steamGames(cfg) : [],
+      xbox: cfg.xboxConnected ? await xboxGames(cfg) : []
+    });
+  }
+  const lib = parts[2];
+  if (lib !== 'steam' && lib !== 'xbox') return new Response('not found', { status: 404 });
+  if (parts[1] === 'disconnect') {
+    cfg[lib + 'Connected'] = false;
+    writeLibraryConfig(cfg);
+    return json({ games: [] });
+  }
+  if (parts[1] !== 'connect') return new Response('not found', { status: 404 });
+  let games = lib === 'steam' ? await steamGames(cfg) : await xboxGames(cfg);
+  if (!games.length) {
+    const opts = {
+      title: lib === 'steam' ? 'link your steam folder' : 'link your xbox games folder',
+      properties: ['openDirectory']
+    };
+    const result = (mainWindow && !mainWindow.isDestroyed())
+      ? await electron.dialog.showOpenDialog(mainWindow, opts)
+      : await electron.dialog.showOpenDialog(opts);
+    if (!result.canceled && result.filePaths && result.filePaths[0]) {
+      const list = lib === 'steam' ? cfg.steamPaths : cfg.xboxPaths;
+      if (!list.includes(result.filePaths[0])) list.push(result.filePaths[0]);
+      games = lib === 'steam' ? await steamGames(cfg) : await xboxGames(cfg);
+    }
+  }
+  cfg[lib + 'Connected'] = games.length > 0;
+  writeLibraryConfig(cfg);
+  return json({ games });
+}
+
 function registerLocalSite() {
   if (localSiteRegistered) return;
   localSiteRegistered = true;
   try {
-    electron.protocol.handle('plot-twist', createLocalSiteHandler(
+    const localSite = createLocalSiteHandler(
       path.join(__dirname, '../local'),
       function (url, init) { return electron.net.fetch(url, init); }
-    ));
+    );
+    electron.protocol.handle('plot-twist', async function (request) {
+      const u = new URL(request.url);
+      if (u.host === 'totl' && u.pathname.indexOf('/__library/') === 0) return libraryApi(request, u);
+      return localSite(request);
+    });
   } catch (e) {
     console.error('plot-twist protocol registration failed:', e);
   }

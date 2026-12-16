@@ -408,6 +408,84 @@ async function scanRoms(configured) {
   return { root: usedRoots.length ? usedRoots[0] : null, roots: usedRoots, groups };
 }
 
+/* ============================== xbox ============================== */
+
+function defaultXboxRoots() {
+  if (process.platform !== 'win32') return [];
+  const roots = [];
+  for (let c = 67; c <= 90; c++) roots.push(String.fromCharCode(c) + ':\\XboxGames');
+  return roots;
+}
+
+function xmlAttr(text, name) {
+  const m = text.match(new RegExp(name + '\\s*=\\s*"([^"]+)"', 'i'));
+  return m ? m[1] : '';
+}
+
+async function xboxArt(dir, configText) {
+  const wanted = ['Square150x150Logo', 'SplashScreenImage', 'StoreLogo', 'Square44x44Logo']
+    .map(k => xmlAttr(configText, k)).filter(Boolean);
+  const candidates = [];
+  for (const w of wanted) {
+    candidates.push(path.join(dir, w.replace(/\\/g, '/')));
+    candidates.push(path.join(dir, 'Content', w.replace(/\\/g, '/')));
+  }
+  for (const base of [dir, path.join(dir, 'Content')]) {
+    try {
+      for (const f of await fsp.readdir(base)) {
+        if (/^(square150|store)?logo.*\.(png|jpe?g)$/i.test(f)) candidates.push(path.join(base, f));
+      }
+    } catch (e) {}
+  }
+  for (const file of candidates) {
+    try {
+      const st = await fsp.stat(file);
+      if (!st.isFile() || st.size > 1500000) continue;
+      const ext = path.extname(file).toLowerCase();
+      if (!['.png', '.jpg', '.jpeg'].includes(ext)) continue;
+      return 'data:' + (ext === '.png' ? 'image/png' : 'image/jpeg') + ';base64,' +
+        (await fsp.readFile(file)).toString('base64');
+    } catch (e) {}
+  }
+  return '';
+}
+
+/* The xbox pc library: an XboxGames folder (found on any drive on
+   windows, or the folder the user picks), one folder per game, with
+   the real name and cover art from its MicrosoftGame.config. */
+async function scanXboxGames(configured) {
+  let roots = [];
+  for (const c of (Array.isArray(configured) ? configured : [])) {
+    if (c && await isDir(c)) roots.push(c);
+  }
+  if (!roots.length) {
+    for (const d of defaultXboxRoots()) if (await isDir(d)) roots.push(d);
+  }
+  const games = [];
+  const seen = new Set();
+  for (let root of roots) {
+    if (await isDir(path.join(root, 'XboxGames'))) root = path.join(root, 'XboxGames');
+    let entries = [];
+    try { entries = await fsp.readdir(root, { withFileTypes: true }); } catch (e) { continue; }
+    for (const e of entries) {
+      if (!e.isDirectory() || e.name.startsWith('.') || /^(game save|gamingroot)$/i.test(e.name)) continue;
+      const dir = path.join(root, e.name);
+      let config = '';
+      for (const f of ['Content/MicrosoftGame.config', 'MicrosoftGame.config',
+                       'Content/AppxManifest.xml', 'AppxManifest.xml']) {
+        try { config = await fsp.readFile(path.join(dir, f), 'utf8'); break; } catch (err) {}
+      }
+      let name = xmlAttr(config, 'DefaultDisplayName') || xmlAttr(config, 'DisplayName') || e.name;
+      if (/^ms-resource:/i.test(name)) name = e.name;
+      if (seen.has(name.toLowerCase())) continue;
+      seen.add(name.toLowerCase());
+      games.push({ name, art: await xboxArt(dir, config) });
+    }
+  }
+  games.sort((a, b) => a.name.localeCompare(b.name));
+  return { roots, games };
+}
+
 /* ============================== config ============================== */
 
 // Normalizes any saved library config to the current shape:
@@ -417,6 +495,7 @@ function normalizeLibraryConfig(cfg) {
   cfg = cfg || {};
   const steamPaths = [];
   const romsPaths = [];
+  const xboxPaths = [];
   const add = (list, v) => {
     if (typeof v === 'string' && v.trim() && !list.includes(v)) list.push(v);
   };
@@ -424,7 +503,8 @@ function normalizeLibraryConfig(cfg) {
   add(steamPaths, cfg.steamPath);
   if (Array.isArray(cfg.romsPaths)) cfg.romsPaths.forEach(v => add(romsPaths, v));
   add(romsPaths, cfg.romsPath);
-  return { steamPaths, romsPaths };
+  if (Array.isArray(cfg.xboxPaths)) cfg.xboxPaths.forEach(v => add(xboxPaths, v));
+  return { steamPaths, romsPaths, xboxPaths, steamConnected: !!cfg.steamConnected, xboxConnected: !!cfg.xboxConnected };
 }
 
 /* ============================== cod4 ============================== */
@@ -712,7 +792,7 @@ async function buildCod4Manifest(installDir) {
 }
 
 module.exports = {
-  scanSteamGames, scanRoms, resolveSteamRoot, resolveSteamRoots,
+  scanSteamGames, scanXboxGames, scanRoms, resolveSteamRoot, resolveSteamRoots,
   defaultSteamRoots, normalizeLibraryConfig, hasJunkSegment, isJunkDirName,
   GAME_EXTS,
   findCod4Install, defaultCod4Roots, buildCod4Manifest, buildCod4FileTree,
