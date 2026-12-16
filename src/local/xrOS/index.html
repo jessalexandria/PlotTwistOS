@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1212</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1213</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13906,7 +13906,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         tabs.splice(i, 1);
         if (i < activeTab){ activeTab--; renderTabs(); }
         else if (i > activeTab) renderTabs();
-        else { var next = Math.min(i, tabs.length - 1); activeTab = -1; switchTab(next); }
+        else { freshDash(); var next = Math.min(i, tabs.length - 1); activeTab = -1; switchTab(next); }
       }
       if (tabsEl) tabsEl.addEventListener('click', function(e){
         var t = e.target.closest ? e.target.closest('.roms-tab') : null;
@@ -13960,6 +13960,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           if (dashEl && dashEl.getAttribute('src') !== want) dashEl.src = want;
           return;
         }
+        if (dashEl) dashEl.removeAttribute('src');
         listEl.innerHTML = '<div class="roms-msg">loading\u2026</div>';
         fetch('/games/roms/list.php?path=' + encodeURIComponent(serverPath(cur.path)), { headers: { 'Accept': 'application/json' } })
           .then(function(r){ return r.json(); })
@@ -14087,6 +14088,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function closeRoms(){
         if (win.__closing) return;
         win.__closing = true;
+        freshDash();
         win.classList.add('win-closing');
         document.body.classList.add('dock-up');
         if (window.__refreshWinIcons) window.__refreshWinIcons();
@@ -15845,7 +15847,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             addEventListener('pointerup', up);
           });
         }
-        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); }, 460); }
+        function killWin(){ if (win.__closing) return; win.__closing = true; win.querySelectorAll('iframe, webview').forEach(function(f){ f.removeAttribute('src'); }); win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); }, 460); }
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
         win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ win.classList.remove('full'); syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
@@ -16672,7 +16674,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (window.__psPostScene) window.__psPostScene({ totlScenePause: 1 });
         win.dataset.title = title || 'Game';
         win.dataset.url = url;
-        function killWin(){ if (win.__closing) return; win.__closing = true; win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(win.dataset.title); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); if (!document.querySelector('.appwin.gamewin') && window.__psPostScene) window.__psPostScene({ totlScenePause: 0 }); }, 460); }
+        function killWin(){ if (win.__closing) return; win.__closing = true; win.querySelectorAll('iframe, webview').forEach(function(f){ f.removeAttribute('src'); }); win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(win.dataset.title); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); if (!document.querySelector('.appwin.gamewin') && window.__psPostScene) window.__psPostScene({ totlScenePause: 0 }); }, 460); }
         win.__kill = killWin;
         win.querySelector('.gw-back').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-close').addEventListener('click', function(){ gameQuitAsk(win); });
@@ -16759,4 +16761,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1212 -->
+<!-- deploy retrigger 1119-1213 -->
