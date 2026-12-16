@@ -5627,12 +5627,12 @@ function applyTexToPlanes(tex, tex2){
   var comicBg = window.pendingCustomBg === 'comic-bg.png';
   if (typeof frontPlane !== 'undefined' && frontPlane) {
     frontPlane.material.map = tex;
-    frontPlane.material.color.setHex(zuckBg ? 0x666666 : comicBg ? 0x8f8f8f : 0xbbbbbb);
+    frontPlane.material.color.setHex(zuckBg ? 0x666666 : comicBg ? 0x3d3d3d : 0xbbbbbb);
     frontPlane.material.needsUpdate = true;
   }
   if (typeof backPlane !== 'undefined' && backPlane) {
     backPlane.material.map = tex2;
-    backPlane.material.color.setHex(zuckBg ? 0x42424a : comicBg ? 0x65656e : 0x8a8a96);
+    backPlane.material.color.setHex(zuckBg ? 0x42424a : comicBg ? 0x2c2c32 : 0x8a8a96);
     backPlane.material.needsUpdate = true;
   }
 }
@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1204</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1205</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16756,4 +16756,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1204 -->
+<!-- deploy retrigger 1119-1205 -->
