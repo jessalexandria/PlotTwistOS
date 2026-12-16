@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1218</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1219</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16352,7 +16352,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       ['mediacenter'].forEach(function(key){
         var found0 = window.__findExplorerTab ? window.__findExplorerTab(APPS[key].u) : null;
         var mw = (found0 && found0.el) || document.querySelector('[data-pin-key="' + key + '"].open');
+        var own = !!(mw && mw.dataset.pinKey === key);
         want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
+          explorer: own, tabs: own && mw.__explorerTabs && mw.__explorerTabs.length ? mw.__explorerTabs : [{ icon: WIN_ICONS[key], title: APPS[key].t, active: true }],
           min: !!(mw && mw.classList.contains('minimized')),
           fn: function(btn){
             var found = window.__findExplorerTab ? window.__findExplorerTab(APPS[key].u) : null;
@@ -16816,4 +16818,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1218 -->
+<!-- deploy retrigger 1119-1219 -->
