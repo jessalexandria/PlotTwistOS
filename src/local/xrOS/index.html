@@ -5542,7 +5542,7 @@ function createHallPlanes(){
   const visH = 2 * Math.tan(THREE.MathUtils.degToRad(21)) * D;
   const S = Math.max(visH * aspect, visH);
   backdropSize = S;
-  const tex = themeTexs[window.currentTheme] || themeTexs.theme1;
+  const tex = document.documentElement.classList.contains('embed-xrOS') ? null : (themeTexs[window.currentTheme] || themeTexs.theme1);
   if (frontPlane) { scene.remove(frontPlane); scene.remove(backPlane); }
   // Create planes even without texture yet (avoids black screen on first load)
   frontPlane = new THREE.Mesh(
@@ -5565,6 +5565,7 @@ function createHallPlanes(){
 }
 window.applyHallTheme = function(name){
   window.currentTheme = name;
+  if (window.__avatarBgNow && window.__avatarBgNow()){ if (window.applyCustomHallBg) window.applyCustomHallBg(window.__avatarBgNow()); return; }
   if (window.customBgActive && name === 'theme1') return; // custom bg wins for theme1
   const tex = themeTexs[name];
   if (tex && frontPlane) {
@@ -5596,6 +5597,17 @@ setTimeout(function(){ if (typeof createHallPlanes === 'function') createHallPla
 setTimeout(function(){ if (window.applyHallTheme && window.currentTheme) window.applyHallTheme(window.currentTheme); }, 1000);
 // Custom background from URL (cover fit, no stretch)
 window.pendingCustomBg = null;
+/* each xrOS avatar owns exactly one background, and the
+   background gate below means no theme, retry or late
+   texture can ever put another avatar's behind it */
+window.__AVATAR_BGS = { spidey: 'comic-bg.png', tikal: 'win7-bg2.jpg', solomon: 'solomon-bg.jpg',
+  gwen: 'leopard-bg2.jpg', fury: 'fury-bg.png', zuck: 'hawaii-bg.jpg', 'zuck-running': 'hawaii-bg.jpg' };
+window.__avatarBgNow = function(){
+  if (!document.documentElement.classList.contains('embed-xrOS')) return null;
+  var k = window.__avatarKey || null;
+  if (!k){ try { k = window.__userAvatar || localStorage.getItem('totlAvatar'); } catch(e){} }
+  return window.__AVATAR_BGS[k] || window.__AVATAR_BGS.spidey;
+};
 window.pendingCustomTex = null;
 /* cover fit against the part of the backdrop plane that is actually visible:
    the planes are square but the screen shows a viewport-aspect window into
@@ -5646,8 +5658,8 @@ window.preloadThemeBgs = function(){
   var cache = window._bgTexCache || (window._bgTexCache = {});
   var loader = new THREE.TextureLoader();
   loader.setCrossOrigin('anonymous');
-  Object.keys(window.DEFAULT_THEMES).forEach(function(k){
-    var url = window.DEFAULT_THEMES[k] && window.DEFAULT_THEMES[k].bg;
+  Object.keys(window.DEFAULT_THEMES).concat(Object.keys(window.__AVATAR_BGS || {})).forEach(function(k){
+    var url = (window.DEFAULT_THEMES[k] && window.DEFAULT_THEMES[k].bg) || (window.__AVATAR_BGS && window.__AVATAR_BGS[k]);
     if (!url || cache[url]) return;
     loader.load(url, function(tex){
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -5669,6 +5681,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 window.applyCustomHallBg = function(url){
   if (!window.THREE) return;
+  var ownBg = window.__avatarBgNow && window.__avatarBgNow();
+  if (ownBg) url = ownBg;
   window.customBgActive = true;
   window.pendingCustomBg = url;
   // If we already have a loaded texture for this URL, apply it now
@@ -5703,6 +5717,7 @@ window.applyCustomHallBg = function(url){
     tex._bgUrl = url;
     tex2._bgUrl = url;
     // Store for later if planes don't exist yet
+    if (window.pendingCustomBg !== url) return;
     window.pendingCustomTex = tex;
     applyTexToPlanes(tex, tex2);
   }, undefined, function(err){
@@ -7505,7 +7520,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1222</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1223</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -7562,21 +7577,15 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     // the user's picked avatar overrides the per-theme avatar
     var picked = null;
     try { picked = window.__userAvatar || localStorage.getItem('totlAvatar'); } catch(e){}
-    var isZuckPick = (picked === 'zuck' || picked === 'zuck-running') && document.documentElement.classList.contains('embed-xrOS');
-    var isSolomonPick = (picked === 'solomon') && document.documentElement.classList.contains('embed-xrOS');
-    var isTikalPick = (picked === 'tikal') && document.documentElement.classList.contains('embed-xrOS');
-    if (!isZuckPick && !isSolomonPick && !isTikalPick && window.__avatarBg) {
-      window.__avatarBg = null;
-      try { var _sv = JSON.parse(localStorage.getItem('totlSavedThemes') || '{}'); var _td = _sv[window.currentTheme] || (window.DEFAULT_THEMES && window.DEFAULT_THEMES[window.currentTheme]); if (_td && _td.bg && window.applyCustomHallBg) window.applyCustomHallBg(_td.bg); } catch(e){}
-    }
+    var themeAvatar = { theme0: 'spidey', theme1: 'solomon', theme2: 'gwen', theme3: 'fury', theme4: 'zuck', theme5: document.documentElement.classList.contains('embed-xrOS') ? 'spidey' : 'tikal', theme6: 'gwen' }[themeName];
+    window.__avatarKey = picked || themeAvatar || window.__avatarKey;
+    window.__avatarBg = window.__avatarBgNow ? window.__avatarBgNow() : null;
+    if (window.__avatarBg && window.applyCustomHallBg) window.applyCustomHallBg(window.__avatarBg);
     if (picked) {
       try {
         var file = picked === 'zuck' ? '/xrOS/zuck-running.glb' : '/xrOS/' + picked + '.glb';
         if (window.importAvatarGLBFile) await window.importAvatarGLBFile(file, picked);
       } catch(e){ console.error('Avatar pick failed:', e); }
-      if (isZuckPick) { window.__avatarBg = 'hawaii-bg.jpg'; if (window.applyCustomHallBg) window.applyCustomHallBg('hawaii-bg.jpg'); }
-      if (isSolomonPick) { window.__avatarBg = 'solomon-bg.jpg'; if (window.applyCustomHallBg) window.applyCustomHallBg('solomon-bg.jpg'); }
-      if (isTikalPick) { window.__avatarBg = 'tikal-bg.png'; if (window.applyCustomHallBg) window.applyCustomHallBg('tikal-bg.png'); }
       return;
     }
     // spider-gwen is a sprite, not a GLB: restore it and stop here
@@ -7636,7 +7645,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
       tracks: JSON.stringify([{ title: 'youtube: lHkV2mULSlU', url: 'https://www.youtube.com/watch?v=lHkV2mULSlU' }])
     },
     theme5: {
-      bg: 'comic-bg.png',
+      bg: 'win7-bg2.jpg',
       tracks: JSON.stringify([{ title: 'youtube: 4qifv2s882M', url: 'https://www.youtube.com/watch?v=4qifv2s882M' }])
     },
     theme6: {
@@ -16838,4 +16847,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1222 -->
+<!-- deploy retrigger 1119-1223 -->
