@@ -7508,7 +7508,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1210</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1211</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13673,6 +13673,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         });
         mcView.setAttribute('src', tabDash);
         mainEl.appendChild(mcView);
+        /* never a dead window: if the electron view does
+           not come up the tab iframe takes it back */
+        var mv = mcView, mvUrl = tabDash;
+        mv.__ready = false;
+        mv.addEventListener('dom-ready', function(){ mv.__ready = true; });
+        setTimeout(function(){
+          if (mcView === mv && !mv.__ready){
+            mv.remove(); mcView = null;
+            if (dashEl && tabDash === mvUrl) dashEl.src = mvUrl;
+          }
+        }, 5000);
       }
       function wireDash(){
         var doc = null;
@@ -16803,4 +16814,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1210 -->
+<!-- deploy retrigger 1119-1211 -->
