@@ -178,15 +178,6 @@ function allowAppsInExplorer() {
     });
 }
 
-/* the shell lives in a webview and its high functioning
-   windows open electron webviews of their own, so every
-   guest keeps the webview tag enabled */
-app.on('web-contents-created', function (event, contents) {
-    contents.on('will-attach-webview', function (e, webPreferences) {
-        webPreferences.webviewTag = true;
-    });
-});
-
 app.on('ready', function () {
     allowAppsInExplorer()
     registerLocalSite()
