@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1216</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1217</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13492,9 +13492,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       xrosSaved = { active: active, touched: false,
         geo: { left: active.style.left, top: active.style.top, transform: active.style.transform },
         minimized: wins.filter(function(w){ return w !== active; }).sort(function(a, c){ return (parseInt(a.style.zIndex, 10) || 0) - (parseInt(c.style.zIndex, 10) || 0); }) };
-      xrosSaved.minimized.forEach(function(win){
-        if (window.__minimizeToDock) window.__minimizeToDock(win);
-        else win.classList.add(win.classList.contains('appwin') ? 'dock-min' : 'minimized');
+      /* every mini stays visible and shrinks like the
+         one in focus, in place around its own centre and
+         bound by the margin in seen pixels */
+      xrosSaved.minimized = [];
+      wins.filter(function(w){ return w !== active; }).forEach(function(win){
+        win.style.transform = 'none';
+        var ow2 = parseFloat(win.style.width) || win.offsetWidth;
+        var oh2 = parseFloat(win.style.height) || win.offsetHeight;
+        var il2 = parseFloat(win.style.left), it2 = parseFloat(win.style.top);
+        if (isNaN(il2) || isNaN(it2)){
+          var r2 = win.getBoundingClientRect();
+          il2 = r2.left + r2.width / 2 - ow2 / 2; it2 = r2.top + r2.height / 2 - oh2 / 2;
+        }
+        var sc2 = window.__xrosScale(win, ow2, oh2);
+        window.__boundWindow(win, il2 + ow2 / 2 - ow2 * sc2 / 2, it2 + oh2 / 2 - oh2 * sc2 / 2,
+          { width: ow2 * sc2, height: oh2 * sc2 }, { width: ow2, height: oh2 });
       });
       active.style.transform = 'none';
       /* the size it is travelling to, never the animated
@@ -14189,8 +14202,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
              a layout resize reflowing the page inside on
              every frame */
           var r1 = win.getBoundingClientRect();
-          win.style.transformOrigin = '0 0';
-          win.style.transform = 'translate(' + (flipFrom.left - r1.left) + 'px, ' + (flipFrom.top - r1.top) + 'px) scale(' + (flipFrom.width / r1.width) + ', ' + (flipFrom.height / r1.height) + ')';
+          /* origin stays the centre the xrOS scale uses,
+             and the picture travels centre to centre:
+             changing the origin shifted the shrunk mini,
+             so it landed wrong and snapped right at the end */
+          win.style.transform = 'translate(' + ((flipFrom.left + flipFrom.width / 2) - (r1.left + r1.width / 2)) + 'px, ' + ((flipFrom.top + flipFrom.height / 2) - (r1.top + r1.height / 2)) + 'px) scale(' + (flipFrom.width / r1.width) + ', ' + (flipFrom.height / r1.height) + ')';
           void win.offsetWidth;
           win.style.transition = 'transform .6s ease, opacity .6s ease';
           win.style.transform = 'none';
@@ -16799,4 +16815,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1216 -->
+<!-- deploy retrigger 1119-1217 -->
