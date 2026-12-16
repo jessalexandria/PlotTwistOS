@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1214</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1215</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -7564,7 +7564,8 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     try { picked = window.__userAvatar || localStorage.getItem('totlAvatar'); } catch(e){}
     var isZuckPick = (picked === 'zuck' || picked === 'zuck-running') && document.documentElement.classList.contains('embed-xrOS');
     var isSolomonPick = (picked === 'solomon') && document.documentElement.classList.contains('embed-xrOS');
-    if (!isZuckPick && !isSolomonPick && window.__avatarBg) {
+    var isTikalPick = (picked === 'tikal') && document.documentElement.classList.contains('embed-xrOS');
+    if (!isZuckPick && !isSolomonPick && !isTikalPick && window.__avatarBg) {
       window.__avatarBg = null;
       try { var _sv = JSON.parse(localStorage.getItem('totlSavedThemes') || '{}'); var _td = _sv[window.currentTheme] || (window.DEFAULT_THEMES && window.DEFAULT_THEMES[window.currentTheme]); if (_td && _td.bg && window.applyCustomHallBg) window.applyCustomHallBg(_td.bg); } catch(e){}
     }
@@ -7575,6 +7576,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
       } catch(e){ console.error('Avatar pick failed:', e); }
       if (isZuckPick) { window.__avatarBg = 'hawaii-bg.jpg'; if (window.applyCustomHallBg) window.applyCustomHallBg('hawaii-bg.jpg'); }
       if (isSolomonPick) { window.__avatarBg = 'solomon-bg.jpg'; if (window.applyCustomHallBg) window.applyCustomHallBg('solomon-bg.jpg'); }
+      if (isTikalPick) { window.__avatarBg = 'tikal-bg.png'; if (window.applyCustomHallBg) window.applyCustomHallBg('tikal-bg.png'); }
       return;
     }
     // spider-gwen is a sprite, not a GLB: restore it and stop here
@@ -16778,4 +16780,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1214 -->
+<!-- deploy retrigger 1119-1215 -->
