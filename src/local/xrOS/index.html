@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1219</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1220</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16507,7 +16507,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         b.__explorerWin = e.explorer ? e.win : null;
         if (e.explorer) wiSyncStack(b, e);
         else {
-          b.__wiW = 40;
+          b.__wiW = 40; b.__stackSig = '';
+          b.querySelectorAll('img.wi-tab-ic').forEach(function(im, ix){ if (ix) im.remove(); else im.classList.remove('wi-tab-ic'); });
           var im0 = b.querySelector('img');
           if (im0 && im0.getAttribute('src') !== wiIconSrc(e.icon)) im0.src = wiIconSrc(e.icon);
         }
@@ -16818,4 +16819,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1219 -->
+<!-- deploy retrigger 1119-1220 -->
