@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1205</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1206</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -8109,6 +8109,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
       });
     }
     var posX = 0;
+    if (modelName === 'spidey') { posX = 0.04; }
     if (modelName === 'sauron') { posX = -0.1; }
     if (modelName === 'solomon') { posX = -0.15; }
     model.position.set(posX, posY, 0);
@@ -16756,4 +16757,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1205 -->
+<!-- deploy retrigger 1119-1206 -->
