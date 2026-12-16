@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1213</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1214</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -9816,6 +9816,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 (function(){
   window.totlSetSiteVolume = function(v){
     v = Math.max(0, Math.min(100, Math.round(+v || 0)));
+    /* in PlotTwistOS the meter is the computer's volume, so
+       cross origin windows and every other sound follow it;
+       the pages themselves stay at full so it never doubles */
+    if (location.protocol === 'plot-twist:'){
+      window.__siteVolume = 100;
+      window.totlSetSiteMuted(false);
+      clearTimeout(window.__sysVolT);
+      window.__sysVolT = setTimeout(function(){
+        fetch('/__system-volume?v=' + v, { method: 'POST' }).catch(function(){});
+      }, 60);
+      return;
+    }
     window.__siteVolume = v;
     (window.__siteAudioEls || []).forEach(function(el){ try { el.volume = v / 100; el.muted = v === 0; } catch(e){} });
     window.totlSetSiteMuted(v === 0);
@@ -9942,6 +9954,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   if (volRange) {
     volRange.value = window.__siteVolume != null ? window.__siteVolume : 100;
     volRange.addEventListener('input', function(){ window.totlSetSiteVolume(volRange.value); });
+    if (location.protocol === 'plot-twist:'){
+      fetch('/__system-volume').then(function(r){ return r.json(); }).then(function(d){
+        if (d && d.volume != null) volRange.value = d.volume;
+      }).catch(function(){});
+    }
   }
   var dtEl = document.querySelector('.sh-datetime');
   var datePop = document.getElementById('shDatePop');
@@ -16761,4 +16778,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1213 -->
+<!-- deploy retrigger 1119-1214 -->

@@ -8,6 +8,7 @@ const BrowserWindow = electron.BrowserWindow
 const path = require('path')
 const url = require('url')
 const fs = require('fs')
+const { execFile } = require('child_process')
 const { Readable } = require('stream')
 const { getInstalledApps } = require('./services/app-scanner')
 const { createIconService } = require('./services/app-icons')
@@ -84,6 +85,34 @@ async function libraryApi(request, u) {
   return json({ games });
 }
 
+
+/* the clock popup volume is the computer's own volume, so it
+   covers every sound no matter which window or site made it */
+function systemVolumeApi(request, u) {
+  return new Promise(function (resolve) {
+    const json = (obj) => resolve(new Response(JSON.stringify(obj), {
+      status: 200,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+    }));
+    const v = u.searchParams.get('v');
+    if (process.platform === 'darwin') {
+      if (v === null) {
+        execFile('osascript', ['-e', 'output volume of (get volume settings)'], function (e, out) {
+          json({ volume: e ? null : parseInt(out, 10) });
+        });
+      } else {
+        const n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+        execFile('osascript', ['-e', 'set volume output volume ' + n], function () { json({ volume: n }); });
+      }
+    } else if (process.platform === 'linux' && v !== null) {
+      const n = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+      execFile('pactl', ['set-sink-volume', '@DEFAULT_SINK@', n + '%'], function () { json({ volume: n }); });
+    } else {
+      json({ volume: null });
+    }
+  });
+}
+
 function registerLocalSite() {
   if (localSiteRegistered) return;
   localSiteRegistered = true;
@@ -95,6 +124,7 @@ function registerLocalSite() {
     electron.protocol.handle('plot-twist', async function (request) {
       const u = new URL(request.url);
       if (u.host === 'totl' && u.pathname.indexOf('/__library/') === 0) return libraryApi(request, u);
+      if (u.host === 'totl' && u.pathname === '/__system-volume') return systemVolumeApi(request, u);
       return localSite(request);
     });
   } catch (e) {
