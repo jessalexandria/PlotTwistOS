@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1208</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1209</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14063,7 +14063,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (win.classList.contains('open')) return;
         win.classList.add('side-off');
         if (pendingTab) freshDash();
-        else if (dashAway) resetDash();
+        else { freshDash(); resetDash(); } /* a new window is always the dashboard */
         win.classList.add('open');
         tabs = [{ id: ++tabSeq, cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false }];
         closingTabs = [];
@@ -14273,6 +14273,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         el.classList.add('roms-clone');
         el.classList.remove('open'); el.classList.remove('minimized'); el.classList.remove('full');
         var lst = el.querySelector('.roms-list'); if (lst) lst.innerHTML = '';
+        var cd = el.querySelector('.roms-dash'); if (cd) cd.removeAttribute('src');
+        el.classList.remove('mc-home', 'win-closing');
         el.querySelectorAll('.aw-rz').forEach(function(h){ h.remove(); });
         template.parentNode.appendChild(el);
         instances.push(wireExplorer(el, 'roms' + (++seq)));
@@ -16757,4 +16759,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1208 -->
+<!-- deploy retrigger 1119-1209 -->
