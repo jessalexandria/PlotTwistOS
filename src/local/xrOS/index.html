@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1221</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1222</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14351,6 +14351,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
       return out;
     };
+    window.__spawnExplorerTab = function(url, name, icon, pin){
+      pendingTab = { url: url, name: name, icon: icon };
+      var inst = spawn();
+      pendingTab = null;
+      if (inst && pin && !document.querySelector('[data-pin-key="' + pin + '"].open:not([data-wi-key="' + inst.el.dataset.wiKey + '"])')) inst.el.dataset.pinKey = pin;
+      if (window.__syncShellWinState) window.__syncShellWinState();
+      if (window.__refreshWinIcons) window.__refreshWinIcons();
+      return inst;
+    };
     window.__openExplorerTab = function(url, name, icon, pin){
       var inst = null;
       var intoActive = false;
@@ -16372,13 +16381,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           explorer: own, tabs: own && mw.__explorerTabs && mw.__explorerTabs.length ? mw.__explorerTabs : [{ icon: WIN_ICONS[key], title: APPS[key].t, active: true }],
           min: !!(mw && mw.classList.contains('minimized')),
           fn: function(btn){
-            var found = window.__findExplorerTab ? window.__findExplorerTab(APPS[key].u) : null;
-            if (found && found.active && !found.el.classList.contains('minimized') && wiFrontOf(found.el) === found.el){
-              dockShrink(found.el, btn, function(){ found.el.classList.add('minimized'); syncShellWinState(); });
-            } else {
-              openAppWindow(key, btn, true); return;
-            }
-            syncShellWinState(); refreshWinIcons();
+            if (window.__spawnExplorerTab) window.__spawnExplorerTab(APPS[key].u, APPS[key].t, WIN_ICONS[key], key);
           } });
       });
       document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(rw){
@@ -16463,6 +16466,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             if (window.__xrosAnimating) return;
             if (b.__win && b.__win.__dockAnim && window.__reverseDock(b.__win)) return;
             if (b.__win && b.__win.__animating) return;
+            if (b.dataset.wi && b.dataset.wi.indexOf('pin:') === 0){ if (b.__fn) b.__fn(b); return; }
             var ti = ev.target && ev.target.classList && ev.target.classList.contains('wi-tab-ic') ? ev.target : null;
             if (ti && b.__explorerWin && b.__explorerWin.__switchExplorerTab){
               var rw2 = b.__explorerWin;
@@ -16834,4 +16838,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1221 -->
+<!-- deploy retrigger 1119-1222 -->
