@@ -7505,7 +7505,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1203</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1204</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13583,8 +13583,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          mini tab bar shows the real app and never a stand in */
       var tabDash = '', tabIcon = '', tabAppName = '';
       var dashFwd = null;
+      function appIconFor(url){
+        var path = '';
+        try { path = new URL(url, location.href).pathname; } catch (e){ return ''; }
+        if (path.indexOf('/apps/social-browser') === 0) return '/img/appIcon1.png';
+        if (path.indexOf('/apps/media-center') === 0) return '/img/appIcon2.png';
+        if (path.indexOf('/apps/mini-games') === 0) return '/img/appIcon3.png';
+        if (path.indexOf('/console') === 0) return '/xrOS/app-icons/console.png';
+        return '';
+      }
       function faviconFor(url){
-        try { return new URL(url).origin + '/favicon.ico'; } catch (e){ return ''; }
+        return appIconFor(url) || (function(){
+          try { return new URL(url).origin + '/favicon.ico'; } catch (e){ return ''; }
+        })();
       }
       function dashIconFor(a, url){
         var img = a.querySelector ? a.querySelector('img') : null;
@@ -13689,7 +13700,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!/^https?:/i.test(url)) return;
         var name = String(e.data.title || '').trim();
         if (!name){ try { name = new URL(url).hostname; } catch (err){} }
-        var icon = String(e.data.icon || '') || faviconFor(url);
+        var icon = appIconFor(url) || String(e.data.icon || '') || faviconFor(url);
         if (url === tabDash && name === tabAppName && icon === tabIcon) return;
         tabDash = url; tabAppName = name; tabIcon = icon; dashAway = true;
         renderTabs(); syncNavButtons();
@@ -16745,4 +16756,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1203 -->
+<!-- deploy retrigger 1119-1204 -->
