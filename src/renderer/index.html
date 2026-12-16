@@ -762,6 +762,7 @@
             // without it the guest page's requestFullscreen is
             // denied with a permissions error
             wv.setAttribute('allowfullscreen', '');
+            wv.setAttribute('webpreferences', 'webviewTag=yes');
             try {
                 wv.setAttribute('preload', new URL('../main/preload.js', window.location.href).href);
             } catch(e) { wv.setAttribute('preload', '../main/preload.js'); }
