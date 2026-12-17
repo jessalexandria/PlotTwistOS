@@ -172,6 +172,10 @@ async function tabFramesApi(request, u) {
     let subtree = [f];
     try { subtree = f.framesInSubtree.slice(0, 40); } catch (e) {}
     const sounds = await Promise.all(subtree.map(x => ask(x, media)));
+    /* preloads never run in iframes, so the mouse reporter
+       for Invite to Join is put into the tab frame from here.
+       it only posts fractions of itself to the shell */
+    ask(f, "if (!window.__ptJoinMouse) { window.__ptJoinMouse = 1; [['pointermove','move'],['pointerdown','down'],['pointerup','up'],['wheel','wheel']].forEach(function (pair) { document.addEventListener(pair[0], function (e) { try { window.parent.postMessage({ ptJoinInput: { kind: pair[1], x: e.clientX / Math.max(1, document.documentElement.clientWidth), y: e.clientY / Math.max(1, document.documentElement.clientHeight), dx: e.deltaX || 0, dy: e.deltaY || 0 } }, '*'); } catch (err) {} }, { passive: true, capture: true }); }); }");
     const m = await ask(f, meta) || {};
     return { id: String(f.name).slice(prefix.length), url: f.url || '', title: m.title || '', icon: m.icon || '', audio: sounds.some(Boolean) };
   }));

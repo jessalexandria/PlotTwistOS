@@ -15,6 +15,7 @@
        can be hidden: those live on the plot twist dock instead */
     if (new URLSearchParams(location.search).get('embed') === 'xrOS') document.documentElement.classList.add('embed-xrOS');
     if (new URLSearchParams(location.search).get('panel') === '1') document.documentElement.classList.add('embed-panel');
+    if (/^[A-Za-z0-9_-]{16,64}$/.test(new URLSearchParams(location.search).get('join') || '')) document.documentElement.classList.add('pt-join-only');
     /* Marcellus is Plot Twist only: the xrOS embed keeps its fonts */
     if (!document.documentElement.classList.contains('embed-xrOS') && /^\/xrOS(?:\/|\/index\.html)?$/.test(location.pathname)) {
       document.documentElement.classList.add('marcellus-plot-twist');
@@ -30,6 +31,9 @@
   @font-face{ font-family:ModernWarfare; src:url(/ModernWarfare.ttf); }
   html.marcellus-plot-twist *, html.marcellus-plot-twist *::before, html.marcellus-plot-twist *::after, html.marcellus-plot-twist *::placeholder{ font-family:Marcellus,Georgia,"Times New Roman",serif !important; }
   html.marcellus-plot-twist #joinServerBtn, html.marcellus-plot-twist #shJoinBar{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif !important; }
+  /* an invited user sees only the shared window, black around it */
+  html.pt-join-only, html.pt-join-only body{ background:#000 !important; }
+  html.pt-join-only body > :not(#romsWindow):not(.roms-clone){ display:none !important; }
   :root{
     --accent:#8b5cf6; --accent2:#d946ef;
     --accent-rgb:139,92,246; --accent2-rgb:217,70,239;
@@ -7528,7 +7532,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1226</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1227</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17047,7 +17051,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   var BLOCKED = '.aw-x, .aw-module, .aw-mini-module, .roms-invite, .pt-join-pop, .pt-join-cursor';
   var css = document.createElement('style');
   css.textContent =
-    '.pt-join-cursor{position:absolute;z-index:2147483000;width:20px;height:24px;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));transition:left .05s linear,top .05s linear}' +
+    '.pt-join-cursor{position:absolute;z-index:2147483000;width:20px;height:24px;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}' +
     '.pt-join-pop{position:absolute;z-index:2147483001;top:54px;right:16px;width:300px;padding:14px;border-radius:14px;background:rgba(14,14,20,.96);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:12.5px;box-shadow:0 18px 50px rgba(0,0,0,.55)}' +
     '.pt-join-pop input{width:100%;box-sizing:border-box;margin:9px 0;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#000;color:#fff;font-size:11px}' +
     '.pt-join-pop button{padding:7px 12px;border-radius:8px;border:0;background:#8b5cf6;color:#fff;font:inherit;cursor:pointer}' +
@@ -17099,18 +17103,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       tabTimer = setTimeout(function(){ sendTabs(false); }, 160);
     };
 
-    function cursor(id, color){
-      if (s.cursors[id]) return s.cursors[id];
-      var el = document.createElement('div');
-      el.className = 'pt-join-cursor';
-      el.innerHTML = '<svg viewBox="0 0 20 24" width="20" height="24"><path d="M3 1.5 17 12l-7.2 1.2L13 21l-3.4 1.4-3-7.5L3 19z" fill="' + (color || '#8b5cf6') + '" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-      win.appendChild(el);
-      s.cursors[id] = el;
-      return el;
+    /* one shared mouse for everyone. whoever moved or
+       clicked last owns it, 1:1 at their position */
+    var mouse = document.createElement('div');
+    mouse.className = 'pt-join-cursor';
+    mouse.style.display = 'none';
+    mouse.innerHTML = '<svg viewBox="0 0 20 24" width="20" height="24"><path d="M3 1.5 17 12l-7.2 1.2L13 21l-3.4 1.4-3-7.5L3 19z" fill="#8b5cf6" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    win.appendChild(mouse);
+    s.mouse = mouse;
+    function placeMouse(x, y){
+      mouse.style.display = '';
+      mouse.style.left = 'calc(' + (clamp(x) * 100) + '% - 3px)';
+      mouse.style.top = 'calc(' + (clamp(y) * 100) + '% - 2px)';
     }
     function drop(id){
-      if (s.cursors[id]) s.cursors[id].remove();
-      delete s.cursors[id];
       delete s.peers[id];
       paintPop();
     }
@@ -17159,13 +17165,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         paintPop();
       } else if (m.t === 'join'){ s.peers[m.peer.id] = m.peer; paintPop(); }
       else if (m.t === 'leave') drop(m.id);
-      else if (m.t === 'cursor'){
-        if (m.gone){ if (s.cursors[m.id]) s.cursors[m.id].style.display = 'none'; return; }
-        var el = cursor(m.id, m.color);
-        el.style.display = '';
-        el.style.left = 'calc(' + (clamp(m.x) * 100) + '% - 3px)';
-        el.style.top = 'calc(' + (clamp(m.y) * 100) + '% - 2px)';
-      } else if (m.t === 'input') remoteInput(m);
+      else if (m.t === 'cursor'){ if (!m.gone) placeMouse(m.x, m.y); }
+      else if (m.t === 'input'){ placeMouse(m.x, m.y); remoteInput(m); }
       else if (m.t === 'tabs' && win.__joinApply){
         s.applying = Date.now();
         s.lastTabs = JSON.stringify(m.tabs);
@@ -17176,17 +17177,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
     /* our own mouse over the shell: tabs, bar, folders */
     win.addEventListener('pointermove', function(e){
-      if (win.__join !== s || Date.now() - s.lastCursor < 33) return;
-      s.lastCursor = Date.now();
+      if (win.__join !== s) return;
       var n = norm(win, e.clientX, e.clientY);
+      placeMouse(n.x, n.y);
+      if (Date.now() - s.lastCursor < 16) return;
+      s.lastCursor = Date.now();
       send({ t: 'cursor', x: n.x, y: n.y });
     });
-    win.addEventListener('pointerleave', function(){ if (win.__join === s) send({ t: 'cursor', x: 0, y: 0, gone: true }); });
     win.addEventListener('click', function(e){
       if (win.__join !== s || Date.now() - s.applying < 400) return;
       if (e.target.closest && e.target.closest(BLOCKED)) return;
       if (e.target.classList && e.target.classList.contains('roms-dash')) return;
       var n = norm(win, e.clientX, e.clientY);
+      placeMouse(n.x, n.y);
       send({ t: 'input', kind: 'click', zone: 'shell', x: n.x, y: n.y });
     }, true);
 
@@ -17198,8 +17201,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var fr = frame.getBoundingClientRect();
       var x = fr.left + d.x * fr.width, y = fr.top + d.y * fr.height;
       var n = norm(win, x, y);
+      placeMouse(n.x, n.y);
       if (d.kind === 'move'){
-        if (Date.now() - s.lastCursor < 33) return;
+        if (Date.now() - s.lastCursor < 16) return;
         s.lastCursor = Date.now();
         send({ t: 'cursor', x: n.x, y: n.y });
       } else if (Date.now() - s.applying >= 400) {
@@ -17230,7 +17234,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     s.paintPop = paintPop;
     s.end = function(){
       try { ws.close(); } catch (e) {}
-      Object.keys(s.cursors).forEach(function(id){ s.cursors[id].remove(); });
+      if (s.mouse) s.mouse.remove();
       if (s.pop) s.pop.remove();
       win.classList.remove('pt-join-guest');
       win.__join = null;
@@ -17248,7 +17252,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       '<input readonly value="' + link + '">' +
       '<button type="button" class="pt-join-copy">Copy invite link</button>' +
       '<button type="button" class="pt-join-end">' + (s.host ? 'End session' : 'Leave') + '</button>' +
-      '<div class="pt-join-note">anyone with this link joins this window with their own mouse. tabs are shared, close and minimise stay yours.</div>';
+      '<div class="pt-join-note">anyone with this link sees only this window and shares one mouse with you. tabs are shared, close and minimise stay yours.</div>';
     s.win.appendChild(pop);
     pop.querySelector('.pt-join-copy').addEventListener('click', function(){
       var input = pop.querySelector('input');
@@ -17295,4 +17299,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1226 -->
+<!-- deploy retrigger 1119-1227 -->
