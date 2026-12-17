@@ -3765,8 +3765,8 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:50%; top:38%; scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
-  transform:translate(-50%,-50%); width:min(680px, 92vw); height:min(500px, calc(100vh - 2.5vw - 102px));
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:16px; top:16px; scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
+  transform:none; width:calc(100vw - 32px); height:calc(100vh - 116px);
   border-radius:24px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #1d1d20, #141416);
   border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
@@ -7534,7 +7534,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1231</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1232</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14375,9 +14375,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         if (!on && win.classList.contains('full')){
           if (!miniGeo){
-            var w = Math.min(680, innerWidth - 32);
-            var h = Math.min(500, innerHeight - innerWidth * 0.025 - 102, innerHeight - 32);
-            miniGeo = { left: Math.round((innerWidth - w) / 2) + 'px', top: Math.round((innerHeight - h) / 2) + 'px', width: w + 'px', height: h + 'px' };
+            /* the default mini fills the desktop: 16px off the
+               top, left and right, bottom at the top of the dock */
+            miniGeo = { left: '16px', top: '16px', width: (innerWidth - 32) + 'px', height: (innerHeight - 116) + 'px' };
           }
           /* seated under the full class first, so left, top,
              width, height and scale all travel together on
@@ -17473,4 +17473,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1231 -->
+<!-- deploy retrigger 1119-1232 -->
