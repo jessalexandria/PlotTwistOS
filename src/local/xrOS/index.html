@@ -7534,7 +7534,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1230</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1231</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16580,7 +16580,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var own = !!(mw && mw.dataset.pinKey === key);
         want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
           explorer: own, tabs: own && mw.__explorerTabs && mw.__explorerTabs.length ? mw.__explorerTabs : [{ icon: WIN_ICONS[key], title: APPS[key].t, active: true }],
-          min: !!(mw && mw.classList.contains('minimized')),
+          min: !!(mw && (mw.classList.contains('minimized') || mw.__shrinking)),
           fn: function(btn){
             /* already open somewhere: the pin toggles that
                window like a normal dock icon, never a new one */
@@ -16603,7 +16603,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!rw.classList.contains('open') || rw.__closing || rw.dataset.pinKey) return;
         var etabs = rw.__explorerTabs && rw.__explorerTabs.length ? rw.__explorerTabs : [{ icon: '/favicon.ico', title: 'Applications', active: true }];
         var eact = etabs.filter(function(t){ return t.active; })[0] || etabs[0];
-        want.push({ key: rw.dataset.wiKey || 'roms', icon: eact.icon, title: eact.title, win: rw, explorer: true, tabs: etabs, min: rw.classList.contains('minimized'), fn: function(btn){
+        want.push({ key: rw.dataset.wiKey || 'roms', icon: eact.icon, title: eact.title, win: rw, explorer: true, tabs: etabs, min: rw.classList.contains('minimized') || !!rw.__shrinking, fn: function(btn){
           if (rw.classList.contains('minimized')){
             rw.classList.remove('minimized'); raiseWin(rw); dockGrow(rw, btn); syncShellWinState();
           } else if (wiFrontOf(rw) !== rw){
@@ -17473,4 +17473,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1230 -->
+<!-- deploy retrigger 1119-1231 -->
