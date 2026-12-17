@@ -7535,7 +7535,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1233</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1234</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13425,6 +13425,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         : /^[^\s.]+(\.[^\s.]+)+([/?#]\S*)?$/.test(v) ? 'https://' + v : '';
       if (url && window.__openUrlFromSearch){ window.__openUrlFromSearch(url); shSearch.blur(); return; }
       if (window.shNavOverride && window.shNavOverride.active() && window.shRomsGo && window.shRomsGo(v)) { shSearch.blur(); return; }
+      /* not a url: a google search, in the active tab of the
+         open window or a new window when none is open */
+      if (window.__openUrlFromSearch){ window.__openUrlFromSearch('https://www.google.com/search?q=' + encodeURIComponent(v)); shSearch.blur(); return; }
       openUni(v);
     }
   });
@@ -14261,14 +14264,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         });
         return found < 0 ? null : { index: found, active: found === activeTab };
       };
-      inst.openUrlTab = function(url, name, icon, forceNew, allowDup){
+      inst.openUrlTab = function(url, name, icon, forceNew, allowDup, inPlace){
         var st = allowDup ? null : inst.urlTabState(url);
         var found = st ? st.index : -1;
         if (found >= 0){
           switchTab(found);
           return;
         }
-        if (forceNew || !(cur.path === '' && !tabDash)) addTab(true);
+        if (inPlace){
+          /* the active tab itself navigates: its frame dies
+             and its folder state goes with it */
+          killFrame(tabs[activeTab].id);
+          cur = { path: '', name: 'Applications' }; backStack = []; fwdStack = [];
+        }
+        else if (forceNew || !(cur.path === '' && !tabDash)) addTab(true);
         else killFrame(tabs[activeTab].id); /* clean dashboard replaced, no flash */
         dashFwd = null; tabDash = url; tabAppName = name || ''; tabIcon = icon || faviconFor(url); dashAway = true;
         renderTabs(); load(); syncNavButtons();
@@ -14560,7 +14569,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (inst.el.classList.contains('minimized') && window.__restoreFromDock) window.__restoreFromDock(inst.el);
       inst.el.classList.remove('minimized');
       if (window.__raiseWin) window.__raiseWin(inst.el);
-      inst.openUrlTab(url, '', '', true, true);
+      inst.openUrlTab(url, '', '', false, true, true);
       if (window.__syncShellWinState) window.__syncShellWinState();
       if (window.__refreshWinIcons) window.__refreshWinIcons();
     };
@@ -17478,4 +17487,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1233 -->
+<!-- deploy retrigger 1119-1234 -->
