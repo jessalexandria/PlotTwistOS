@@ -3253,7 +3253,7 @@ body.xros-full-open .sh-avatar .sh-avatar-face{ opacity:0; }
 .sh-searchwrap{ position:absolute; left:76px; bottom:22px; z-index:9600;
   width:280px; height:40px; border-radius:999px; align-items:center;
   background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.13); padding:0 48px 0 14px;
-  transition:opacity .4s ease, visibility .4s; transform:none !important; }
+  transition:opacity .4s ease, visibility .4s, transform .45s ease; transform:translateY(0); }
 body.os-shell .sh-searchwrap{ display:flex; }
 .sh-searchwrap-ph{ flex:0 0 328px; height:40px; }
 #shJoinBar{ position:absolute; left:78px; bottom:22.5px; z-index:9600; display:none;
@@ -3273,7 +3273,7 @@ body.os-shell #shJoinBar{ display:flex; opacity:0; visibility:hidden; transition
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shJoinBar,
 body.os-shell.xros-full-open:not(.win-full) #shJoinBar{ opacity:1; visibility:visible; transform:translateY(0) !important; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .sh-searchwrap,
-body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; pointer-events:none; transform:translateY(0) !important; }
+body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; pointer-events:none; }
 .sh-searchwrap input{ background:none; border:0; outline:0; color:#fff; width:100%; transition:opacity .22s ease;
   font-family:inherit; font-size:14px; font-weight:300; }
 .sh-searchwrap input::placeholder{ color:rgba(255,255,255,.22); }
@@ -3526,7 +3526,12 @@ body.os-shell.xros-full-open :is(.appwin:not(.full) .aw-module, #romsWindow.open
    join stays disabled while xrOS is open behind the app */
 body.os-shell.win-full #shellBar, body.os-shell.xros-full-open #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #shellBar{ transform:translateY(100%) !important; }
 body.os-shell.win-full.dock-up #shellBar, body.os-shell.xros-full-open.dock-up #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shellBar{ transform:translateY(0) !important; }
-body.os-shell.win-full:not(.dock-up) .sh-searchwrap{ opacity:0; visibility:hidden; pointer-events:none; }
+/* the dock hiding is a slide and the search bar rides it,
+   same .45s ease as the bar and the icons, no fade. xrOS
+   opening and closing is the fade above and touches only
+   opacity, so the two never leak into each other: a hidden
+   dock under xrOS stays slid down while it fades */
+body:where(.os-shell.win-full:not(.dock-up), .os-shell.ps-game:not(.ps-minimized):not(.ps-game-mini):not(.dock-up)) .sh-searchwrap{ transform:translateY(calc(100% + 22px)) !important; pointer-events:none; }
 body.os-shell.win-full #shAvatar, body.os-shell.xros-full-open #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #shAvatar{ transform:translateY(calc(100% + 20px)); }
 body.os-shell.win-full.dock-up #shAvatar, body.os-shell.xros-full-open.dock-up #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shAvatar{ transform:translateY(0); }
 body.os-shell.win-full:not(.dock-up) .sh-nav, body.os-shell.xros-full-open:not(.dock-up) .sh-nav, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up) .sh-nav{ transform:translateY(calc(100% + 22px)) !important; }
@@ -3572,9 +3577,6 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):no
 body.os-shell.xros-full-open:not(.win-full) #shWinIcons{ transform:translateY(0) !important; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shPlusBtn,
 body.os-shell.xros-full-open:not(.win-full) #shPlusBtn{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transform:translateY(0) !important; }
-/* the search bar only ever fades with xrOS, never slides */
-body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .sh-searchwrap,
-body.os-shell.xros-full-open .sh-searchwrap{ transform:translateY(0) !important; }
 #shPlusBtn.plus-wait{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
 body.os-shell.win-full #psGameTrigger{ display:block; visibility:visible; opacity:1; position:fixed; left:0; width:100%; bottom:0; height:40px; z-index:2147483000 !important; pointer-events:auto; background:transparent; transition:opacity .3s ease; }
 /* the 16px margin around xrOS is always black: a
@@ -7532,7 +7534,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1227</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1228</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17213,11 +17215,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var wired = new WeakSet();
     s.poll = setInterval(function(){
       if (win.__join !== s){ clearInterval(s.poll); return; }
-      if (ELECTRON) return;
+      /* our own pages are wired directly on every surface, so
+         the host mouse never depends on one route alone. the
+         flag is the same one the main process reporter sets,
+         so a page is never wired twice and clicks never double */
       var frame = win.querySelector('.roms-dash.tab-on'), doc = null;
       try { doc = frame && frame.contentDocument; } catch (e) {}
       if (!doc || wired.has(doc)) return;
       wired.add(doc);
+      try {
+        if (doc.defaultView.__ptJoinMouse) return;
+        doc.defaultView.__ptJoinMouse = 1;
+      } catch (e) {}
       [['pointermove', 'move'], ['pointerdown', 'down'], ['pointerup', 'up'], ['wheel', 'wheel']].forEach(function(pair){
         doc.addEventListener(pair[0], function(e){
           s.frameInput({ kind: pair[1], x: e.clientX / Math.max(1, doc.documentElement.clientWidth),
@@ -17299,4 +17308,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1227 -->
+<!-- deploy retrigger 1119-1228 -->

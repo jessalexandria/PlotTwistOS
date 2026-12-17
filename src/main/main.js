@@ -128,14 +128,32 @@ async function joinInputApi(request) {
   const shell = electron.webContents.getAllWebContents().find(function (w) {
     try { return !w.isDestroyed() && w.getURL().indexOf('plot-twist://totl/xrOS') === 0; } catch (e) { return false; }
   });
-  if (!shell || !mainWindow || mainWindow.isDestroyed()) return no();
-  const size = mainWindow.getContentSize();
+  if (!shell) return no();
+  /* the shell already refused anything outside the shared
+     window; this is only a sane outer bound */
+  const size = (mainWindow && !mainWindow.isDestroyed()) ? mainWindow.getContentSize() : [10000, 10000];
   const x = Math.max(0, Math.min(size[0], Math.round(Number(m.x) || 0)));
   const y = Math.max(0, Math.min(size[1], Math.round(Number(m.y) || 0)));
-  if (m.kind === 'wheel') {
-    shell.sendInputEvent({ type: 'mouseWheel', x, y, deltaX: -(Number(m.dx) || 0), deltaY: -(Number(m.dy) || 0), canScroll: true });
-  } else {
-    shell.sendInputEvent({ type: m.kind === 'down' ? 'mouseDown' : 'mouseUp', x, y, button: 'left', clickCount: 1 });
+  /* sendInputEvent stops at the iframe boundary: the shell
+     saw the click, the site inside never did, which is why
+     a guest's clicks went nowhere. the debugger protocol
+     routes real trusted input into the frame under the
+     point, cross origin included */
+  try {
+    if (!shell.debugger.isAttached()) shell.debugger.attach('1.3');
+    const send = (params) => shell.debugger.sendCommand('Input.dispatchMouseEvent', params);
+    if (m.kind === 'wheel') {
+      await send({ type: 'mouseWheel', x, y, deltaX: Number(m.dx) || 0, deltaY: Number(m.dy) || 0 });
+    } else {
+      await send({ type: 'mouseMoved', x, y });
+      await send({ type: m.kind === 'down' ? 'mousePressed' : 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+    }
+  } catch (e) {
+    /* devtools holding the debugger, say: shell level input
+       is still better than nothing */
+    shell.sendInputEvent(m.kind === 'wheel'
+      ? { type: 'mouseWheel', x, y, deltaX: -(Number(m.dx) || 0), deltaY: -(Number(m.dy) || 0), canScroll: true }
+      : { type: m.kind === 'down' ? 'mouseDown' : 'mouseUp', x, y, button: 'left', clickCount: 1 });
   }
   return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 }
@@ -149,7 +167,11 @@ async function joinInputApi(request) {
 async function tabFramesApi(request, u) {
   const no = () => new Response('no', { status: 403 });
   if (request.headers.get('x-plot-twist-join') !== '1') return no();
-  if (String(request.referrer || '').indexOf('plot-twist://totl/') !== 0) return no();
+  /* no referrer check: electron hands protocol handlers an
+     empty referrer, so that check refused the shell itself
+     every time and the mouse reporter was never put into a
+     tab. the custom header is the gate: a cross origin site
+     cannot send it without a preflight this handler refuses */
   const win = String(u.searchParams.get('win') || '');
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(win)) return no();
   const shell = electron.webContents.getAllWebContents().find(function (w) {
