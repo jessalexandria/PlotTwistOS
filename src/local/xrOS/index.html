@@ -7535,7 +7535,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1234</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1235</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14062,6 +14062,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       };
       win.__joinApply = function(state){
         if (!state || !Array.isArray(state.list) || !state.list.length) return;
+        var wasCurrent = isCurrent();
         var wasDash = tabDash, wasPath = cur ? cur.path : '', wasId = tabs[activeTab] && tabs[activeTab].id;
         var old = {};
         tabs.forEach(function(tb, i){ old[tb.id] = i === activeTab ? tabState() : tb; });
@@ -14088,6 +14089,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         tabDash = a.dash; tabIcon = a.icon; tabAppName = a.appName;
         dashAway = !!a.dash; dashFwd = null;
         renderTabs(); syncNavButtons();
+        /* the search bar follows the shared window too, but
+           only on a side where this window is the one the bar
+           is currently showing: rebuild this window's title
+           entries from the applied tab, so the bar reads its
+           url. a side busy with another window keeps its bar */
+        if (wasCurrent){
+          popAllTitles();
+          var segs2 = cur.path ? cur.path.split('/') : [];
+          var acc2 = '';
+          pushTitleText('Applications', '', tabDash || '');
+          segs2.forEach(function(sg){ acc2 = acc2 ? acc2 + '/' + sg : sg; pushTitleText(sg, acc2); });
+          if (window.shShowTitle) window.shShowTitle();
+        }
         /* a title or icon settling must not reload the page
            under everyone, only a real move does */
         if (tabDash !== wasDash || cur.path !== wasPath || a.id !== wasId || (cur.path === '' && !tabFrames[a.id])) load();
@@ -16593,7 +16607,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var own = !!mw;
         want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
           explorer: own, tabs: own && mw.__explorerTabs && mw.__explorerTabs.length ? mw.__explorerTabs : [{ icon: WIN_ICONS[key], title: APPS[key].t, active: true }],
-          min: !!(mw && (mw.classList.contains('minimized') || mw.__shrinking)),
+          min: !!(mw && (mw.__joinMin !== undefined ? mw.__joinMin : (mw.classList.contains('minimized') || mw.__shrinking))),
           fn: function(btn){
             /* already open somewhere: the pin toggles that
                window like a normal dock icon, never a new one */
@@ -16616,7 +16630,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!rw.classList.contains('open') || rw.__closing || rw.dataset.pinKey) return;
         var etabs = rw.__explorerTabs && rw.__explorerTabs.length ? rw.__explorerTabs : [{ icon: '/favicon.ico', title: 'Applications', active: true }];
         var eact = etabs.filter(function(t){ return t.active; })[0] || etabs[0];
-        want.push({ key: rw.dataset.wiKey || 'roms', icon: eact.icon, title: eact.title, win: rw, explorer: true, tabs: etabs, min: rw.classList.contains('minimized') || !!rw.__shrinking, fn: function(btn){
+        want.push({ key: rw.dataset.wiKey || 'roms', icon: eact.icon, title: eact.title, win: rw, explorer: true, tabs: etabs, min: rw.__joinMin !== undefined ? rw.__joinMin : (rw.classList.contains('minimized') || !!rw.__shrinking), fn: function(btn){
           if (rw.classList.contains('minimized')){
             rw.classList.remove('minimized'); raiseWin(rw); dockGrow(rw, btn); syncShellWinState();
           } else if (wiFrontOf(rw) !== rw){
@@ -16737,7 +16751,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         b.__fn = e.fn;
         b.__win = e.win || null;
         b.title = e.title;
-        var isFront = !!e.win && wiFrontOf(e.win) === e.win;
+        var isFront = !!e.win && (e.win.__joinFront !== undefined ? e.win.__joinFront : wiFrontOf(e.win) === e.win);
         var wantDot = !!e.win; /* every open app, one dot per stack */
         b.__fresh = 0;
         var hasDot = b.classList.contains('active');
@@ -17179,6 +17193,30 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       send({ t: 'tabs', tabs: tabs });
     }
     s.sendTabs = sendTabs;
+    /* the shared window's dock icon is synchronized too: the
+       host is the reference for how the window sits (minimised
+       to the dock, in front or not), guests mirror that on
+       their icon. the window itself never minimises on the
+       guest side, close and minimise stay the host's */
+    function isFrontWin(){
+      var z = parseInt(getComputedStyle(win).zIndex, 10) || 0;
+      var front = true;
+      document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open').forEach(function(o){
+        if (o !== win && (parseInt(getComputedStyle(o).zIndex, 10) || 0) > z) front = false;
+      });
+      return front;
+    }
+    if (host){
+      var lastDock = '';
+      s.dockPoll = setInterval(function(){
+        if (win.__join !== s){ clearInterval(s.dockPoll); return; }
+        var min = win.classList.contains('minimized');
+        var sig = min + '|' + isFrontWin();
+        if (sig === lastDock) return;
+        lastDock = sig;
+        send({ t: 'dock', min: min, front: sig.split('|')[1] === 'true' });
+      }, 400);
+    }
     var tabTimer = null;
     win.__joinChanged = function(){
       clearTimeout(tabTimer);
@@ -17313,6 +17351,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         s.lastTabs = JSON.stringify(m.tabs);
         win.__joinApply(m.tabs);
       }
+      else if (m.t === 'dock' && !host){
+        win.__joinMin = !!m.min;
+        win.__joinFront = !!m.front;
+        if (window.__refreshWinIcons) window.__refreshWinIcons();
+      }
     };
     ws.onclose = function(){ if (s.pop) s.pop.querySelector('.pt-join-note').textContent = 'connection closed'; };
 
@@ -17425,6 +17468,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       win.classList.remove('pt-join-guest');
       win.__join = null;
       win.__joinChanged = null;
+      delete win.__joinMin;
+      delete win.__joinFront;
+      if (window.__refreshWinIcons) window.__refreshWinIcons();
     };
     return s;
   }
@@ -17487,4 +17533,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1234 -->
+<!-- deploy retrigger 1119-1235 -->
