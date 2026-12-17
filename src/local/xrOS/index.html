@@ -3801,10 +3801,15 @@ body.xros-fluid :is(#romsWindow, .roms-clone) .roms-head{ transition:margin-bott
 .roms-side-item:hover{ background:rgba(255,255,255,.06); }
 .roms-side-item.on{ color:#fff; font-weight:600; }
 .roms-side-item.on::after{ content:''; position:absolute; right:9px; top:50%; width:6px; height:6px; margin-top:-3px; border-radius:50%; background:#8b5cf6; }
-.roms-main{ flex:1; min-width:0; background:#0e0e10; border-radius:14px; margin:2px 10px 0 0; padding:18px; overflow-y:auto; }
+.roms-main{ position:relative; flex:1; min-width:0; background:#0e0e10; border-radius:14px; margin:2px 10px 0 0; padding:18px; overflow-y:auto; }
 .roms-main.dash-on{ padding:0; overflow:hidden; }
-.roms-dash{ display:none; width:100%; height:100%; border:0; background:#0e0e10; }
-.roms-main.dash-on .roms-dash{ display:block; }
+/* one frame per tab, all kept in the dom at real size.
+   inactive tabs sit invisible behind the active one, never
+   display:none, so video and audio keep playing and the page
+   is exactly where it was left. only closing a tab or the
+   window takes a frame out */
+.roms-dash{ position:absolute; inset:0; z-index:0; width:100%; height:100%; border:0; background:#0e0e10; opacity:0; pointer-events:none; }
+.roms-main.dash-on .roms-dash.tab-on{ z-index:1; opacity:1; pointer-events:auto; }
 .roms-main.dash-on .roms-list{ display:none; }
 /* media center's edge shadows live on the shell, on
    the window's own box, so they are flush with its
@@ -3910,6 +3915,9 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
 .roms-tab-x{ flex:none; width:20px; height:20px; margin-left:auto; display:grid; place-items:center; border-radius:5px; font-size:11px; line-height:1; color:rgba(255,255,255,.8); opacity:0; transition:opacity .15s ease, background .15s ease; }
 .roms-tab:hover .roms-tab-x{ opacity:1; }
 .roms-tab-x:hover{ background:rgba(255,255,255,.14); color:#fff; }
+.roms-tab-audio{ flex:none; width:14px; height:14px; display:none; place-items:center; color:rgba(255,255,255,.85); pointer-events:none; }
+.roms-tab-audio.on{ display:grid; }
+.roms-tab-audio svg{ width:14px; height:14px; display:block; }
 /* tabs open and close by growing and shrinking in
    place, the bar and the plus travelling with them */
 #romsWindow .roms-tab, .roms-clone .roms-tab{ flex:0 1 152px; transition:flex-basis .28s ease, opacity .2s ease, padding .28s ease, background .15s ease, color .15s ease; }
@@ -7520,7 +7528,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1224</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1225</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13617,6 +13625,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var listEl = win.querySelector('.roms-list');
       var mainEl = win.querySelector('.roms-main');
       var dashEl = win.querySelector('.roms-dash');
+      var dashAllow = dashEl ? (dashEl.getAttribute('allow') || '') : '';
+      if (dashEl) dashEl.remove();
+      dashEl = null;
+      var tabFrames = {}, tabAudio = {};
       var dashAway = false;
       var miniGeo = null;
       /* the active tab's dashboard app, if it opened one:
@@ -13652,38 +13664,86 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         return faviconFor(url);
       }
-      /* changing an iframe's address leaves its old page
-         painted until the new one commits, so an app launch
-         gets a brand new inner window first. the preloaded
-         dashboard is gone before the window can show it */
-      function freshDash(){
-        if (!dashEl || !dashEl.parentNode) return;
-        var next = document.createElement('iframe');
-        next.className = 'roms-dash';
-        next.title = 'dashboard';
-        next.setAttribute('allow', dashEl.getAttribute('allow') || '');
-        next.setAttribute('allowfullscreen', '');
-        dashEl.replaceWith(next);
-        dashEl = next;
-        dashEl.addEventListener('load', wireDash);
+      /* every tab owns its frame for its whole life.
+         switching only changes which one is on top, so a
+         video keeps playing and nothing reloads. a frame
+         is taken out only when its tab or window closes,
+         or a clean dashboard tab is replaced by an app so
+         the dashboard cannot flash through */
+      function frameFor(id){
+        if (tabFrames[id]) return tabFrames[id];
+        var f = document.createElement('iframe');
+        f.className = 'roms-dash';
+        f.title = 'dashboard';
+        f.dataset.tabId = id;
+        f.name = 'pt-tab-' + key + '-' + id;
+        f.setAttribute('allow', dashAllow);
+        f.setAttribute('allowfullscreen', '');
+        tabFrames[id] = f;
+        f.addEventListener('load', function(){ wireDash(f); });
+        mainEl.insertBefore(f, listEl);
+        return f;
+      }
+      function setFrameSrc(f, url){
+        if (!f) return;
+        f.__ptSrc = url;
+        f.src = url;
+      }
+      function sameUrl(a, b){
+        if (!a || !b) return a === b;
+        try { return new URL(a, location.href).href === new URL(b, location.href).href; } catch (e) { return a === b; }
+      }
+      function killFrame(id){
+        var f = tabFrames[id];
+        if (f){ f.removeAttribute('src'); f.remove(); }
+        delete tabFrames[id];
+        delete tabAudio[id];
+        if (dashEl === f) dashEl = null;
+      }
+      function killAllFrames(){
+        Object.keys(tabFrames).forEach(killFrame);
+        dashEl = null;
+      }
+      function syncFrames(){
+        var id = (typeof tabs !== 'undefined' && tabs && tabs[activeTab]) ? tabs[activeTab].id : null;
+        Object.keys(tabFrames).forEach(function(k){
+          tabFrames[k].classList.toggle('tab-on', String(id) === String(k));
+        });
+        if (id != null && tabFrames[id]) dashEl = tabFrames[id];
+      }
+      function tabIndexById(id){
+        for (var i = 0; i < tabs.length; i++) if (String(tabs[i].id) === String(id)) return i;
+        return -1;
+      }
+      function updateTab(id, f){
+        var i = tabIndexById(id);
+        if (i < 0) return;
+        if (i === activeTab){
+          if ('dash' in f) tabDash = f.dash;
+          if ('icon' in f) tabIcon = f.icon;
+          if ('appName' in f) tabAppName = f.appName;
+          if ('dashAway' in f) dashAway = f.dashAway;
+          if ('dashFwd' in f) dashFwd = f.dashFwd;
+        } else {
+          Object.keys(f).forEach(function(k){ tabs[i][k] = f[k]; });
+        }
       }
       function resetDash(){
-        if (!dashEl) return;
         dashAway = false;
         tabDash = ''; tabIcon = ''; tabAppName = '';
-        dashEl.removeAttribute('src');
-        dashEl.src = '/dashboard/';
+        if (dashEl) setFrameSrc(dashEl, '/dashboard/');
       }
-      function wireDash(){
+      function wireDash(frame){
+        var id = frame.dataset.tabId;
         var doc = null;
-        try { doc = dashEl.contentDocument; } catch (e){}
+        try { doc = frame.contentDocument; } catch (e){}
         if (!doc || !doc.location || doc.location.pathname.indexOf('/dashboard') !== 0){
-          dashAway = true;
+          if (frame.__ptSrc) updateTab(id, { dashAway: true });
         } else {
-          dashAway = false;
+          updateTab(id, { dashAway: false });
           /* every dashboard app opens in this inner window,
              never a new tab or window */
-          try { dashEl.contentWindow.open = function(url){ if (url){ dashFwd = null; tabDash = String(url); tabIcon = faviconFor(tabDash); tabAppName = ''; dashEl.src = url; renderTabs(); } return null; }; } catch (e){}
+          try { frame.contentWindow.open = function(url){ if (url){ updateTab(id, { dashFwd: null, dash: String(url), icon: faviconFor(String(url)), appName: '' }); setFrameSrc(frame, url); renderTabs(); } return null; }; } catch (e){}
           doc.querySelectorAll('a[target]').forEach(function(a){ a.removeAttribute('target'); });
           if (!doc.getElementById('ptDashPad')){
             var st = doc.createElement('style');
@@ -13700,12 +13760,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             e.stopPropagation();
             /* the tab takes the clicked app's own icon and
                name before the inner window goes there */
-            dashFwd = null;
-            tabDash = a.href;
-            tabIcon = faviconFor(a.href);
             var tileImg = a.querySelector ? a.querySelector('img') : null;
-            tabAppName = (a.textContent || '').replace(/\s+/g, ' ').trim() || a.title || (tileImg && tileImg.alt) || '';
-            dashEl.src = a.href;
+            updateTab(id, { dashFwd: null, dash: a.href, icon: faviconFor(a.href),
+              appName: (a.textContent || '').replace(/\s+/g, ' ').trim() || a.title || (tileImg && tileImg.alt) || '' });
+            setFrameSrc(frame, a.href);
             renderTabs();
           }, true);
           doc.addEventListener('submit', function(e){
@@ -13715,11 +13773,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (window.shSyncNav) window.shSyncNav();
         syncNavButtons();
       }
-      if (dashEl){
-        dashEl.addEventListener('load', wireDash);
-        /* it may already have loaded with the page */
-        try { if (dashEl.contentDocument && dashEl.contentDocument.readyState === 'complete' && dashEl.contentDocument.location.pathname.indexOf('/dashboard') === 0) wireDash(); } catch (e){}
-      }
       /* the tab is the page it is showing: plot twist's
          preload reports every inner page's real title,
          favicon and address as it navigates, so the tab
@@ -13727,26 +13780,88 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          web a cross origin page cannot report, so the
          tile name and the site favicon stand */
       window.addEventListener('message', function(e){
-        if (!dashEl || e.source !== dashEl.contentWindow || !e.data) return;
-        if (e.data.ptCloseTab){ closeTab(activeTab); return; }
-        if (e.data.mcHome !== undefined){ win.__mcOff = !e.data.mcHome; win.classList.toggle('mc-home', !!e.data.mcHome); return; }
-        if (!e.data.ptFrameMeta) return;
-        if (!cur || cur.path !== '') return;
-        var url = String(e.data.url || '');
+        if (!e.data) return;
+        var frame = null;
+        Object.keys(tabFrames).forEach(function(k){ if (tabFrames[k].contentWindow === e.source) frame = tabFrames[k]; });
+        if (!frame) return;
+        var id = frame.dataset.tabId, i = tabIndexById(id);
+        if (i < 0) return;
+        if (e.data.ptAudio !== undefined){
+          if (!!tabAudio[id] !== !!e.data.ptAudio){ tabAudio[id] = !!e.data.ptAudio; renderTabs(); }
+          return;
+        }
+        if (e.data.ptCloseTab){ closeTab(i); return; }
+        if (e.data.mcHome !== undefined){ frame.__mcOff = !e.data.mcHome; renderTabs(); return; }
+        if (e.data.ptFrameMeta) applyFrameMeta(frame, e.data);
+      });
+      function applyFrameMeta(frame, data){
+        var id = frame.dataset.tabId, i = tabIndexById(id);
+        if (i < 0) return;
+        var path0 = i === activeTab ? (cur && cur.path) : (tabs[i].cur && tabs[i].cur.path);
+        if (path0 !== '') return;
+        var url = String(data.url || '');
         var path = '';
         try { path = new URL(url).pathname; } catch (err){}
         if (path.indexOf('/dashboard') === 0){
-          if (tabDash || tabIcon || tabAppName){ tabDash = ''; tabIcon = ''; tabAppName = ''; dashAway = false; renderTabs(); syncNavButtons(); }
+          frame.__ptSrc = '/dashboard/';
+          var live0 = i === activeTab ? tabState() : tabs[i];
+          if (live0.dash || live0.icon || live0.appName){ updateTab(id, { dash: '', icon: '', appName: '', dashAway: false }); renderTabs(); syncNavButtons(); }
           return;
         }
         if (!/^https?:/i.test(url)) return;
-        var name = String(e.data.title || '').trim();
+        var name = String(data.title || '').trim();
         if (!name){ try { name = new URL(url).hostname; } catch (err){} }
-        var icon = appIconFor(url) || String(e.data.icon || '') || faviconFor(url);
-        if (url === tabDash && name === tabAppName && icon === tabIcon) return;
-        tabDash = url; tabAppName = name; tabIcon = icon; dashAway = true;
+        var icon = appIconFor(url) || String(data.icon || '') || faviconFor(url);
+        var live = i === activeTab ? tabState() : tabs[i];
+        frame.__ptSrc = url; /* it navigated itself, never reload it on a switch */
+        if (url === live.dash && name === live.appName && icon === live.icon) return;
+        updateTab(id, { dash: url, appName: name, icon: icon, dashAway: true });
         renderTabs(); syncNavButtons();
-      });
+      }
+      /* plain web: only our own pages can be asked whether
+         they are playing sound. cross origin pages cannot,
+         and nothing is guessed. PlotTwistOS asks its main
+         process, which can see every frame safely */
+      if (location.protocol !== 'plot-twist:'){
+        var audioPoll = setInterval(function(){
+          if (!win.isConnected){ clearInterval(audioPoll); return; }
+          Object.keys(tabFrames).forEach(function(id){
+            var doc = null;
+            try { doc = tabFrames[id].contentDocument; } catch (e) {}
+            if (!doc) return;
+            var playing = false;
+            (function walk(d, depth){
+              if (!d || depth > 3) return;
+              d.querySelectorAll('video, audio').forEach(function(m){
+                if (!m.paused && !m.ended && !m.muted && m.volume > 0 && m.readyState > 2) playing = true;
+              });
+              d.querySelectorAll('iframe').forEach(function(f){
+                try { walk(f.contentDocument, depth + 1); } catch (e) {}
+              });
+            })(doc, 0);
+            if (!!tabAudio[id] !== playing){ tabAudio[id] = playing; renderTabs(); }
+          });
+        }, 700);
+      } else {
+        /* preloads do not run in iframes and turning node on
+           in other people's sites would be reckless, so the
+           main process reads each named tab frame and its
+           own subframes: real title, address and sound */
+        var framePoll = setInterval(function(){
+          if (!win.isConnected){ clearInterval(framePoll); return; }
+          if (!Object.keys(tabFrames).length || !win.classList.contains('open')) return;
+          fetch('/__tab-frames?win=' + encodeURIComponent(key), { headers: { 'x-plot-twist-join': '1' } })
+            .then(function(r){ return r.json(); })
+            .then(function(list){
+              (list || []).forEach(function(m){
+                var f = tabFrames[m.id];
+                if (!f) return;
+                if (!!tabAudio[m.id] !== !!m.audio){ tabAudio[m.id] = !!m.audio; renderTabs(); }
+                if (m.url) applyFrameMeta(f, m);
+              });
+            }).catch(function(){});
+        }, 800);
+      }
       var cur = { path: '', name: 'Applications' };
       var backStack = [], fwdStack = [], myTitles = [];
       var inst = { el: win, key: key, isTemplate: false };
@@ -13843,8 +13958,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function renderTabs(){
         if (!tabsEl) return;
         tabsEl.style.setProperty('--tabn', tabs.length);
-        if (!tabDash || tabDash.indexOf('media-center') === -1){ win.classList.remove('mc-home'); win.__mcOff = false; }
-        else if (!win.__mcOff) win.classList.add('mc-home');
+        syncFrames();
+        if (!tabDash || tabDash.indexOf('media-center') === -1) win.classList.remove('mc-home');
+        else if (!(dashEl && dashEl.__mcOff)) win.classList.add('mc-home');
+        else win.classList.remove('mc-home');
         var glass = tabsEl.querySelector('.roms-tab-glass');
         if (!glass){
           glass = document.createElement('div');
@@ -13880,8 +13997,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             x0.className = 'roms-tab-x';
             x0.title = 'close tab';
             x0.textContent = '\u2715';
+            var au0 = document.createElement('span');
+            au0.className = 'roms-tab-audio';
+            au0.title = 'playing audio';
+            au0.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
             b.appendChild(ic0);
             b.appendChild(lab0);
+            b.appendChild(au0);
             b.appendChild(x0);
             if (tabBarLive){
               b.classList.add('tab-enter');
@@ -13894,6 +14016,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var ic = b.querySelector('.roms-tab-ic');
           if (ic.getAttribute('src') !== iconForTab(live)) ic.src = iconForTab(live);
           b.querySelector('.roms-tab-label').textContent = labelForTab(live);
+          var au = b.querySelector('.roms-tab-audio');
+          if (au) au.classList.toggle('on', !!tabAudio[live.id]);
           nodes.push(b);
         });
         Object.keys(have).forEach(function(k){ have[k].remove(); });
@@ -13921,24 +14045,35 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       };
       win.__joinApply = function(state){
         if (!state || !Array.isArray(state.list) || !state.list.length) return;
-        var wasDash = tabDash, wasPath = cur ? cur.path : '', wasActive = activeTab;
+        var wasDash = tabDash, wasPath = cur ? cur.path : '', wasId = tabs[activeTab] && tabs[activeTab].id;
+        var old = {};
+        tabs.forEach(function(tb, i){ old[tb.id] = i === activeTab ? tabState() : tb; });
         tabs = state.list.slice(0, 24).map(function(t){
           var dash = /^(https?:\/\/|\/)/.test(String(t.dash || '')) ? String(t.dash) : '';
           var id = parseInt(t.id, 10) || ++tabSeq;
           if (id > tabSeq) tabSeq = id;
           return { id: id, cur: { path: String(t.path || ''), name: String(t.name || 'Applications') },
-            backStack: [], fwdStack: [], dash: dash, icon: String(t.icon || ''),
+            backStack: old[id] ? old[id].backStack : [], fwdStack: old[id] ? old[id].fwdStack : [], dash: dash, icon: String(t.icon || ''),
             appName: String(t.appName || ''), dashAway: !!dash, dashFwd: null };
+        });
+        /* frames live on by tab id: a tab someone closed is
+           killed, a tab that really moved is rebuilt, every
+           other page stays exactly where it was */
+        var keep = {};
+        tabs.forEach(function(tb){ keep[tb.id] = tb; });
+        Object.keys(tabFrames).forEach(function(id){
+          if (!keep[id]) killFrame(id);
+          else if (old[id] && (keep[id].dash || '') !== (old[id].dash || '') && !sameUrl(tabFrames[id].__ptSrc, keep[id].dash || '/dashboard/')) killFrame(id);
         });
         activeTab = Math.max(0, Math.min(tabs.length - 1, parseInt(state.active, 10) || 0));
         var a = tabs[activeTab];
-        cur = a.cur; backStack = []; fwdStack = [];
+        cur = a.cur; backStack = a.backStack; fwdStack = a.fwdStack;
         tabDash = a.dash; tabIcon = a.icon; tabAppName = a.appName;
         dashAway = !!a.dash; dashFwd = null;
         renderTabs(); syncNavButtons();
         /* a title or icon settling must not reload the page
            under everyone, only a real move does */
-        if (tabDash !== wasDash || cur.path !== wasPath || activeTab !== wasActive){ freshDash(); load(); }
+        if (tabDash !== wasDash || cur.path !== wasPath || a.id !== wasId || (cur.path === '' && !tabFrames[a.id])) load();
       };
       function switchTab(i, skipLoad){
         if (i === activeTab || !tabs[i]) { renderTabs(); return; }
@@ -13975,10 +14110,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           }, 300);
         }
         if (i !== activeTab) tabs[activeTab] = tabState();
+        killFrame(tabs[i].id); /* closing is the one thing that kills a tab */
         tabs.splice(i, 1);
         if (i < activeTab){ activeTab--; renderTabs(); }
         else if (i > activeTab) renderTabs();
-        else { freshDash(); var next = Math.min(i, tabs.length - 1); activeTab = -1; switchTab(next); }
+        else { var next = Math.min(i, tabs.length - 1); activeTab = -1; switchTab(next); }
       }
       if (tabsEl) tabsEl.addEventListener('click', function(e){
         var t = e.target.closest ? e.target.closest('.roms-tab') : null;
@@ -14025,14 +14161,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         syncChrome();
         if (mainEl) mainEl.classList.toggle('dash-on', cur.path === '');
         if (cur.path === ''){
-          /* one inner window per explorer, showing the
-             active tab's own page: its dashboard app if it
-             opened one, the dashboard otherwise */
+          /* this tab's own frame, created once and then left
+             alone: switching back to it never reloads it */
+          var f = frameFor(tabs[activeTab].id);
+          dashEl = f;
+          syncFrames();
           var want = tabDash || '/dashboard/';
-          if (dashEl && dashEl.getAttribute('src') !== want) dashEl.src = want;
+          if (!sameUrl(f.__ptSrc, want)) setFrameSrc(f, want);
           return;
         }
-        if (dashEl) dashEl.removeAttribute('src');
+        /* a folder tab covers the frames, it does not kill them */
         listEl.innerHTML = '<div class="roms-msg">loading\u2026</div>';
         fetch('/games/roms/list.php?path=' + encodeURIComponent(serverPath(cur.path)), { headers: { 'Accept': 'application/json' } })
           .then(function(r){ return r.json(); })
@@ -14065,7 +14203,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (cur.path === '' && dashFwd){
           tabDash = dashFwd.dash; tabIcon = dashFwd.icon; tabAppName = dashFwd.appName;
           dashFwd = null; dashAway = true;
-          if (dashEl) dashEl.src = tabDash;
+          if (dashEl) setFrameSrc(dashEl, tabDash);
           renderTabs(); syncNavButtons(); if (window.shSyncNav) window.shSyncNav();
           return;
         }
@@ -14111,12 +14249,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var st = inst.urlTabState(url);
         var found = st ? st.index : -1;
         if (found >= 0){
-          if (found !== activeTab) freshDash();
           switchTab(found);
           return;
         }
-        freshDash();
         if (forceNew || !(cur.path === '' && !tabDash)) addTab(true);
+        else killFrame(tabs[activeTab].id); /* clean dashboard replaced, no flash */
         dashFwd = null; tabDash = url; tabAppName = name || ''; tabIcon = icon || faviconFor(url); dashAway = true;
         renderTabs(); load(); syncNavButtons();
       };
@@ -14135,8 +14272,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         if (win.classList.contains('open')) return;
         win.classList.add('side-off');
-        if (pendingTab) freshDash();
-        else { freshDash(); resetDash(); } /* a new window is always the dashboard */
+        killAllFrames(); /* a new window starts with no pages at all */
         win.classList.add('open');
         tabs = [{ id: ++tabSeq, cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false }];
         closingTabs = [];
@@ -14160,7 +14296,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function closeRoms(){
         if (win.__closing) return;
         win.__closing = true;
-        freshDash();
+        killAllFrames();
         win.classList.add('win-closing');
         document.body.classList.add('dock-up');
         if (window.__refreshWinIcons) window.__refreshWinIcons();
@@ -14350,7 +14486,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         el.classList.add('roms-clone');
         el.classList.remove('open'); el.classList.remove('minimized'); el.classList.remove('full');
         var lst = el.querySelector('.roms-list'); if (lst) lst.innerHTML = '';
-        var cd = el.querySelector('.roms-dash'); if (cd) cd.removeAttribute('src');
+        el.querySelectorAll('.roms-dash').forEach(function(cd){ cd.remove(); });
         el.classList.remove('mc-home', 'win-closing');
         delete el.dataset.pinKey; /* a new window is nobody's pin, it gets its own dock icon */
         el.querySelectorAll('.aw-rz').forEach(function(h){ h.remove(); });
@@ -16965,7 +17101,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (blockedAt(win, p.x, p.y)) return;
       s.applying = Date.now();
       if (m.zone === 'content'){
-        var frame = win.querySelector('.roms-dash');
+        var frame = win.querySelector('.roms-dash.tab-on');
         if (!frame) return;
         var fr = frame.getBoundingClientRect();
         if (p.x < fr.left || p.x > fr.right || p.y < fr.top || p.y > fr.bottom) return;
@@ -17038,7 +17174,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     /* our mouse inside the page. PlotTwistOS preload reports every
        inner page; on the web only our own pages can be listened to */
     s.frameInput = function(d){
-      var frame = win.querySelector('.roms-dash');
+      var frame = win.querySelector('.roms-dash.tab-on');
       if (!frame) return;
       var fr = frame.getBoundingClientRect();
       var x = fr.left + d.x * fr.width, y = fr.top + d.y * fr.height;
@@ -17055,7 +17191,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     s.poll = setInterval(function(){
       if (win.__join !== s){ clearInterval(s.poll); return; }
       if (ELECTRON) return;
-      var frame = win.querySelector('.roms-dash'), doc = null;
+      var frame = win.querySelector('.roms-dash.tab-on'), doc = null;
       try { doc = frame && frame.contentDocument; } catch (e) {}
       if (!doc || wired.has(doc)) return;
       wired.add(doc);
@@ -17115,7 +17251,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   window.addEventListener('message', function(e){
     if (!e.data || !e.data.ptJoinInput) return;
     document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(win){
-      var frame = win.querySelector('.roms-dash');
+      var frame = win.querySelector('.roms-dash.tab-on');
       if (win.__join && frame && e.source === frame.contentWindow) win.__join.frameInput(e.data.ptJoinInput);
     });
   });
@@ -17140,4 +17276,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1224 -->
+<!-- deploy retrigger 1119-1225 -->

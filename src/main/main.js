@@ -140,6 +140,44 @@ async function joinInputApi(request) {
   return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 }
 
+/* each high functioning tab is a named frame. preloads do not
+   run in iframes, so this reads the frames from the main
+   process instead: real title, address, favicon, and whether
+   any media element in the tab or its own subframes is playing
+   unmuted sound, for the speaker on the tab. media elements
+   only: pure web audio is not seen */
+async function tabFramesApi(request, u) {
+  const no = () => new Response('no', { status: 403 });
+  if (request.headers.get('x-plot-twist-join') !== '1') return no();
+  if (String(request.referrer || '').indexOf('plot-twist://totl/') !== 0) return no();
+  const win = String(u.searchParams.get('win') || '');
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(win)) return no();
+  const shell = electron.webContents.getAllWebContents().find(function (w) {
+    try { return !w.isDestroyed() && w.getURL().indexOf('plot-twist://totl/xrOS') === 0; } catch (e) { return false; }
+  });
+  const json = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  if (!shell) return json([]);
+  const prefix = 'pt-tab-' + win + '-';
+  const ask = function (frame, code) {
+    return Promise.race([
+      frame.executeJavaScript(code).catch(function () { return null; }),
+      new Promise(function (r) { setTimeout(function () { r(null); }, 450); })
+    ]);
+  };
+  const media = "[...document.querySelectorAll('video, audio')].some(m => !m.paused && !m.ended && !m.muted && m.volume > 0 && m.readyState > 2)";
+  const meta = "({ title: document.title || '', icon: ([...document.querySelectorAll('link[rel~=icon]')].pop() || {}).href || '' })";
+  let frames = [];
+  try { frames = shell.mainFrame.frames.filter(f => String(f.name || '').indexOf(prefix) === 0); } catch (e) {}
+  const out = await Promise.all(frames.map(async function (f) {
+    let subtree = [f];
+    try { subtree = f.framesInSubtree.slice(0, 40); } catch (e) {}
+    const sounds = await Promise.all(subtree.map(x => ask(x, media)));
+    const m = await ask(f, meta) || {};
+    return { id: String(f.name).slice(prefix.length), url: f.url || '', title: m.title || '', icon: m.icon || '', audio: sounds.some(Boolean) };
+  }));
+  return json(out);
+}
+
 function registerLocalSite() {
   if (localSiteRegistered) return;
   localSiteRegistered = true;
@@ -153,6 +191,7 @@ function registerLocalSite() {
       if (u.host === 'totl' && u.pathname.indexOf('/__library/') === 0) return libraryApi(request, u);
       if (u.host === 'totl' && u.pathname === '/__system-volume') return systemVolumeApi(request, u);
       if (u.host === 'totl' && u.pathname === '/__join-input') return joinInputApi(request);
+      if (u.host === 'totl' && u.pathname === '/__tab-frames') return tabFramesApi(request, u);
       return localSite(request);
     });
   } catch (e) {
