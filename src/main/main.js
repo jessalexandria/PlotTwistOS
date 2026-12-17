@@ -139,21 +139,31 @@ async function joinInputApi(request) {
      a guest's clicks went nowhere. the debugger protocol
      routes real trusted input into the frame under the
      point, cross origin included */
+  /* a second press in the same spot straight after the
+     first is a double click, and the release carries the
+     same count as its press */
+  if (m.kind === 'down') {
+    const last = joinInputApi.last || {};
+    const again = Date.now() - (last.t || 0) < 500 && Math.abs(x - last.x) < 7 && Math.abs(y - last.y) < 7;
+    joinInputApi.last = { t: Date.now(), x, y, count: again ? Math.min(3, (last.count || 1) + 1) : 1 };
+  }
+  const clickCount = (joinInputApi.last && joinInputApi.last.count) || 1;
   try {
+    if (!shell.isFocused()) shell.focus();
     if (!shell.debugger.isAttached()) shell.debugger.attach('1.3');
     const send = (params) => shell.debugger.sendCommand('Input.dispatchMouseEvent', params);
     if (m.kind === 'wheel') {
       await send({ type: 'mouseWheel', x, y, deltaX: Number(m.dx) || 0, deltaY: Number(m.dy) || 0 });
     } else {
-      await send({ type: 'mouseMoved', x, y });
-      await send({ type: m.kind === 'down' ? 'mousePressed' : 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+      await send({ type: 'mouseMoved', x, y, buttons: m.kind === 'up' ? 1 : 0 });
+      await send({ type: m.kind === 'down' ? 'mousePressed' : 'mouseReleased', x, y, button: 'left', buttons: m.kind === 'down' ? 1 : 0, clickCount });
     }
   } catch (e) {
     /* devtools holding the debugger, say: shell level input
        is still better than nothing */
     shell.sendInputEvent(m.kind === 'wheel'
       ? { type: 'mouseWheel', x, y, deltaX: -(Number(m.dx) || 0), deltaY: -(Number(m.dy) || 0), canScroll: true }
-      : { type: m.kind === 'down' ? 'mouseDown' : 'mouseUp', x, y, button: 'left', clickCount: 1 });
+      : { type: m.kind === 'down' ? 'mouseDown' : 'mouseUp', x, y, button: 'left', clickCount });
   }
   return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 }
@@ -197,7 +207,7 @@ async function tabFramesApi(request, u) {
     /* preloads never run in iframes, so the mouse reporter
        for Invite to Join is put into the tab frame from here.
        it only posts fractions of itself to the shell */
-    ask(f, "if (!window.__ptJoinMouse) { window.__ptJoinMouse = 1; [['pointermove','move'],['pointerdown','down'],['pointerup','up'],['wheel','wheel']].forEach(function (pair) { document.addEventListener(pair[0], function (e) { try { window.parent.postMessage({ ptJoinInput: { kind: pair[1], x: e.clientX / Math.max(1, document.documentElement.clientWidth), y: e.clientY / Math.max(1, document.documentElement.clientHeight), dx: e.deltaX || 0, dy: e.deltaY || 0 } }, '*'); } catch (err) {} }, { passive: true, capture: true }); }); }");
+    ask(f, "if (!window.__ptJoinMouse) { window.__ptJoinMouse = 1; [['pointermove','move'],['pointerdown','down'],['pointerup','up'],['wheel','wheel']].forEach(function (pair) { window.addEventListener(pair[0], function (e) { if (!e.isTrusted) return; if ((pair[1] === 'down' || pair[1] === 'up') && e.button !== 0) return; try { window.parent.postMessage({ ptJoinInput: { kind: pair[1], x: e.clientX / Math.max(1, document.documentElement.clientWidth), y: e.clientY / Math.max(1, document.documentElement.clientHeight), dx: e.deltaX || 0, dy: e.deltaY || 0 } }, '*'); } catch (err) {} }, { passive: true, capture: true }); }); }");
     const m = await ask(f, meta) || {};
     return { id: String(f.name).slice(prefix.length), url: f.url || '', title: m.title || '', icon: m.icon || '', audio: sounds.some(Boolean) };
   }));

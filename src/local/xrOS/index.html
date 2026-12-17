@@ -7534,7 +7534,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1228</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1229</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17069,21 +17069,65 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     return btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function rectOf(win){ return win.getBoundingClientRect(); }
-  function norm(win, x, y){
+  /* the tab bar is fixed pixels on every screen and the page
+     under it is not, so one plain fraction of the window put
+     a low tab click from a short screen into the page on a
+     tall one, and the mouse read as stuck in the bar. the
+     first slice of y is the bar itself, x in the bar is real
+     pixels from the nearer end, and the rest of y is the
+     page, proportional, which is how the page itself lays
+     out. the worker only ever carries x and y, so the
+     split lives in the numbers */
+  var HEAD_SHARE = .08;
+  function areas(win){
     var r = rectOf(win);
-    return { x: clamp((x - r.left) / Math.max(1, r.width)), y: clamp((y - r.top) / Math.max(1, r.height)) };
+    var head = win.querySelector('.roms-head');
+    var hr = head ? head.getBoundingClientRect() : null;
+    var frame = win.querySelector('.roms-dash.tab-on') || win.querySelector('.roms-main');
+    return { r: r, head: (win.classList.contains('full') && hr && hr.height > 10) ? hr : null,
+      content: frame ? frame.getBoundingClientRect() : r,
+      scale: win.offsetWidth ? r.width / win.offsetWidth : 1 };
+  }
+  function norm(win, x, y){
+    var a = areas(win), r = a.r;
+    if (a.head && y < a.head.bottom){
+      var rel = (x - r.left) / a.scale, wide = r.width / a.scale;
+      return { x: rel < wide - 280 ? clamp(rel / 8192) : 1 - clamp((wide - rel) / 8192),
+        y: clamp((y - r.top) / Math.max(1, a.head.bottom - r.top)) * HEAD_SHARE };
+    }
+    var c = a.content;
+    return { x: clamp((x - c.left) / Math.max(1, c.width)),
+      y: HEAD_SHARE + (1 - HEAD_SHARE) * clamp((y - c.top) / Math.max(1, c.height)) };
   }
   function point(win, m){
-    var r = rectOf(win);
-    return { x: r.left + clamp(m.x) * r.width, y: r.top + clamp(m.y) * r.height, r: r };
+    var a = areas(win), r = a.r;
+    if (a.head && clamp(m.y) < HEAD_SHARE){
+      var wide = r.width / a.scale;
+      var rel = m.x < .5 ? m.x * 8192 : wide - (1 - m.x) * 8192;
+      return { x: r.left + Math.max(0, Math.min(wide, rel)) * a.scale,
+        y: r.top + (clamp(m.y) / HEAD_SHARE) * (a.head.bottom - r.top), r: r };
+    }
+    var c = a.content;
+    return { x: c.left + clamp(m.x) * c.width,
+      y: c.top + clamp((clamp(m.y) - HEAD_SHARE) / (1 - HEAD_SHARE)) * c.height, r: r };
   }
-  function blockedAt(win, x, y){
-    var el = document.elementFromPoint(x, y);
-    return !el || !win.contains(el) || !!(el.closest && el.closest(BLOCKED));
+  /* what a remote mouse is really over: the invite popup and
+     the shared mouse itself are never the target, an open
+     popup used to eat content clicks under it */
+  function elAt(win, x, y){
+    var els = document.elementsFromPoint(x, y);
+    for (var i = 0; i < els.length; i++){
+      if (els[i].closest && els[i].closest('.pt-join-pop, .pt-join-cursor')) continue;
+      return win.contains(els[i]) ? els[i] : null;
+    }
+    return null;
+  }
+  function blockedEl(el){
+    return !el || !!(el.closest && el.closest('.aw-x, .aw-module, .aw-mini-module, .roms-invite'));
   }
 
   function session(win, roomCode, host){
-    var s = { win: win, code: roomCode, host: host, cursors: {}, peers: {}, applying: 0, lastTabs: '', lastCursor: 0 };
+    var s = { win: win, code: roomCode, host: host, cursors: {}, peers: {}, applying: 0, lastTabs: '', lastCursor: 0, echoes: [], chain: Promise.resolve(), contentDown: false };
     win.__join = s;
     if (!host) win.classList.add('pt-join-guest');
     var ws = s.ws = new WebSocket(ROOM + roomCode + (host ? '?role=host' : ''));
@@ -17091,7 +17135,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     s.send = send;
 
     function sendTabs(force){
-      if (!win.__joinState || Date.now() - s.applying < 400) return;
+      if (!win.__joinState) return;
+      var settling = 400 - (Date.now() - s.applying);
+      if (settling > 0){
+        /* a tab change made right after a remote one used
+           to be dropped here and never sent at all */
+        clearTimeout(s.tabRetry);
+        s.tabRetry = setTimeout(function(){ sendTabs(force); }, settling + 30);
+        return;
+      }
       var tabs = win.__joinState();
       var sig = JSON.stringify(tabs);
       if (!force && sig === s.lastTabs) return;
@@ -17114,9 +17166,46 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     win.appendChild(mouse);
     s.mouse = mouse;
     function placeMouse(x, y){
+      var p = point(win, { x: x, y: y });
       mouse.style.display = '';
-      mouse.style.left = 'calc(' + (clamp(x) * 100) + '% - 3px)';
-      mouse.style.top = 'calc(' + (clamp(y) * 100) + '% - 2px)';
+      mouse.style.left = 'calc(' + ((p.x - p.r.left) / Math.max(1, p.r.width) * 100) + '% - 3px)';
+      mouse.style.top = 'calc(' + ((p.y - p.r.top) / Math.max(1, p.r.height) * 100) + '% - 2px)';
+    }
+    /* cursor sends are throttled with a trailing flush: the
+       old throttle just dropped moves inside 16ms, so a fast
+       move out of the tab bar that stopped dead never sent
+       its last position and the mouse stayed in the bar */
+    function sendCursor(n){
+      s.pendingCursor = n;
+      var wait = 16 - (Date.now() - s.lastCursor);
+      if (wait <= 0){ flushCursor(); return; }
+      if (!s.cursorTimer) s.cursorTimer = setTimeout(flushCursor, wait);
+    }
+    function flushCursor(){
+      s.cursorTimer = null;
+      if (!s.pendingCursor) return;
+      s.lastCursor = Date.now();
+      send({ t: 'cursor', x: s.pendingCursor.x, y: s.pendingCursor.y });
+      s.pendingCursor = null;
+    }
+    /* real input we inject for a remote mouse is reported
+       straight back by the frame reporter. each expected
+       echo is remembered and consumed once, instead of the
+       old blanket 400ms silence that swallowed this side's
+       own clicks whenever the other side had just clicked
+       or switched a tab */
+    function expectEcho(kind, n){ s.echoes.push({ kind: kind, x: n.x, y: n.y, t: Date.now() }); }
+    function isEcho(kind, n){
+      var now = Date.now();
+      s.echoes = s.echoes.filter(function(e){ return now - e.t < 700; });
+      for (var i = 0; i < s.echoes.length; i++){
+        var e = s.echoes[i];
+        if (e.kind === kind && Math.abs(e.x - n.x) < .012 && Math.abs(e.y - n.y) < .012){
+          s.echoes.splice(i, 1);
+          return true;
+        }
+      }
+      return false;
     }
     function drop(id){
       delete s.peers[id];
@@ -17125,35 +17214,57 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
     function remoteInput(m){
       var p = point(win, m);
-      if (blockedAt(win, p.x, p.y)) return;
-      s.applying = Date.now();
       if (m.zone === 'content'){
         var frame = win.querySelector('.roms-dash.tab-on');
         if (!frame) return;
         var fr = frame.getBoundingClientRect();
-        if (p.x < fr.left || p.x > fr.right || p.y < fr.top || p.y > fr.bottom) return;
+        p.x = Math.max(fr.left + 1, Math.min(fr.right - 1, p.x));
+        p.y = Math.max(fr.top + 1, Math.min(fr.bottom - 1, p.y));
+        if (blockedEl(elAt(win, p.x, p.y))) return;
         if (ELECTRON){
-          fetch('/__join-input', { method: 'POST', headers: { 'content-type': 'application/json', 'x-plot-twist-join': '1' },
-            body: JSON.stringify({ kind: m.kind, x: Math.round(p.x), y: Math.round(p.y), dx: m.dx || 0, dy: m.dy || 0 }) }).catch(function(){});
+          if (m.kind !== 'wheel') expectEcho('move', m);
+          expectEcho(m.kind, m);
+          /* one at a time, in order: down and up as parallel
+             fetches could land either way round, and an up
+             before its down is a click that never happened */
+          s.chain = s.chain.then(function(){
+            return fetch('/__join-input', { method: 'POST', headers: { 'content-type': 'application/json', 'x-plot-twist-join': '1' },
+              body: JSON.stringify({ kind: m.kind, x: Math.round(p.x), y: Math.round(p.y), dx: m.dx || 0, dy: m.dy || 0 }) }).catch(function(){});
+          });
           return;
         }
         var doc = null;
         try { doc = frame.contentDocument; } catch (e) {}
-        if (!doc) return; /* cross origin on the web: the browser forbids it, nothing faked */
+        if (!doc || !doc.defaultView) return; /* cross origin on the web: the browser forbids it, nothing faked */
         if (m.kind === 'wheel'){ doc.defaultView.scrollBy(m.dx || 0, m.dy || 0); return; }
-        if (m.kind !== 'up') return;
+        var view = doc.defaultView;
         var inner = doc.elementFromPoint(p.x - fr.left, p.y - fr.top);
-        if (inner) inner.dispatchEvent(new doc.defaultView.MouseEvent('click', { bubbles: true, cancelable: true, clientX: p.x - fr.left, clientY: p.y - fr.top }));
+        if (!inner) return;
+        /* the whole press, not a bare click on release:
+           pages that listen for the press itself never
+           heard a remote mouse before. synthetic, so the
+           reporter, which only takes trusted input, never
+           sends it back */
+        function fire(type){
+          var C = type.indexOf('pointer') === 0 && view.PointerEvent ? view.PointerEvent : view.MouseEvent;
+          inner.dispatchEvent(new C(type, { bubbles: true, cancelable: true, composed: true,
+            clientX: p.x - fr.left, clientY: p.y - fr.top, button: 0, buttons: m.kind === 'down' ? 1 : 0, pointerId: 1, pointerType: 'mouse', isPrimary: true }));
+        }
+        if (m.kind === 'down'){
+          fire('pointerdown'); fire('mousedown');
+          if (inner.focus) try { inner.focus({ preventScroll: true }); } catch (e) {}
+        } else if (m.kind === 'up'){
+          fire('pointerup'); fire('mouseup'); fire('click');
+        }
         return;
       }
       if (m.kind !== 'click') return;
-      var el = document.elementFromPoint(p.x, p.y);
+      var el = elAt(win, p.x, p.y);
+      if (blockedEl(el)) return;
       /* closing the last tab closes the window, so a remote
          click never gets that one either */
-      if (el && el.closest && el.closest('.roms-tab-x') && win.querySelectorAll('.roms-tab').length < 2) return;
-      if (el && win.contains(el) && !(el.closest && el.closest(BLOCKED))){
-        el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y }));
-      }
+      if (el.closest && el.closest('.roms-tab-x') && win.querySelectorAll('.roms-tab').length < 2) return;
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y }));
     }
 
     ws.onmessage = function(e){
@@ -17165,7 +17276,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (m.tabs && win.__joinApply){ s.applying = Date.now(); s.lastTabs = JSON.stringify(m.tabs); win.__joinApply(m.tabs); }
         else if (host) sendTabs(true);
         paintPop();
-      } else if (m.t === 'join'){ s.peers[m.peer.id] = m.peer; paintPop(); }
+      } else if (m.t === 'join'){ s.peers[m.peer.id] = m.peer; if (s.pop){ s.pop.remove(); s.pop = null; } paintPop(); }
       else if (m.t === 'leave') drop(m.id);
       else if (m.t === 'cursor'){ if (!m.gone) placeMouse(m.x, m.y); }
       else if (m.t === 'input'){ placeMouse(m.x, m.y); remoteInput(m); }
@@ -17177,63 +17288,101 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     };
     ws.onclose = function(){ if (s.pop) s.pop.querySelector('.pt-join-note').textContent = 'connection closed'; };
 
-    /* our own mouse over the shell: tabs, bar, folders */
+    /* our own mouse over the shell: tabs, bar, folders.
+       trusted input only, so a remote click we dispatch
+       ourselves is never sent back as ours */
     win.addEventListener('pointermove', function(e){
-      if (win.__join !== s) return;
+      if (win.__join !== s || !e.isTrusted) return;
       var n = norm(win, e.clientX, e.clientY);
       placeMouse(n.x, n.y);
-      if (Date.now() - s.lastCursor < 16) return;
-      s.lastCursor = Date.now();
-      send({ t: 'cursor', x: n.x, y: n.y });
+      sendCursor(n);
     });
     win.addEventListener('click', function(e){
-      if (win.__join !== s || Date.now() - s.applying < 400) return;
+      if (win.__join !== s || !e.isTrusted) return;
       if (e.target.closest && e.target.closest(BLOCKED)) return;
       if (e.target.classList && e.target.classList.contains('roms-dash')) return;
       var n = norm(win, e.clientX, e.clientY);
       placeMouse(n.x, n.y);
       send({ t: 'input', kind: 'click', zone: 'shell', x: n.x, y: n.y });
     }, true);
-
-    /* our mouse inside the page. PlotTwistOS preload reports every
-       inner page; on the web only our own pages can be listened to */
-    s.frameInput = function(d){
+    /* a press that started in the page and let go over the
+       tab bar still owes the other side its release, or
+       their page stays held down */
+    document.addEventListener('pointerup', function(e){
+      if (win.__join !== s || !e.isTrusted || !s.contentDown) return;
+      s.contentDown = false;
       var frame = win.querySelector('.roms-dash.tab-on');
       if (!frame) return;
       var fr = frame.getBoundingClientRect();
-      var x = fr.left + d.x * fr.width, y = fr.top + d.y * fr.height;
+      var n = norm(win, Math.max(fr.left + 1, Math.min(fr.right - 1, e.clientX)),
+        Math.max(fr.top + 1, Math.min(fr.bottom - 1, e.clientY)));
+      send({ t: 'input', kind: 'up', zone: 'content', x: n.x, y: n.y, dx: 0, dy: 0 });
+    });
+
+    /* our mouse inside the page. PlotTwistOS preload reports every
+       inner page; on the web only our own pages can be listened to */
+    s.frameInput = function(d, frameEl){
+      var frame = frameEl || win.querySelector('.roms-dash.tab-on');
+      if (!frame || !frame.classList.contains('tab-on')) return;
+      var fr = frame.getBoundingClientRect();
+      var x = fr.left + clamp(d.x) * fr.width, y = fr.top + clamp(d.y) * fr.height;
       var n = norm(win, x, y);
+      if (isEcho(d.kind, n)) return;
       placeMouse(n.x, n.y);
-      if (d.kind === 'move'){
-        if (Date.now() - s.lastCursor < 16) return;
-        s.lastCursor = Date.now();
-        send({ t: 'cursor', x: n.x, y: n.y });
-      } else if (Date.now() - s.applying >= 400) {
-        send({ t: 'input', kind: d.kind, zone: 'content', x: n.x, y: n.y, dx: d.dx || 0, dy: d.dy || 0 });
-      }
+      if (d.kind === 'move'){ sendCursor(n); return; }
+      if (d.kind === 'down') s.contentDown = true;
+      if (d.kind === 'up') s.contentDown = false;
+      send({ t: 'input', kind: d.kind, zone: 'content', x: n.x, y: n.y, dx: d.dx || 0, dy: d.dy || 0 });
     };
     var wired = new WeakSet();
-    s.poll = setInterval(function(){
-      if (win.__join !== s){ clearInterval(s.poll); return; }
-      /* our own pages are wired directly on every surface, so
-         the host mouse never depends on one route alone. the
-         flag is the same one the main process reporter sets,
-         so a page is never wired twice and clicks never double */
-      var frame = win.querySelector('.roms-dash.tab-on'), doc = null;
-      try { doc = frame && frame.contentDocument; } catch (e) {}
-      if (!doc || wired.has(doc)) return;
+    function wireFrame(frame){
+      var doc = null;
+      try { doc = frame.contentDocument; } catch (e) {}
+      if (!doc || !doc.defaultView || wired.has(doc)) return;
       wired.add(doc);
+      var view = doc.defaultView;
       try {
-        if (doc.defaultView.__ptJoinMouse) return;
-        doc.defaultView.__ptJoinMouse = 1;
-      } catch (e) {}
+        if (view.__ptJoinMouse) return;
+        view.__ptJoinMouse = 1;
+      } catch (e) { return; }
       [['pointermove', 'move'], ['pointerdown', 'down'], ['pointerup', 'up'], ['wheel', 'wheel']].forEach(function(pair){
-        doc.addEventListener(pair[0], function(e){
-          s.frameInput({ kind: pair[1], x: e.clientX / Math.max(1, doc.documentElement.clientWidth),
-            y: e.clientY / Math.max(1, doc.documentElement.clientHeight), dx: e.deltaX || 0, dy: e.deltaY || 0 });
+        /* on the window, capture, so a page stopping its
+           own events cannot stop the shared mouse, and
+           trusted only so remote input we dispatch into
+           the page is never reported back */
+        view.addEventListener(pair[0], function(e){
+          if (!e.isTrusted) return;
+          if ((pair[1] === 'down' || pair[1] === 'up') && e.button !== 0) return;
+          var cur = win.__join;
+          if (cur) cur.frameInput({ kind: pair[1], x: e.clientX / Math.max(1, doc.documentElement.clientWidth),
+            y: e.clientY / Math.max(1, doc.documentElement.clientHeight), dx: e.deltaX || 0, dy: e.deltaY || 0 }, frame);
         }, { passive: true, capture: true });
       });
-    }, 700);
+    }
+    function wireAll(){
+      /* every tab, not just the one showing: a tab switched
+         to was unwired for up to a poll, so a mouse that
+         moved down into it and stopped was never reported
+         and read as stuck in the tab bar */
+      win.querySelectorAll('.roms-dash').forEach(wireFrame);
+    }
+    s.poll = setInterval(function(){
+      if (win.__join !== s){ clearInterval(s.poll); return; }
+      wireAll();
+    }, 250);
+    wireAll();
+    /* a page that just navigated is wired on its load, and
+       in PlotTwistOS the main process is asked straight
+       away so a real site gets its reporter back at once
+       instead of on the next slow frame poll */
+    win.addEventListener('load', function(e){
+      if (win.__join !== s || !e.target.classList || !e.target.classList.contains('roms-dash')) return;
+      wireFrame(e.target);
+      if (ELECTRON && win.dataset.wiKey) setTimeout(function(){
+        fetch('/__tab-frames?win=' + encodeURIComponent(win.dataset.wiKey), { headers: { 'x-plot-twist-join': '1' } }).catch(function(){});
+        wireAll();
+      }, 60);
+    }, true);
 
     function paintPop(){
       if (!s.pop) return;
@@ -17283,8 +17432,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   window.addEventListener('message', function(e){
     if (!e.data || !e.data.ptJoinInput) return;
     document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(win){
-      var frame = win.querySelector('.roms-dash.tab-on');
-      if (win.__join && frame && e.source === frame.contentWindow) win.__join.frameInput(e.data.ptJoinInput);
+      if (!win.__join) return;
+      win.querySelectorAll('.roms-dash').forEach(function(frame){
+        if (e.source === frame.contentWindow) win.__join.frameInput(e.data.ptJoinInput, frame);
+      });
     });
   });
 
@@ -17308,4 +17459,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1228 -->
+<!-- deploy retrigger 1119-1229 -->
