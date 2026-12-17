@@ -7528,7 +7528,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1225</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1226</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13410,6 +13410,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var a = window.shCurrentAddress ? window.shCurrentAddress() : '';
       var d = window.shCurrentDisplay ? window.shCurrentDisplay() : '';
       if (v && (v === a || v === d)) { shSearch.blur(); return; }
+      /* a url goes to a tab, in the open window or a new
+         one. words stay a search */
+      var url = /^https?:\/\//i.test(v) ? v
+        : /^\/\S*$/.test(v) ? v
+        : /^localhost(:\d+)?([/?#]\S*)?$/i.test(v) ? 'http://' + v
+        : /^[^\s.]+(\.[^\s.]+)+([/?#]\S*)?$/.test(v) ? 'https://' + v : '';
+      if (url && window.__openUrlFromSearch){ window.__openUrlFromSearch(url); shSearch.blur(); return; }
       if (window.shNavOverride && window.shNavOverride.active() && window.shRomsGo && window.shRomsGo(v)) { shSearch.blur(); return; }
       openUni(v);
     }
@@ -14245,8 +14252,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         });
         return found < 0 ? null : { index: found, active: found === activeTab };
       };
-      inst.openUrlTab = function(url, name, icon, forceNew){
-        var st = inst.urlTabState(url);
+      inst.openUrlTab = function(url, name, icon, forceNew, allowDup){
+        var st = allowDup ? null : inst.urlTabState(url);
         var found = st ? st.index : -1;
         if (found >= 0){
           switchTab(found);
@@ -14535,6 +14542,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (window.__syncShellWinState) window.__syncShellWinState();
       if (window.__refreshWinIcons) window.__refreshWinIcons();
       return inst;
+    };
+    window.__openUrlFromSearch = function(url){
+      var inst = activeWindowInst();
+      if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open')) inst = o; });
+      if (!inst){ window.__spawnExplorerTab(url, '', ''); return; }
+      activeInst = inst;
+      if (inst.el.classList.contains('minimized') && window.__restoreFromDock) window.__restoreFromDock(inst.el);
+      inst.el.classList.remove('minimized');
+      if (window.__raiseWin) window.__raiseWin(inst.el);
+      inst.openUrlTab(url, '', '', true, true);
+      if (window.__syncShellWinState) window.__syncShellWinState();
+      if (window.__refreshWinIcons) window.__refreshWinIcons();
     };
     window.__openExplorerTab = function(url, name, icon, pin){
       var inst = null;
@@ -17276,4 +17295,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1225 -->
+<!-- deploy retrigger 1119-1226 -->
