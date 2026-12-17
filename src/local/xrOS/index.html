@@ -3298,7 +3298,8 @@ body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; point
 .sh-win-ic img{ width:100%; height:100%; object-fit:contain; border-radius:6px; display:block; }
 .sh-win-ic svg{ width:100%; height:100%; display:block; }
 .sh-win-ic{ position:relative; }
-.sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#8b5cf6; opacity:0; transition:opacity .35s ease; pointer-events:none; }
+.sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#55565e; opacity:0; transition:opacity .35s ease, background .35s ease; pointer-events:none; }
+.sh-win-ic.front .wi-dot{ background:#8b5cf6; }
 .sh-win-ic.active .wi-dot{ opacity:1; }
 .sh-win-ic.min{ opacity:.5; }
 .sh-win-ic.unf{ opacity:.55; }
@@ -7534,7 +7535,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1232</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1233</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13276,7 +13277,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     if (!inp) return;
     if (document.activeElement === inp) return; /* never clobber typing */
     var w = window.shCurWin();
-    var t = w ? (w.d || w.t) : '';
+    var t = w ? (w.a || '') : '';
     if (inp.__shownT === t) return;
     inp.__shownT = t;
     /* the text fades out, swaps, and fades back in,
@@ -13287,7 +13288,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       inp.__fadeT = null;
       inp.value = t;
       inp.placeholder = t ? '' : 'Search...';
-      inp.classList.toggle('sh-addr', !!(w && w.d));
+      inp.classList.toggle('sh-addr', !!t);
       inp.style.opacity = '';
     }, 230);
   };
@@ -13924,9 +13925,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var closingTabs = [];
       var tabBarLive = false;
       var activeTab = 0;
-      function pushTitleText(t, path){
+      function pushTitleText(t, path, addr){
         myTitles.push(t);
-        if (window.shPushTitle) window.shPushTitle(t, addrFor(path), '');
+        if (window.shPushTitle) window.shPushTitle(t, addr || addrFor(path), '');
       }
       var glassLive = false;
       function tabState(){
@@ -14098,7 +14099,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         popAllTitles();
         var segs = cur.path ? cur.path.split('/') : [];
         var acc = '';
-        pushTitleText('Applications', '');
+        /* a url tab carries its own url as the address, so the
+           search bar shows the tab's url, not the dashboard's */
+        pushTitleText('Applications', '', tabDash || '');
         segs.forEach(function(sg){ acc = acc ? acc + '/' + sg : sg; pushTitleText(sg, acc); });
         if (window.shSyncNav) window.shSyncNav();
         renderTabs();
@@ -14564,21 +14567,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     window.__openExplorerTab = function(url, name, icon, pin){
       var inst = null;
       var intoActive = false;
-      /* a pinned app joins the active high functioning
-         window as a new tab. with none active it gets its
-         own window, owned by its pin, so the dock never
-         grows a second icon for it */
-      var already = window.__findExplorerTab(url);
-      if (already) inst = already.inst;
-      else if (pin){
-        inst = activeWindowInst();
-        intoActive = !!inst;
-        if (!inst) instances.forEach(function(o){ if (!inst && o.el.dataset.pinKey === pin && o.el.classList.contains('open')) inst = o; });
+      if (pin){
+        /* a pinned app always lives in its own window, owned
+           by its pin. the same app open in another window (the
+           dashboard's, say) is a separate thing and the pin
+           never joins it or touches it. no pin-owned window
+           yet means spawn one */
+        instances.forEach(function(o){ if (!inst && o.el.dataset.pinKey === pin && o.el.classList.contains('open')) inst = o; });
         if (!inst){ pendingTab = { url: url, name: name, icon: icon }; inst = spawn(); pendingTab = null; if (inst) inst.el.dataset.pinKey = pin; }
       } else {
-        inst = (activeInst && activeInst.el.classList.contains('open') && !activeInst.el.dataset.pinKey) ? activeInst : null;
-        if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open') && !o.el.dataset.pinKey) inst = o; });
-        if (!inst){ pendingTab = { url: url, name: name, icon: icon }; spawn(); pendingTab = null; inst = activeInst; }
+        var already = window.__findExplorerTab(url);
+        if (already) inst = already.inst;
+        else {
+          inst = (activeInst && activeInst.el.classList.contains('open') && !activeInst.el.dataset.pinKey) ? activeInst : null;
+          if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open') && !o.el.dataset.pinKey) inst = o; });
+          if (!inst){ pendingTab = { url: url, name: name, icon: icon }; spawn(); pendingTab = null; inst = activeInst; }
+        }
       }
       if (!inst) return;
       activeInst = inst;
@@ -16573,11 +16577,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (!shWinIcons || wiPointerDown) return;
       var want = [];
       /* media center is pinned: always there, a dot only
-         while it is actually open somewhere */
+         while its own pin-owned window is open. the app
+         sitting in a dashboard window does not count */
       ['mediacenter'].forEach(function(key){
-        var found0 = window.__findExplorerTab ? window.__findExplorerTab(APPS[key].u) : null;
-        var mw = (found0 && found0.el) || document.querySelector('[data-pin-key="' + key + '"].open');
-        var own = !!(mw && mw.dataset.pinKey === key);
+        var mw = document.querySelector('[data-pin-key="' + key + '"].open');
+        var own = !!mw;
         want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
           explorer: own, tabs: own && mw.__explorerTabs && mw.__explorerTabs.length ? mw.__explorerTabs : [{ icon: WIN_ICONS[key], title: APPS[key].t, active: true }],
           min: !!(mw && (mw.classList.contains('minimized') || mw.__shrinking)),
@@ -16736,6 +16740,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           }
         }
         b.classList.toggle('unf', false);
+        b.classList.toggle('front', isFront);
         b.classList.toggle('min', !!e.min);
         b.classList.toggle('explorer-ic', !!e.explorer);
         b.__explorerWin = e.explorer ? e.win : null;
@@ -17473,4 +17478,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1232 -->
+<!-- deploy retrigger 1119-1233 -->
