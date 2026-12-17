@@ -7520,7 +7520,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1223</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1224</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13907,8 +13907,39 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           return { id: tb.id, icon: iconForTab(live), title: labelForTab(live), active: i === activeTab };
         });
         positionGlass();
+        if (win.__joinChanged) win.__joinChanged();
       }
       win.__switchExplorerTab = function(i){ switchTab(i); };
+      /* Invite to Join reads and applies this window's tabs.
+         only what a tab is travels, never history stacks */
+      win.__joinState = function(){
+        return { active: activeTab, list: tabs.map(function(tb, i){
+          var live = i === activeTab ? tabState() : tb;
+          return { id: live.id, path: live.cur ? live.cur.path : '', name: live.cur ? live.cur.name : '',
+            dash: live.dash || '', icon: live.icon || '', appName: live.appName || '' };
+        }) };
+      };
+      win.__joinApply = function(state){
+        if (!state || !Array.isArray(state.list) || !state.list.length) return;
+        var wasDash = tabDash, wasPath = cur ? cur.path : '', wasActive = activeTab;
+        tabs = state.list.slice(0, 24).map(function(t){
+          var dash = /^(https?:\/\/|\/)/.test(String(t.dash || '')) ? String(t.dash) : '';
+          var id = parseInt(t.id, 10) || ++tabSeq;
+          if (id > tabSeq) tabSeq = id;
+          return { id: id, cur: { path: String(t.path || ''), name: String(t.name || 'Applications') },
+            backStack: [], fwdStack: [], dash: dash, icon: String(t.icon || ''),
+            appName: String(t.appName || ''), dashAway: !!dash, dashFwd: null };
+        });
+        activeTab = Math.max(0, Math.min(tabs.length - 1, parseInt(state.active, 10) || 0));
+        var a = tabs[activeTab];
+        cur = a.cur; backStack = []; fwdStack = [];
+        tabDash = a.dash; tabIcon = a.icon; tabAppName = a.appName;
+        dashAway = !!a.dash; dashFwd = null;
+        renderTabs(); syncNavButtons();
+        /* a title or icon settling must not reload the page
+           under everyone, only a real move does */
+        if (tabDash !== wasDash || cur.path !== wasPath || activeTab !== wasActive){ freshDash(); load(); }
+      };
       function switchTab(i, skipLoad){
         if (i === activeTab || !tabs[i]) { renderTabs(); return; }
         if (activeTab >= 0) tabs[activeTab] = tabState();
@@ -14233,7 +14264,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var modMin = win.querySelector('.aw-module .aw-min');
       if (modMin) modMin.addEventListener('click', function(){ setFull(false); });
       var inviteBtn = win.querySelector('.roms-invite');
-      if (inviteBtn) inviteBtn.addEventListener('click', function(){ var b = document.getElementById('joinServerBtn'); if (b) b.click(); });
+      if (inviteBtn) inviteBtn.addEventListener('click', function(){ if (window.__joinInvite) window.__joinInvite(win); });
       var miniMin = win.querySelector('.aw-mini-min');
       if (miniMin) miniMin.addEventListener('click', function(){ if (window.__minimizeToDock) window.__minimizeToDock(win); else win.classList.add('minimized'); });
       var miniClose = win.querySelector('.aw-mini-close');
@@ -16842,9 +16873,271 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   watch(document);
 })();
 </script>
+<script id="plotTwistJoin">
+/* Invite to Join: one high functioning window, shared. the invite
+   link carries an unguessable room code, everyone in the room gets
+   a coloured mouse bound inside the window, tabs included, and
+   cursors, clicks, scroll and the tab list travel over one
+   websocket. close and minimise are never reachable by a guest or
+   by a remote click. each person loads the same tabs on their own
+   machine, so logins and video positions are their own. in
+   PlotTwistOS remote clicks are real input from the main process,
+   so they land inside real sites. on the plain web a browser will
+   not let anyone synthesise a click into a cross origin frame, so
+   content clicks there only land in our own pages. */
+(function(){
+  if (document.documentElement.classList.contains('embed-xrOS')) return;
+  var ROOM = 'wss://totl-join.jessicaspiezio07.workers.dev/room/';
+  var ELECTRON = location.protocol === 'plot-twist:';
+  var BLOCKED = '.aw-x, .aw-module, .aw-mini-module, .roms-invite, .pt-join-pop, .pt-join-cursor';
+  var css = document.createElement('style');
+  css.textContent =
+    '.pt-join-cursor{position:absolute;z-index:2147483000;width:20px;height:24px;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));transition:left .05s linear,top .05s linear}' +
+    '.pt-join-pop{position:absolute;z-index:2147483001;top:54px;right:16px;width:300px;padding:14px;border-radius:14px;background:rgba(14,14,20,.96);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:12.5px;box-shadow:0 18px 50px rgba(0,0,0,.55)}' +
+    '.pt-join-pop input{width:100%;box-sizing:border-box;margin:9px 0;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#000;color:#fff;font-size:11px}' +
+    '.pt-join-pop button{padding:7px 12px;border-radius:8px;border:0;background:#8b5cf6;color:#fff;font:inherit;cursor:pointer}' +
+    '.pt-join-pop .pt-join-end{background:rgba(255,255,255,.12);margin-left:8px}' +
+    '.pt-join-note{color:rgba(255,255,255,.6);margin-top:9px;line-height:1.45}' +
+    '.pt-join-guest .aw-x,.pt-join-guest .aw-module,.pt-join-guest .aw-mini-module{pointer-events:none!important;opacity:.25!important}';
+  document.head.appendChild(css);
+
+  function clamp(v){ return Math.max(0, Math.min(1, v)); }
+  function code(){
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    return btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function rectOf(win){ return win.getBoundingClientRect(); }
+  function norm(win, x, y){
+    var r = rectOf(win);
+    return { x: clamp((x - r.left) / Math.max(1, r.width)), y: clamp((y - r.top) / Math.max(1, r.height)) };
+  }
+  function point(win, m){
+    var r = rectOf(win);
+    return { x: r.left + clamp(m.x) * r.width, y: r.top + clamp(m.y) * r.height, r: r };
+  }
+  function blockedAt(win, x, y){
+    var el = document.elementFromPoint(x, y);
+    return !el || !win.contains(el) || !!(el.closest && el.closest(BLOCKED));
+  }
+
+  function session(win, roomCode, host){
+    var s = { win: win, code: roomCode, host: host, cursors: {}, peers: {}, applying: 0, lastTabs: '', lastCursor: 0 };
+    win.__join = s;
+    if (!host) win.classList.add('pt-join-guest');
+    var ws = s.ws = new WebSocket(ROOM + roomCode + (host ? '?role=host' : ''));
+    function send(m){ if (ws.readyState === 1) ws.send(JSON.stringify(m)); }
+    s.send = send;
+
+    function sendTabs(force){
+      if (!win.__joinState || Date.now() - s.applying < 400) return;
+      var tabs = win.__joinState();
+      var sig = JSON.stringify(tabs);
+      if (!force && sig === s.lastTabs) return;
+      s.lastTabs = sig;
+      send({ t: 'tabs', tabs: tabs });
+    }
+    s.sendTabs = sendTabs;
+    var tabTimer = null;
+    win.__joinChanged = function(){
+      clearTimeout(tabTimer);
+      tabTimer = setTimeout(function(){ sendTabs(false); }, 160);
+    };
+
+    function cursor(id, color){
+      if (s.cursors[id]) return s.cursors[id];
+      var el = document.createElement('div');
+      el.className = 'pt-join-cursor';
+      el.innerHTML = '<svg viewBox="0 0 20 24" width="20" height="24"><path d="M3 1.5 17 12l-7.2 1.2L13 21l-3.4 1.4-3-7.5L3 19z" fill="' + (color || '#8b5cf6') + '" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+      win.appendChild(el);
+      s.cursors[id] = el;
+      return el;
+    }
+    function drop(id){
+      if (s.cursors[id]) s.cursors[id].remove();
+      delete s.cursors[id];
+      delete s.peers[id];
+      paintPop();
+    }
+
+    function remoteInput(m){
+      var p = point(win, m);
+      if (blockedAt(win, p.x, p.y)) return;
+      s.applying = Date.now();
+      if (m.zone === 'content'){
+        var frame = win.querySelector('.roms-dash');
+        if (!frame) return;
+        var fr = frame.getBoundingClientRect();
+        if (p.x < fr.left || p.x > fr.right || p.y < fr.top || p.y > fr.bottom) return;
+        if (ELECTRON){
+          fetch('/__join-input', { method: 'POST', headers: { 'content-type': 'application/json', 'x-plot-twist-join': '1' },
+            body: JSON.stringify({ kind: m.kind, x: Math.round(p.x), y: Math.round(p.y), dx: m.dx || 0, dy: m.dy || 0 }) }).catch(function(){});
+          return;
+        }
+        var doc = null;
+        try { doc = frame.contentDocument; } catch (e) {}
+        if (!doc) return; /* cross origin on the web: the browser forbids it, nothing faked */
+        if (m.kind === 'wheel'){ doc.defaultView.scrollBy(m.dx || 0, m.dy || 0); return; }
+        if (m.kind !== 'up') return;
+        var inner = doc.elementFromPoint(p.x - fr.left, p.y - fr.top);
+        if (inner) inner.dispatchEvent(new doc.defaultView.MouseEvent('click', { bubbles: true, cancelable: true, clientX: p.x - fr.left, clientY: p.y - fr.top }));
+        return;
+      }
+      if (m.kind !== 'click') return;
+      var el = document.elementFromPoint(p.x, p.y);
+      /* closing the last tab closes the window, so a remote
+         click never gets that one either */
+      if (el && el.closest && el.closest('.roms-tab-x') && win.querySelectorAll('.roms-tab').length < 2) return;
+      if (el && win.contains(el) && !(el.closest && el.closest(BLOCKED))){
+        el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y }));
+      }
+    }
+
+    ws.onmessage = function(e){
+      var m;
+      try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (m.t === 'hello'){
+        s.me = m.me;
+        (m.peers || []).forEach(function(p){ s.peers[p.id] = p; });
+        if (m.tabs && win.__joinApply){ s.applying = Date.now(); s.lastTabs = JSON.stringify(m.tabs); win.__joinApply(m.tabs); }
+        else if (host) sendTabs(true);
+        paintPop();
+      } else if (m.t === 'join'){ s.peers[m.peer.id] = m.peer; paintPop(); }
+      else if (m.t === 'leave') drop(m.id);
+      else if (m.t === 'cursor'){
+        if (m.gone){ if (s.cursors[m.id]) s.cursors[m.id].style.display = 'none'; return; }
+        var el = cursor(m.id, m.color);
+        el.style.display = '';
+        el.style.left = 'calc(' + (clamp(m.x) * 100) + '% - 3px)';
+        el.style.top = 'calc(' + (clamp(m.y) * 100) + '% - 2px)';
+      } else if (m.t === 'input') remoteInput(m);
+      else if (m.t === 'tabs' && win.__joinApply){
+        s.applying = Date.now();
+        s.lastTabs = JSON.stringify(m.tabs);
+        win.__joinApply(m.tabs);
+      }
+    };
+    ws.onclose = function(){ if (s.pop) s.pop.querySelector('.pt-join-note').textContent = 'connection closed'; };
+
+    /* our own mouse over the shell: tabs, bar, folders */
+    win.addEventListener('pointermove', function(e){
+      if (win.__join !== s || Date.now() - s.lastCursor < 33) return;
+      s.lastCursor = Date.now();
+      var n = norm(win, e.clientX, e.clientY);
+      send({ t: 'cursor', x: n.x, y: n.y });
+    });
+    win.addEventListener('pointerleave', function(){ if (win.__join === s) send({ t: 'cursor', x: 0, y: 0, gone: true }); });
+    win.addEventListener('click', function(e){
+      if (win.__join !== s || Date.now() - s.applying < 400) return;
+      if (e.target.closest && e.target.closest(BLOCKED)) return;
+      if (e.target.classList && e.target.classList.contains('roms-dash')) return;
+      var n = norm(win, e.clientX, e.clientY);
+      send({ t: 'input', kind: 'click', zone: 'shell', x: n.x, y: n.y });
+    }, true);
+
+    /* our mouse inside the page. PlotTwistOS preload reports every
+       inner page; on the web only our own pages can be listened to */
+    s.frameInput = function(d){
+      var frame = win.querySelector('.roms-dash');
+      if (!frame) return;
+      var fr = frame.getBoundingClientRect();
+      var x = fr.left + d.x * fr.width, y = fr.top + d.y * fr.height;
+      var n = norm(win, x, y);
+      if (d.kind === 'move'){
+        if (Date.now() - s.lastCursor < 33) return;
+        s.lastCursor = Date.now();
+        send({ t: 'cursor', x: n.x, y: n.y });
+      } else if (Date.now() - s.applying >= 400) {
+        send({ t: 'input', kind: d.kind, zone: 'content', x: n.x, y: n.y, dx: d.dx || 0, dy: d.dy || 0 });
+      }
+    };
+    var wired = new WeakSet();
+    s.poll = setInterval(function(){
+      if (win.__join !== s){ clearInterval(s.poll); return; }
+      if (ELECTRON) return;
+      var frame = win.querySelector('.roms-dash'), doc = null;
+      try { doc = frame && frame.contentDocument; } catch (e) {}
+      if (!doc || wired.has(doc)) return;
+      wired.add(doc);
+      [['pointermove', 'move'], ['pointerdown', 'down'], ['pointerup', 'up'], ['wheel', 'wheel']].forEach(function(pair){
+        doc.addEventListener(pair[0], function(e){
+          s.frameInput({ kind: pair[1], x: e.clientX / Math.max(1, doc.documentElement.clientWidth),
+            y: e.clientY / Math.max(1, doc.documentElement.clientHeight), dx: e.deltaX || 0, dy: e.deltaY || 0 });
+        }, { passive: true, capture: true });
+      });
+    }, 700);
+
+    function paintPop(){
+      if (!s.pop) return;
+      var n = Object.keys(s.peers).length + 1;
+      s.pop.querySelector('.pt-join-people').textContent = n === 1 ? 'just you so far' : n + ' people in this window';
+    }
+    s.paintPop = paintPop;
+    s.end = function(){
+      try { ws.close(); } catch (e) {}
+      Object.keys(s.cursors).forEach(function(id){ s.cursors[id].remove(); });
+      if (s.pop) s.pop.remove();
+      win.classList.remove('pt-join-guest');
+      win.__join = null;
+      win.__joinChanged = null;
+    };
+    return s;
+  }
+
+  function showPop(s){
+    if (s.pop){ s.pop.remove(); s.pop = null; return; }
+    var link = 'https://totl.us/xrOS/?join=' + s.code;
+    var pop = s.pop = document.createElement('div');
+    pop.className = 'pt-join-pop';
+    pop.innerHTML = '<div class="pt-join-people">just you so far</div>' +
+      '<input readonly value="' + link + '">' +
+      '<button type="button" class="pt-join-copy">Copy invite link</button>' +
+      '<button type="button" class="pt-join-end">' + (s.host ? 'End session' : 'Leave') + '</button>' +
+      '<div class="pt-join-note">anyone with this link joins this window with their own mouse. tabs are shared, close and minimise stay yours.</div>';
+    s.win.appendChild(pop);
+    pop.querySelector('.pt-join-copy').addEventListener('click', function(){
+      var input = pop.querySelector('input');
+      input.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(link).catch(function(){});
+      this.textContent = 'Copied';
+    });
+    pop.querySelector('.pt-join-end').addEventListener('click', function(){ s.end(); });
+    s.paintPop();
+  }
+
+  window.__joinInvite = function(win){
+    if (!win.__join) session(win, code(), true);
+    showPop(win.__join);
+  };
+
+  /* inner pages reporting their mouse, routed to the exact window
+     holding that frame */
+  window.addEventListener('message', function(e){
+    if (!e.data || !e.data.ptJoinInput) return;
+    document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(win){
+      var frame = win.querySelector('.roms-dash');
+      if (win.__join && frame && e.source === frame.contentWindow) win.__join.frameInput(e.data.ptJoinInput);
+    });
+  });
+
+  var joined = new URLSearchParams(location.search).get('join');
+  if (joined && /^[A-Za-z0-9_-]{16,64}$/.test(joined)){
+    var tries = 0;
+    var iv = setInterval(function(){
+      if (!window.openRomsWindow && ++tries < 80) return;
+      clearInterval(iv);
+      if (!window.openRomsWindow) return;
+      var inst = window.openRomsWindow();
+      if (!inst || !inst.el) return;
+      session(inst.el, joined, false);
+      setTimeout(function(){ if (inst.el.__setExplorerFull) inst.el.__setExplorerFull(true); }, 120);
+    }, 250);
+  }
+})();
+</script>
 </body>
 </html>
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1223 -->
+<!-- deploy retrigger 1119-1224 -->

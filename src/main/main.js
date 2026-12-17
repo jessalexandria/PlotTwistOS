@@ -113,6 +113,33 @@ function systemVolumeApi(request, u) {
   });
 }
 
+/* Invite to Join: a remote mouse in a shared high functioning
+   window becomes real input here, so it lands inside real sites
+   in the inner frame, which no page script could ever do. the
+   shell has already refused close, minimise and anything outside
+   the shared window; this end only takes the shell's own origin
+   with its header, clicks and scroll, inside the window */
+async function joinInputApi(request) {
+  const no = () => new Response('no', { status: 403 });
+  if (request.method !== 'POST' || request.headers.get('x-plot-twist-join') !== '1') return no();
+  let m;
+  try { m = JSON.parse(await request.text()); } catch (e) { return no(); }
+  if (!['down', 'up', 'wheel'].includes(m.kind)) return no();
+  const shell = electron.webContents.getAllWebContents().find(function (w) {
+    try { return !w.isDestroyed() && w.getURL().indexOf('plot-twist://totl/xrOS') === 0; } catch (e) { return false; }
+  });
+  if (!shell || !mainWindow || mainWindow.isDestroyed()) return no();
+  const size = mainWindow.getContentSize();
+  const x = Math.max(0, Math.min(size[0], Math.round(Number(m.x) || 0)));
+  const y = Math.max(0, Math.min(size[1], Math.round(Number(m.y) || 0)));
+  if (m.kind === 'wheel') {
+    shell.sendInputEvent({ type: 'mouseWheel', x, y, deltaX: -(Number(m.dx) || 0), deltaY: -(Number(m.dy) || 0), canScroll: true });
+  } else {
+    shell.sendInputEvent({ type: m.kind === 'down' ? 'mouseDown' : 'mouseUp', x, y, button: 'left', clickCount: 1 });
+  }
+  return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+}
+
 function registerLocalSite() {
   if (localSiteRegistered) return;
   localSiteRegistered = true;
@@ -125,6 +152,7 @@ function registerLocalSite() {
       const u = new URL(request.url);
       if (u.host === 'totl' && u.pathname.indexOf('/__library/') === 0) return libraryApi(request, u);
       if (u.host === 'totl' && u.pathname === '/__system-volume') return systemVolumeApi(request, u);
+      if (u.host === 'totl' && u.pathname === '/__join-input') return joinInputApi(request);
       return localSite(request);
     });
   } catch (e) {

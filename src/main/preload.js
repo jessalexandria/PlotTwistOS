@@ -438,3 +438,23 @@ function zincCod4MainWorld() {
     window.addEventListener('hashchange', report);
     setInterval(report, 800);
 })();
+
+/* Invite to Join: an inner page reports its own mouse to the
+   shell holding it, in fractions of itself, so everyone sharing
+   the window sees the cursor and the clicks. only the frame the
+   shell actually holds, never a site's own inner frames */
+(function(){
+    if (window === window.top || window.parent !== window.top) return;
+    [['pointermove', 'move'], ['pointerdown', 'down'], ['pointerup', 'up'], ['wheel', 'wheel']].forEach(function(pair){
+        document.addEventListener(pair[0], function(e){
+            try {
+                window.parent.postMessage({ ptJoinInput: {
+                    kind: pair[1],
+                    x: e.clientX / Math.max(1, document.documentElement.clientWidth),
+                    y: e.clientY / Math.max(1, document.documentElement.clientHeight),
+                    dx: e.deltaX || 0, dy: e.deltaY || 0
+                } }, '*');
+            } catch (err) {}
+        }, { passive: true, capture: true });
+    });
+})();
