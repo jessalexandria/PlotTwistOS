@@ -3,7 +3,10 @@
    link itself, that is the whole key, no accounts. the object
    only relays cursors, clicks and the tab list between the
    people in the room and remembers the last tab list so a
-   late joiner opens the same window. */
+   late joiner opens the same window. it also relays webrtc
+   signaling, addressed to one peer at a time: in PlotTwistOS
+   the host streams the window itself and guests watch that
+   instead of loading the tabs on their own machines. */
 
 const COLORS = ['#8b5cf6', '#38bdf8', '#f472b6', '#4ade80', '#fbbf24', '#fb7185', '#2dd4bf', '#a3e635'];
 const CODE = /^[A-Za-z0-9_-]{16,64}$/;
@@ -56,12 +59,26 @@ export class JoinRoom {
     }
   }
 
+  sendTo(id, msg) {
+    const text = JSON.stringify(msg);
+    for (const ws of this.state.getWebSockets()) {
+      const a = ws.deserializeAttachment();
+      if (!a || a.id !== id) continue;
+      try { ws.send(text); } catch (e) { /* gone, close will clean it up */ }
+      return;
+    }
+  }
+
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== 'string' || raw.length > 32768) return;
+    if (typeof raw !== 'string' || raw.length > 65536) return;
     let m;
     try { m = JSON.parse(raw); } catch (e) { return; }
     const me = ws.deserializeAttachment();
     if (!me || !m || typeof m.t !== 'string') return;
+    /* only webrtc signaling gets the bigger allowance, an sdp
+       offer is the one message that can need it. everything
+       else keeps the small cap */
+    if (m.t !== 'rtc' && raw.length > 32768) return;
     if (m.t === 'cursor') {
       this.broadcast(ws, { t: 'cursor', id: me.id, color: me.color, x: num(m.x), y: num(m.y), gone: !!m.gone });
     } else if (m.t === 'input') {
@@ -78,6 +95,16 @@ export class JoinRoom {
       if (!m.tabs || !Array.isArray(m.tabs.list) || m.tabs.list.length > 24) return;
       await this.state.storage.put('tabs', m.tabs);
       this.broadcast(ws, { t: 'tabs', id: me.id, tabs: m.tabs });
+    } else if (m.t === 'dock') {
+      this.broadcast(ws, { t: 'dock', min: !!m.min, front: !!m.front });
+    } else if (m.t === 'rtc') {
+      /* signaling goes to the one peer it names, never the
+         whole room, stamped with the sender's id so the
+         answer and the ice find their way back */
+      const kind = ['offer', 'answer', 'ice', 'bye'].includes(m.kind) ? m.kind : null;
+      if (!kind || typeof m.to !== 'string') return;
+      if (kind !== 'bye' && (m.data === undefined || m.data === null)) return;
+      this.sendTo(m.to, { t: 'rtc', from: me.id, kind, data: m.data === undefined ? null : m.data });
     }
   }
 

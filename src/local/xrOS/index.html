@@ -7535,7 +7535,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1235</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1236</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14103,9 +14103,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           if (window.shShowTitle) window.shShowTitle();
         }
         /* a title or icon settling must not reload the page
-           under everyone, only a real move does */
-        if (tabDash !== wasDash || cur.path !== wasPath || a.id !== wasId || (cur.path === '' && !tabFrames[a.id])) load();
+           under everyone, only a real move does. and while
+           the host's stream is live on this side the pages
+           are never loaded here at all, the stream is the
+           window */
+        if (!win.__joinStreaming && (tabDash !== wasDash || cur.path !== wasPath || a.id !== wasId || (cur.path === '' && !tabFrames[a.id]))) load();
       };
+      win.__joinKillFrames = function(){ killAllFrames(); };
       function switchTab(i, skipLoad){
         if (i === activeTab || !tabs[i]) { renderTabs(); return; }
         if (activeTab >= 0) tabs[activeTab] = tabState();
@@ -14122,7 +14126,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         segs.forEach(function(sg){ acc = acc ? acc + '/' + sg : sg; pushTitleText(sg, acc); });
         if (window.shSyncNav) window.shSyncNav();
         renderTabs();
-        if (!skipLoad) load();
+        if (!skipLoad && !win.__joinStreaming) load();
       }
       function addTab(skipLoad){
         tabs[activeTab] = tabState();
@@ -17082,12 +17086,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
    a coloured mouse bound inside the window, tabs included, and
    cursors, clicks, scroll and the tab list travel over one
    websocket. close and minimise are never reachable by a guest or
-   by a remote click. each person loads the same tabs on their own
-   machine, so logins and video positions are their own. in
-   PlotTwistOS remote clicks are real input from the main process,
-   so they land inside real sites. on the plain web a browser will
-   not let anyone synthesise a click into a cross origin frame, so
-   content clicks there only land in our own pages. */
+   by a remote click. in PlotTwistOS the host streams this window
+   itself over webrtc and guests watch that instead of loading
+   anything: they see exactly what the host sees, and their mouse
+   is forwarded to the host window, where in PlotTwistOS remote
+   clicks are real input from the main process, so they land
+   inside real sites. anywhere capture is unavailable each person
+   loads the same tabs on their own machine, so logins and video
+   positions are their own, and on the plain web a browser will
+   not let anyone synthesise a click into a cross origin frame,
+   so content clicks there only land in our own pages. */
 (function(){
   if (document.documentElement.classList.contains('embed-xrOS')) return;
   var ROOM = 'wss://totl-join.jessicaspiezio07.workers.dev/room/';
@@ -17101,7 +17109,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     '.pt-join-pop button{padding:7px 12px;border-radius:8px;border:0;background:#8b5cf6;color:#fff;font:inherit;cursor:pointer}' +
     '.pt-join-pop .pt-join-end{background:rgba(255,255,255,.12);margin-left:8px}' +
     '.pt-join-note{color:rgba(255,255,255,.6);margin-top:9px;line-height:1.45}' +
-    '.pt-join-guest .aw-x,.pt-join-guest .aw-module,.pt-join-guest .aw-mini-module{pointer-events:none!important;opacity:.25!important}';
+    '.pt-join-guest .aw-x,.pt-join-guest .aw-module,.pt-join-guest .aw-mini-module{pointer-events:none!important;opacity:.25!important}' +
+    '.pt-join-video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;background:#000;z-index:30;display:none}' +
+    '.pt-join-live .pt-join-video{display:block}';
   document.head.appendChild(css);
 
   function clamp(v){ return Math.max(0, Math.min(1, v)); }
@@ -17223,6 +17233,185 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       tabTimer = setTimeout(function(){ sendTabs(false); }, 160);
     };
 
+    /* host window streaming. the host captures its own app
+       window, crops the track to this window element, and one
+       peer connection per guest carries it. guests stop
+       loading the tabs locally and watch the stream; their
+       input keeps travelling as the same input messages and
+       lands on the host window, so the effect of a guest
+       click is what the stream shows everyone. if capture or
+       the crop is unavailable the room simply stays on tab
+       sync for that guest, nothing is said about it */
+    var RTC_CONF = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+    s.pcs = {};
+    s.streaming = false;
+    function closePeer(id){
+      var pc = s.pcs[id];
+      if (!pc) return;
+      delete s.pcs[id];
+      try { pc.close(); } catch (e) {}
+    }
+    function hostTrack(){
+      if (s.trackPromise) return s.trackPromise;
+      s.trackPromise = (async function(){
+        try {
+          if (!ELECTRON || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) return null;
+          if (!window.CropTarget) return null;
+          var stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          var track = stream.getVideoTracks()[0];
+          if (!track || typeof track.cropTo !== 'function'){
+            stream.getTracks().forEach(function(t){ t.stop(); });
+            return null;
+          }
+          await track.cropTo(await CropTarget.fromElement(win));
+          s.stream = stream;
+          track.addEventListener('ended', function(){
+            Object.keys(s.pcs).forEach(closePeer);
+            s.stream = null;
+            s.trackPromise = null;
+          });
+          return track;
+        } catch (e) { return null; }
+      })();
+      return s.trackPromise;
+    }
+    function startPeer(id){
+      if (!host || !id || s.pcs[id]) return;
+      hostTrack().then(function(track){
+        if (!track || win.__join !== s || s.pcs[id]) return;
+        var pc = new RTCPeerConnection(RTC_CONF);
+        s.pcs[id] = pc;
+        pc.addTrack(track, s.stream);
+        pc.onicecandidate = function(ev){
+          if (ev.candidate) send({ t: 'rtc', to: id, kind: 'ice', data: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+        };
+        pc.onconnectionstatechange = function(){
+          if (pc.connectionState === 'failed' || pc.connectionState === 'closed') closePeer(id);
+        };
+        pc.createOffer().then(function(offer){ return pc.setLocalDescription(offer); }).then(function(){
+          send({ t: 'rtc', to: id, kind: 'offer', data: pc.localDescription });
+        }).catch(function(){ closePeer(id); });
+      });
+    }
+    var video = null;
+    function ensureVideo(){
+      if (video) return video;
+      video = document.createElement('video');
+      video.className = 'pt-join-video';
+      video.autoplay = true;
+      video.playsInline = true;
+      video.muted = true;
+      var main = win.querySelector('.roms-main');
+      (main || win).appendChild(video);
+      wireVideo(video);
+      return video;
+    }
+    function streamLive(stream){
+      var v = ensureVideo();
+      v.srcObject = stream;
+      if (v.play) v.play().catch(function(){});
+      s.streaming = true;
+      win.__joinStreaming = true;
+      win.classList.add('pt-join-live');
+      /* nothing local stays loaded under the stream */
+      if (win.__joinKillFrames) win.__joinKillFrames();
+    }
+    function streamDead(){
+      if (s.gpc){ try { s.gpc.close(); } catch (e) {} s.gpc = null; }
+      s.iceQ = [];
+      if (!s.streaming) return;
+      s.streaming = false;
+      win.__joinStreaming = false;
+      win.classList.remove('pt-join-live');
+      if (video) video.srcObject = null;
+      /* back to loading the tabs on this machine: reapply
+         the last state the room sent so the frames return */
+      if (s.lastTabs && win.__joinApply){
+        try { s.applying = Date.now(); win.__joinApply(JSON.parse(s.lastTabs)); } catch (e) {}
+      }
+    }
+    function guestPeer(from){
+      if (s.gpc) return s.gpc;
+      var pc = new RTCPeerConnection(RTC_CONF);
+      s.gpc = pc;
+      s.gpcFrom = from;
+      pc.onicecandidate = function(ev){
+        if (ev.candidate) send({ t: 'rtc', to: from, kind: 'ice', data: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
+      };
+      pc.ontrack = function(ev){
+        streamLive(ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]));
+      };
+      pc.onconnectionstatechange = function(){
+        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') streamDead();
+      };
+      return pc;
+    }
+    function handleRtc(m){
+      if (!m || typeof m.from !== 'string') return;
+      if (host){
+        if (m.kind === 'bye'){ closePeer(m.from); return; }
+        var pc = s.pcs[m.from];
+        if (!pc) return;
+        if (m.kind === 'answer' && m.data) pc.setRemoteDescription(m.data).catch(function(){});
+        else if (m.kind === 'ice' && m.data) pc.addIceCandidate(m.data).catch(function(){});
+        return;
+      }
+      if (m.kind === 'offer' && m.data){
+        var g = guestPeer(m.from);
+        g.setRemoteDescription(m.data).then(function(){
+          (s.iceQ || []).forEach(function(c){ g.addIceCandidate(c).catch(function(){}); });
+          s.iceQ = [];
+          return g.createAnswer();
+        }).then(function(ans){ return g.setLocalDescription(ans); }).then(function(){
+          send({ t: 'rtc', to: m.from, kind: 'answer', data: g.localDescription });
+        }).catch(function(){ streamDead(); });
+      } else if (m.kind === 'ice' && m.data){
+        if (s.gpc && s.gpc.remoteDescription) s.gpc.addIceCandidate(m.data).catch(function(){});
+        else (s.iceQ = s.iceQ || []).push(m.data);
+      } else if (m.kind === 'bye'){
+        streamDead();
+      }
+    }
+    /* the guest's mouse over the stream. the video sits where
+       the tab frame sits, so its fractions map through the
+       same areas the shell listeners use, and what goes out
+       is the same content input the frame reporter sends */
+    function wireVideo(v){
+      function toNorm(e){
+        var r = v.getBoundingClientRect();
+        var a = areas(win), c = a.content;
+        return norm(win, c.left + clamp((e.clientX - r.left) / Math.max(1, r.width)) * c.width,
+          c.top + clamp((e.clientY - r.top) / Math.max(1, r.height)) * c.height);
+      }
+      v.addEventListener('pointermove', function(e){
+        if (win.__join !== s || !e.isTrusted) return;
+        var n = toNorm(e);
+        placeMouse(n.x, n.y);
+        sendCursor(n);
+      });
+      v.addEventListener('pointerdown', function(e){
+        if (win.__join !== s || !e.isTrusted || e.button !== 0) return;
+        if (v.setPointerCapture) try { v.setPointerCapture(e.pointerId); } catch (err) {}
+        s.contentDown = true;
+        var n = toNorm(e);
+        placeMouse(n.x, n.y);
+        send({ t: 'input', kind: 'down', zone: 'content', x: n.x, y: n.y, dx: 0, dy: 0 });
+      });
+      v.addEventListener('pointerup', function(e){
+        if (win.__join !== s || !e.isTrusted || e.button !== 0) return;
+        s.contentDown = false;
+        var n = toNorm(e);
+        placeMouse(n.x, n.y);
+        send({ t: 'input', kind: 'up', zone: 'content', x: n.x, y: n.y, dx: 0, dy: 0 });
+      });
+      v.addEventListener('wheel', function(e){
+        if (win.__join !== s || !e.isTrusted) return;
+        e.preventDefault();
+        var n = toNorm(e);
+        send({ t: 'input', kind: 'wheel', zone: 'content', x: n.x, y: n.y, dx: e.deltaX || 0, dy: e.deltaY || 0 });
+      }, { passive: false });
+    }
+
     /* one shared mouse for everyone. whoever moved or
        clicked last owns it, 1:1 at their position */
     var mouse = document.createElement('div');
@@ -17341,9 +17530,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         (m.peers || []).forEach(function(p){ s.peers[p.id] = p; });
         if (m.tabs && win.__joinApply){ s.applying = Date.now(); s.lastTabs = JSON.stringify(m.tabs); win.__joinApply(m.tabs); }
         else if (host) sendTabs(true);
+        if (host) (m.peers || []).forEach(function(p){ startPeer(p.id); });
         paintPop();
-      } else if (m.t === 'join'){ s.peers[m.peer.id] = m.peer; if (s.pop){ s.pop.remove(); s.pop = null; } paintPop(); }
-      else if (m.t === 'leave') drop(m.id);
+      } else if (m.t === 'join'){ s.peers[m.peer.id] = m.peer; if (s.pop){ s.pop.remove(); s.pop = null; } if (host) startPeer(m.peer.id); paintPop(); }
+      else if (m.t === 'leave'){ drop(m.id); if (host) closePeer(m.id); else if (s.gpcFrom === m.id) streamDead(); }
+      else if (m.t === 'rtc') handleRtc(m);
       else if (m.t === 'cursor'){ if (!m.gone) placeMouse(m.x, m.y); }
       else if (m.t === 'input'){ placeMouse(m.x, m.y); remoteInput(m); }
       else if (m.t === 'tabs' && win.__joinApply){
@@ -17372,6 +17563,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (win.__join !== s || !e.isTrusted) return;
       if (e.target.closest && e.target.closest(BLOCKED)) return;
       if (e.target.classList && e.target.classList.contains('roms-dash')) return;
+      /* a press on the stream already went out as content
+         down and up, it is not a shell click as well */
+      if (e.target.classList && e.target.classList.contains('pt-join-video')) return;
       var n = norm(win, e.clientX, e.clientY);
       placeMouse(n.x, n.y);
       send({ t: 'input', kind: 'click', zone: 'shell', x: n.x, y: n.y });
@@ -17463,6 +17657,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     s.paintPop = paintPop;
     s.end = function(){
       try { ws.close(); } catch (e) {}
+      Object.keys(s.pcs).forEach(closePeer);
+      if (s.gpc){ try { s.gpc.close(); } catch (e) {} s.gpc = null; }
+      if (s.stream){ s.stream.getTracks().forEach(function(t){ t.stop(); }); s.stream = null; }
+      s.trackPromise = null;
+      s.streaming = false;
+      win.__joinStreaming = false;
+      win.classList.remove('pt-join-live');
+      if (video){ video.remove(); video = null; }
       if (s.mouse) s.mouse.remove();
       if (s.pop) s.pop.remove();
       win.classList.remove('pt-join-guest');
@@ -17533,4 +17735,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1235 -->
+<!-- deploy retrigger 1119-1236 -->

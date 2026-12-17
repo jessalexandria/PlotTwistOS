@@ -273,6 +273,19 @@ async function createWindow () {
         else callback(false);
     });
 
+    // Invite to Join: when the shell asks to capture for the host
+    // stream there is no source picker, it gets this app's own
+    // window. the page crops that track down to the one shared
+    // window element, so guests never see the rest of the app
+    mainWindow.webContents.session.setDisplayMediaRequestHandler((request, callback) => {
+        electron.desktopCapturer.getSources({ types: ['window', 'screen'] }).then((sources) => {
+            const own = sources.find((src) => mainWindow && src.name === mainWindow.getTitle())
+                || sources.find((src) => src.name && src.name.indexOf('Plot Twist') !== -1)
+                || sources[0];
+            callback(own ? { video: own } : {});
+        }).catch(() => callback({}));
+    });
+
     // Open the DevTools.
     //mainWindow.webContents.openDevTools()
 
