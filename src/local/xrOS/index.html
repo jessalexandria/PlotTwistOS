@@ -3110,9 +3110,9 @@ body.os-shell #shellBg{ display:none; border:16px solid #000; box-sizing:border-
   -webkit-mask-image:radial-gradient(ellipse 66% 62% at 50% 47%, #000 58%, transparent 79%);
   mask-image:radial-gradient(ellipse 66% 62% at 50% 47%, #000 58%, transparent 79%); }
 /* the shell bar: profile, add, home, browser search, tiles */
-#shellBar{ display:none; position:absolute; left:0; right:0; bottom:0; height:100px; z-index:2147483001;
-  box-sizing:border-box; align-items:center; gap:8px; padding:20px 0 4px 20px;
-  background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('partyBar.png') center bottom / 100% 100px no-repeat;
+#shellBar{ display:none; position:absolute; left:0; right:0; bottom:0; height:84px; z-index:2147483001;
+  box-sizing:border-box; align-items:center; gap:8px; padding:12px 0 4px 20px;
+  background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('partyBar.png') center bottom / 100% 84px no-repeat;
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#e8e8ea;
   transition:transform .45s ease; }
 /* the dock is the bottom shadow itself: partyBar.png as its backdrop,
@@ -3120,6 +3120,13 @@ body.os-shell #shellBg{ display:none; border:16px solid #000; box-sizing:border-
    no sliding in or out and no bottom trigger. */
 
 body.os-shell #shellBar{ transform:translateY(0); }
+/* the dock is a bit shorter now and everything in it
+   shrinks with it, proportionally, from the bottom edge
+   it sits on. the scale property, so the slide transforms
+   the dock hides and shows with are untouched */
+body.os-shell #shAvatar, body.os-shell .sh-searchwrap, body.os-shell .sh-nav, body.os-shell #shJoinBar, body.os-shell #shWinIcons, body.os-shell #shPlusBtn, body.os-shell .sh-tray, body.os-shell #shSessBtn, body.os-shell .sh-datetime{ scale:.84; }
+body.os-shell #shAvatar, body.os-shell .sh-searchwrap, body.os-shell .sh-nav, body.os-shell #shJoinBar, body.os-shell #shWinIcons, body.os-shell #shPlusBtn{ transform-origin:bottom left; }
+body.os-shell .sh-tray, body.os-shell #shSessBtn, body.os-shell .sh-datetime{ transform-origin:bottom right; }
 /* the dock elements are siblings of the bar, not children: they
    ride one step above it so the bar's shadow backdrop never
    paints over them */
@@ -3298,8 +3305,8 @@ body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; point
 .sh-win-ic img{ width:100%; height:100%; object-fit:contain; border-radius:6px; display:block; }
 .sh-win-ic svg{ width:100%; height:100%; display:block; }
 .sh-win-ic{ position:relative; }
-.sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#55565e; opacity:0; transition:opacity .35s ease, background .35s ease; pointer-events:none; }
-.sh-win-ic.front .wi-dot{ background:#8b5cf6; }
+.sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#3a3b41; opacity:0; transition:opacity .35s ease, background .35s ease; pointer-events:none; }
+.sh-win-ic.front .wi-dot{ background:#a78bfa; }
 .sh-win-ic.active .wi-dot{ opacity:1; }
 .sh-win-ic.min{ opacity:.5; }
 .sh-win-ic.unf{ opacity:.55; }
@@ -3319,6 +3326,10 @@ body.rz-on{ user-select:none !important; -webkit-user-select:none !important; }
 .aw-rz-ne{ right:0; top:0; }
 .aw-rz-sw{ left:0; bottom:0; }
 .aw-rz-se{ right:0; bottom:0; }
+.aw-rz-n{ left:32px; right:32px; top:0; width:auto; height:10px; }
+.aw-rz-s{ left:32px; right:32px; bottom:0; width:auto; height:10px; }
+.aw-rz-e{ top:32px; bottom:32px; right:0; width:10px; height:auto; }
+.aw-rz-w{ top:32px; bottom:32px; left:0; width:10px; height:auto; }
 .appwin.full .aw-rz, #romsWindow.full .aw-rz, .roms-clone.full .aw-rz{ display:none; }
 body.os-shell.ps-minimized .sh-nav{ opacity:1; visibility:visible; }
 body.ps-avatars:not(.profile-done) .sh-nav{ display:none !important; }
@@ -3408,7 +3419,7 @@ body.os-shell.xros-full-open.dock-up #footerTriggerLine{ opacity:0 !important; }
 body.os-shell.ps-game:not(.ps-minimized) #psGameTrigger{ display:block; visibility:visible; opacity:1; position:fixed; left:0; width:100%; bottom:0; height:48px; z-index:2147483000 !important; pointer-events:auto; background:transparent; transition:opacity .3s ease; }
 body.os-shell.ps-game-mini:not(.ps-minimized):not(.win-full) #psGameTrigger{ display:block; opacity:0 !important; pointer-events:none !important; }
 /* the apps popup: totl.us/apps as a hover widget over the totl ring */
-#appsPop{ position:absolute; z-index:2147483647; left:20px; bottom:110px; width:288px; height:200px; will-change:opacity;
+#appsPop{ position:absolute; z-index:2147483647; left:20px; bottom:94px; width:288px; height:200px; will-change:opacity;
   border-radius:18px; overflow:hidden; background:#0b0b10; border:1px solid rgba(255,255,255,.14);
   box-shadow:none;
   opacity:0; visibility:hidden;
@@ -3767,7 +3778,7 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
 #romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:16px; top:16px; scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
-  transform:none; width:calc(100vw - 32px); height:calc(100vh - 116px);
+  transform:none; width:calc(100vw - 32px); height:calc(100vh - 92px);
   border-radius:24px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #1d1d20, #141416);
   border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
@@ -3858,7 +3869,8 @@ body.xros-fluid :is(#romsWindow, .roms-clone) .roms-head{ transition:margin-bott
    the inner window, and slides back up on full screen */
 #romsWindow, .roms-clone{ -webkit-user-select:none; user-select:none; }
 #romsWindow:not(.full), .roms-clone:not(.full){ cursor:grab; }
-#romsWindow:not(.full) .roms-dash, .roms-clone:not(.full) .roms-dash{ pointer-events:none; }
+/* minis are fully clickable now: the page inside takes
+   real pointer input, nothing drags the window around */
 body.win-resizing #romsWindow, body.win-resizing .roms-clone{ transition:none !important; }
 /* full screen beside the wallet it resizes exactly
    like xrOS: the whole window, tab bar and all, keeps
@@ -5254,7 +5266,7 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
   </div>
   <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
   <button class="aw-x" title="close">&times;</button>
-  <div class="aw-mini-module"><button class="aw-mini-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-mini-close" title="close">&#10005;</button></div>
+  <div class="aw-mini-module"><button class="aw-mini-min" title="maximize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-mini-close" title="close">&#10005;</button></div>
 </div>
 <script>
   /* the file explorer dashboard loads with the page, so the
@@ -7535,7 +7547,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1236</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1237</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14406,8 +14418,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!on && win.classList.contains('full')){
           if (!miniGeo){
             /* the default mini fills the desktop: 16px off the
-               top, left and right, bottom at the top of the dock */
-            miniGeo = { left: '16px', top: '16px', width: (innerWidth - 32) + 'px', height: (innerHeight - 116) + 'px' };
+               top, left and right, reaching a little way down
+               past the top of the dock */
+            miniGeo = { left: '16px', top: '16px', width: (innerWidth - 32) + 'px', height: (innerHeight - 92) + 'px' };
           }
           /* seated under the full class first, so left, top,
              width, height and scale all travel together on
@@ -14445,72 +14458,27 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var inviteBtn = win.querySelector('.roms-invite');
       if (inviteBtn) inviteBtn.addEventListener('click', function(){ if (window.__joinInvite) window.__joinInvite(win); });
       var miniMin = win.querySelector('.aw-mini-min');
-      if (miniMin) miniMin.addEventListener('click', function(){ if (window.__minimizeToDock) window.__minimizeToDock(win); else win.classList.add('minimized'); });
+      if (miniMin) miniMin.addEventListener('click', function(){ setFull(true); });
       var miniClose = win.querySelector('.aw-mini-close');
       if (miniClose) miniClose.addEventListener('click', closeRoms);
       document.addEventListener('keydown', function(e){
         if (e.key === 'Escape' && activeInst === inst && win.classList.contains('open') && !win.classList.contains('minimized')) closeRoms();
       });
-      /* a press on the mini is the window's, never the
-         thing under it: the click that trails the press
-         (the window is full screen by then) is swallowed
-         so it cannot also press a tab or a folder */
-      win.addEventListener('click', function(e){
-        if (!win.__miniPress) return;
-        if (e.target.closest && e.target.closest('.aw-x, .aw-mini-module')) return;
-        e.preventDefault();
-        e.stopPropagation();
-      }, true);
-      win.addEventListener('pointerdown', function(e){
-        if (e.button !== 0 || win.classList.contains('full') || win.classList.contains('minimized')) return;
-        if (e.target.closest && e.target.closest('.aw-x, .aw-rz, .aw-mini-module')) return;
-        win.__miniPress = true;
-        var r = win.getBoundingClientRect();
-        var dx = e.clientX - r.left, dy = e.clientY - r.top;
-        var moved = false;
-        function mv(ev){
-          if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 4) { moved = true; win.classList.add('dragging'); win.style.transform = 'none'; }
-          if (!moved) return;
-          window.__boundWindow(win, ev.clientX - dx, ev.clientY - dy, r);
-        }
-        function done(){
-          removeEventListener('pointermove', mv);
-          removeEventListener('pointerup', up);
-          removeEventListener('pointercancel', cancel);
-          win.classList.remove('dragging');
-          setTimeout(function(){ win.__miniPress = false; }, 350);
-        }
-        function up(){
-          done();
-          if (!moved) setFull(true);
-        }
-        function cancel(){ done(); }
-        addEventListener('pointermove', mv);
-        addEventListener('pointerup', up);
-        addEventListener('pointercancel', cancel);
-      });
+      /* no drag on the mini and no press-to-maximise: the
+         mini is a working window, maximising is the module
+         button's job now */
       return inst;
     }
     var templateInst = null;
     function placeSpawn(el){
-      var w = Math.min(680, innerWidth * 0.92);
-      var h = Math.min(500, innerHeight - innerWidth * 0.025 - 102);
-      var x = Math.max(16, Math.round((innerWidth - w) / 2));
-      var y = Math.max(16, Math.round((innerHeight - h) / 2));
-      function taken(px, py){
-        for (var i = 0; i < instances.length; i++){
-          var o = instances[i];
-          if (o.el === el || !o.el.classList.contains('open')) continue;
-          var r = o.el.getBoundingClientRect();
-          if (Math.abs(r.left - px) < 8 && Math.abs(r.top - py) < 8) return true;
-        }
-        return false;
-      }
-      var guard = 0;
-      while (taken(x, y) && guard++ < 12){ x += 28; y += 28; }
+      /* a mini opens at the default geometry: flush with
+         the left, top and right of the screen at 16px,
+         reaching a little way down past the top of the dock */
       el.style.transform = 'none';
-      el.style.left = Math.max(16, Math.min(x, Math.max(16, innerWidth - w - 16))) + 'px';
-      el.style.top = Math.max(16, Math.min(y, Math.max(16, innerHeight - h - 16))) + 'px';
+      el.style.left = '16px';
+      el.style.top = '16px';
+      el.style.width = (innerWidth - 32) + 'px';
+      el.style.height = (innerHeight - 92) + 'px';
     }
     function spawn(){
       var inst;
@@ -16030,17 +15998,30 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (ifr) ifr.style.pointerEvents = 'none';
         document.body.classList.add('rz-on');
         if (handle && handle.setPointerCapture) { try { handle.setPointerCapture(e.pointerId); } catch (err) {} }
-        document.body.style.cursor = ((cx === 'l') === (cy === 't')) ? 'nwse-resize' : 'nesw-resize';
+        document.body.style.cursor = corner.length === 1 ? ((corner === 'n' || corner === 's') ? 'ns-resize' : 'ew-resize') : (((cx === 'l') === (cy === 't')) ? 'nwse-resize' : 'nesw-resize');
         function mv(ev){
-          var nw = (cx === 'r') ? (R + (ev.clientX - startX)) - L : R - (L + (ev.clientX - startX));
-          var cap = (cx === 'r') ? innerWidth - 16 - L : R - 16;
-          cap = Math.min(cap, ((cy === 't') ? B - 16 : innerHeight - 16 - T) * aspect);
-          nw = Math.max(Math.min(240, cap), Math.min(cap, nw));
-          var nh = nw / aspect;
-          if (nh < 150 && 150 * aspect <= cap) { nh = 150; nw = nh * aspect; }
-          win.style.width = (nw / winScale) + 'px';
-          win.style.height = (nh / winScale) + 'px';
-          window.__boundWindow(win, (cx === 'r') ? L : R - nw, (cy === 'b') ? T : B - nh, { width: nw, height: nh });
+          if (corner.length === 1){
+            /* an edge moves on its own axis only, no aspect lock */
+            var nl = L, nt = T, nr = R, nb = B;
+            if (corner === 'e') nr = Math.max(L + 240, Math.min(innerWidth - 16, ev.clientX));
+            else if (corner === 'w') nl = Math.max(16, Math.min(R - 240, ev.clientX));
+            else if (corner === 's') nb = Math.max(T + 150, Math.min(innerHeight - 16, ev.clientY));
+            else nt = Math.max(16, Math.min(B - 150, ev.clientY));
+            win.style.width = ((nr - nl) / winScale) + 'px';
+            win.style.height = ((nb - nt) / winScale) + 'px';
+            window.__boundWindow(win, nl, nt, { width: nr - nl, height: nb - nt });
+            return;
+          }
+          /* corners are free too: both axes move on their
+             own, the window owes no proportions to anyone */
+          var nl2 = L, nt2 = T, nr2 = R, nb2 = B;
+          if (cx === 'r') nr2 = Math.max(L + 240, Math.min(innerWidth - 16, ev.clientX));
+          else nl2 = Math.max(16, Math.min(R - 240, ev.clientX));
+          if (cy === 'b') nb2 = Math.max(T + 150, Math.min(innerHeight - 16, ev.clientY));
+          else nt2 = Math.max(16, Math.min(B - 150, ev.clientY));
+          win.style.width = ((nr2 - nl2) / winScale) + 'px';
+          win.style.height = ((nb2 - nt2) / winScale) + 'px';
+          window.__boundWindow(win, nl2, nt2, { width: nr2 - nl2, height: nb2 - nt2 });
         }
         function up(){
           removeEventListener('pointermove', mv);
@@ -16055,7 +16036,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         addEventListener('pointerup', up);
         addEventListener('pointercancel', up);
       }
-      [['nw', 'nwse-resize'], ['ne', 'nesw-resize'], ['sw', 'nesw-resize'], ['se', 'nwse-resize']].forEach(function(cfg){
+      [['nw', 'nwse-resize'], ['ne', 'nesw-resize'], ['sw', 'nesw-resize'], ['se', 'nwse-resize'],
+       ['n', 'ns-resize'], ['s', 'ns-resize'], ['e', 'ew-resize'], ['w', 'ew-resize']].forEach(function(cfg){
         var h = document.createElement('div');
         h.className = 'aw-rz aw-rz-' + cfg[0];
         h.style.cursor = cfg[1];
@@ -17735,4 +17717,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1236 -->
+<!-- deploy retrigger 1119-1237 -->
