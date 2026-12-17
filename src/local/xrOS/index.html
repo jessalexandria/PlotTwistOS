@@ -7534,7 +7534,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1229</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1230</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16582,7 +16582,21 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           explorer: own, tabs: own && mw.__explorerTabs && mw.__explorerTabs.length ? mw.__explorerTabs : [{ icon: WIN_ICONS[key], title: APPS[key].t, active: true }],
           min: !!(mw && mw.classList.contains('minimized')),
           fn: function(btn){
-            if (window.__spawnExplorerTab) window.__spawnExplorerTab(APPS[key].u, APPS[key].t, WIN_ICONS[key], key);
+            /* already open somewhere: the pin toggles that
+               window like a normal dock icon, never a new one */
+            var w = mw || document.querySelector('[data-pin-key="' + key + '"].open');
+            if (!w){
+              if (window.__spawnExplorerTab) window.__spawnExplorerTab(APPS[key].u, APPS[key].t, WIN_ICONS[key], key);
+              return;
+            }
+            if (w.classList.contains('minimized')){
+              w.classList.remove('minimized'); raiseWin(w); dockGrow(w, btn); syncShellWinState();
+            } else if (wiFrontOf(w) !== w){
+              raiseWin(w);
+            } else {
+              dockShrink(w, btn, function(){ w.classList.add('minimized'); syncShellWinState(); });
+            }
+            refreshWinIcons();
           } });
       });
       document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(rw){
@@ -17459,4 +17473,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1229 -->
+<!-- deploy retrigger 1119-1230 -->
