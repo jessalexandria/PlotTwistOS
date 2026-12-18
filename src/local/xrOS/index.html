@@ -3779,8 +3779,8 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:16px; top:16px; scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
-  transform:none; width:calc(100vw - 32px); height:calc(100vh - 92px);
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:15vw; top:calc(50vh - 19.6875vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
+  transform:none; width:70vw; height:calc(70vw * 0.5625);
   border-radius:24px; overflow:hidden; flex-direction:column;
   border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
@@ -7740,7 +7740,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1243</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1244</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14812,10 +14812,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         if (!on && win.classList.contains('full')){
           if (!miniGeo){
-            /* the default mini fills the desktop: 16px off the
-               top, left and right, reaching a little way down
-               past the top of the dock */
-            miniGeo = { left: '16px', top: '16px', width: (innerWidth - 32) + 'px', height: (innerHeight - 92) + 'px' };
+            miniGeo = defaultWindowGeo();
           }
           /* seated under the full class first, so left, top,
              width, height and scale all travel together on
@@ -14916,15 +14913,31 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       return inst;
     }
     var templateInst = null;
+    /* the one default window geometry: 70% of the screen
+       width, height proportioned off the width at 16:9,
+       centred on the screen. if the proportioned height
+       would run into the dock it is capped and the width
+       is taken off the height instead, so the proportion
+       never breaks */
+    function defaultWindowGeo(){
+      var w = Math.round(innerWidth * 0.70);
+      var h = Math.round(w * 9 / 16);
+      var maxH = innerHeight - 132;
+      if (h > maxH){ h = maxH; w = Math.round(h * 16 / 9); }
+      return {
+        left: Math.round((innerWidth - w) / 2) + 'px',
+        top: Math.round((innerHeight - h) / 2) + 'px',
+        width: w + 'px',
+        height: h + 'px'
+      };
+    }
     function placeSpawn(el){
-      /* a mini opens at the default geometry: flush with
-         the left, top and right of the screen at 16px,
-         reaching a little way down past the top of the dock */
+      var g = defaultWindowGeo();
       el.style.transform = 'none';
-      el.style.left = '16px';
-      el.style.top = '16px';
-      el.style.width = (innerWidth - 32) + 'px';
-      el.style.height = (innerHeight - 92) + 'px';
+      el.style.left = g.left;
+      el.style.top = g.top;
+      el.style.width = g.width;
+      el.style.height = g.height;
     }
     function spawn(){
       var inst;
@@ -18402,4 +18415,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1243 -->
+<!-- deploy retrigger 1119-1244 -->
