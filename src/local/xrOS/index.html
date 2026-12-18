@@ -16,21 +16,11 @@
     if (new URLSearchParams(location.search).get('embed') === 'xrOS') document.documentElement.classList.add('embed-xrOS');
     if (new URLSearchParams(location.search).get('panel') === '1') document.documentElement.classList.add('embed-panel');
     if (/^[A-Za-z0-9_-]{16,64}$/.test(new URLSearchParams(location.search).get('join') || '')) document.documentElement.classList.add('pt-join-only');
-    /* Marcellus is Plot Twist only: the xrOS embed keeps its fonts */
-    if (!document.documentElement.classList.contains('embed-xrOS') && /^\/xrOS(?:\/|\/index\.html)?$/.test(location.pathname)) {
-      document.documentElement.classList.add('marcellus-plot-twist');
-      var marcellus = document.createElement('link');
-      marcellus.rel = 'stylesheet';
-      marcellus.href = 'https://fonts.googleapis.com/css2?family=Marcellus&display=swap';
-      document.head.appendChild(marcellus);
-    }
   } catch(e){}
 })();
 </script>
 <style>
   @font-face{ font-family:ModernWarfare; src:url(/ModernWarfare.ttf); }
-  html.marcellus-plot-twist *, html.marcellus-plot-twist *::before, html.marcellus-plot-twist *::after, html.marcellus-plot-twist *::placeholder{ font-family:Marcellus,Georgia,"Times New Roman",serif !important; }
-  html.marcellus-plot-twist #joinServerBtn, html.marcellus-plot-twist #shJoinBar{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif !important; }
   /* an invited user sees only the shared window, black around it */
   html.pt-join-only, html.pt-join-only body{ background:#000 !important; }
   html.pt-join-only body > :not(#romsWindow):not(.roms-clone){ display:none !important; }
@@ -7547,7 +7537,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1237</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1238</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17031,37 +17021,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     });
   }
 </script>
-<script id="marcellusPlotTwistFrames">
-(function(){
-  if (!document.documentElement.classList.contains('marcellus-plot-twist')) return;
-  var css = '@import url("https://fonts.googleapis.com/css2?family=Marcellus&display=swap"); *,*::before,*::after,*::placeholder{font-family:Marcellus,Georgia,"Times New Roman",serif !important;}';
-  var watched = new WeakSet();
-  function styleFrame(frame){
-    var doc;
-    try { doc = frame.contentDocument; } catch(e){ return; }
-    if (!doc || !doc.documentElement) return;
-    try {
-      if (doc.location.origin !== location.origin) return;
-      /* every xrOS surface stays untouched, lifestyle wallet included */
-      if (/^\/xrOS(?:\/|-old(?:\/|$))/.test(doc.location.pathname)) return;
-    } catch(e){ return; }
-    if (!doc.getElementById('marcellus-plot-twist-font')){
-      var style = doc.createElement('style');
-      style.id = 'marcellus-plot-twist-font';
-      style.textContent = css;
-      (doc.head || doc.documentElement).appendChild(style);
-    }
-    watch(doc);
-  }
-  function watch(doc){
-    if (watched.has(doc)) return;
-    watched.add(doc);
-    doc.addEventListener('load', function(e){ if (e.target && e.target.tagName === 'IFRAME') styleFrame(e.target); }, true);
-    Array.prototype.forEach.call(doc.querySelectorAll('iframe'), styleFrame);
-  }
-  watch(document);
-})();
-</script>
 <script id="plotTwistJoin">
 /* Invite to Join: one high functioning window, shared. the invite
    link carries an unguessable room code, everyone in the room gets
@@ -17717,4 +17676,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1237 -->
+<!-- deploy retrigger 1119-1238 -->
