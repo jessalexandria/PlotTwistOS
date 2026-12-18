@@ -4021,10 +4021,10 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
 .sh-nav{ position:absolute; left:72px; bottom:22px; z-index:9600; display:none; align-items:center; gap:2px;
   transition:opacity .4s ease, visibility .4s, transform .45s ease; }
 body.os-shell .sh-nav{ display:flex; }
-/* a new explorer window opens big but not full screen:
-   about 70% of the width, centred, its foot on the top
-   of the dock */
-#romsWindow, .roms-clone{ left:15vw; width:70vw; height:calc(100vh - 112px); }
+/* a new explorer window's default geometry lives in
+   the base #romsWindow rule above: 16px off the top,
+   left and right, reaching a little way down past
+   the top of the dock */
 /* a window entering full screen is one large window:
    no top tab bar at all */
 #romsWindow.full .roms-head, .roms-clone.full .roms-head{ display:none; }
@@ -4075,6 +4075,11 @@ body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-minibar
 body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bottom:0;
   border-bottom:0; overflow:hidden; pointer-events:none; }
 .aw-minibar .aw-bar-btns{ margin-left:auto; display:flex; align-items:center; gap:2px; flex:none; }
+/* in the mini the bar's right group sits a little
+   further off the window's right edge; in full the
+   bar runs to the edge as it did */
+#romsWindow:not(.full) .aw-minibar, .roms-clone:not(.full) .aw-minibar,
+.appwin:not(.full) .aw-minibar{ padding-right:9px; }
 .aw-minibar button{ height:20px; min-width:22px; padding:0 3px; border:0; border-radius:5px; background:transparent;
   color:#fff; font-size:11px; line-height:1; cursor:pointer; display:grid; place-items:center; }
 .aw-minibar button svg{ width:13px; height:13px; display:block; }
@@ -4096,32 +4101,55 @@ body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bot
    real tabs, title beside the favicon, a speaker
    while the tab's page plays audio and an x on hover */
 .aw-bar-tabs{ display:flex; align-items:center; gap:2px; min-width:0; overflow:hidden; }
-.aw-bar-tab{ display:flex; align-items:center; justify-content:center; gap:5px; height:22px; width:24px; flex:none;
+.aw-bar-tab{ display:flex; align-items:center; justify-content:center; gap:0; height:22px; width:auto; flex:0 0 24px;
   padding:0; border:0; border-radius:6px; background:transparent; color:rgba(255,255,255,.75);
-  cursor:pointer; font:inherit; min-width:0;
-  transition:opacity .2s ease, flex-grow .28s ease, flex-basis .28s ease, padding .28s ease, background .15s ease, color .15s ease; }
+  cursor:pointer; font:inherit; min-width:0; position:relative;
+  transition:flex-basis .6s ease, padding .6s ease, gap .6s ease, opacity .2s ease, background .15s ease, color .15s ease; }
 .aw-bar-tab img{ width:14px; height:14px; object-fit:contain; flex:none; pointer-events:none; display:block; }
-.aw-bar-tab.on{ background:rgba(255,255,255,.13); color:#fff; }
-.aw-bar-tab-label, .aw-bar-tab-audio, .aw-bar-tab-x{ display:none; }
+.aw-bar-tab.on{ color:#fff; }
+/* no highlight box around the mini's tab icons, not on
+   hover and not on the active one: the active tab is
+   marked by a small violet line under its icon, in
+   the shell's accent violet, and that is all */
+#romsWindow:not(.full) .aw-bar-tab:hover, .roms-clone:not(.full) .aw-bar-tab:hover{ background:transparent; }
+#romsWindow:not(.full) .aw-bar-tab.on::after, .roms-clone:not(.full) .aw-bar-tab.on::after{ content:''; position:absolute;
+  left:50%; bottom:0; width:10px; height:3px; border-radius:2px; background:#a78bfa;
+  transform:translateX(-50%); pointer-events:none; }
+/* the label is always in the tab, collapsed away in
+   the mini: when the window maximises it opens out
+   beside the favicon on the same element, in the
+   same .6s ease as the window itself, and folds
+   back the same way on the way down */
+.aw-bar-tab-label{ display:block; flex:0 1 auto; min-width:0; max-width:0; opacity:0; overflow:hidden;
+  white-space:nowrap; text-overflow:ellipsis; font-size:12.5px; text-align:left;
+  transition:max-width .6s ease, opacity .6s ease; }
+.aw-bar-tab-audio, .aw-bar-tab-x{ display:none; }
 .aw-bar-add{ flex:none; width:20px; min-width:20px; height:20px; font-size:14px; font-weight:300; }
 .aw-bar-appic{ display:grid; place-items:center; width:24px; height:22px; flex:none; }
 .aw-bar-appic img{ width:14px; height:14px; object-fit:contain; display:block; }
-/* in full the bar's tabs fill the strip like the old
-   full tab bar did: favicon left, title beside it,
-   growing to a wider cap and shrinking only when
-   the strip runs out of room */
-#romsWindow.full .aw-bar-tabs, .roms-clone.full .aw-bar-tabs{ flex:1 1 auto; }
-#romsWindow.full .aw-bar-tab, .roms-clone.full .aw-bar-tab{ flex:1 1 0; width:auto; min-width:120px; max-width:240px; padding:0 8px 0 7px; justify-content:flex-start; }
+/* in full the bar's tabs are the old head tabs, sized
+   the way they were: the strip is as wide as its tabs
+   at 152px each and gives ground when the bar runs
+   out of room, each tab starts at that 152 and
+   shrinks with the strip, favicon left and title
+   beside it on one line inside the tab. because the
+   strip hugs its tabs, the plus sits immediately
+   right of the last tab, like the old bar */
+#romsWindow.full .aw-bar-tabs, .roms-clone.full .aw-bar-tabs{ flex:0 1 auto; width:calc(var(--tabn, 1) * 152px); }
+#romsWindow.full .aw-bar-tab, .roms-clone.full .aw-bar-tab{ flex:0 1 152px; width:auto; min-width:0; max-width:none;
+  padding:0 4px 0 12px; gap:7px; justify-content:flex-start; overflow:hidden;
+  border-radius:8px 8px 0 0; font-size:12.5px; color:rgba(255,255,255,.65); }
 /* a bar tab opens and closes the way the old head
    tabs did: it grows in from nothing and shrinks
    away to nothing while the rest travel with it */
 #romsWindow .aw-bar-tab.tab-enter, .roms-clone .aw-bar-tab.tab-enter,
-#romsWindow .aw-bar-tab.tab-closing, .roms-clone .aw-bar-tab.tab-closing{ opacity:0; pointer-events:none; }
+#romsWindow .aw-bar-tab.tab-closing, .roms-clone .aw-bar-tab.tab-closing{ opacity:0; pointer-events:none;
+  transition:flex-basis .28s ease, opacity .2s ease, padding .28s ease; }
 #romsWindow.full .aw-bar-tab.tab-enter, .roms-clone.full .aw-bar-tab.tab-enter,
 #romsWindow.full .aw-bar-tab.tab-closing, .roms-clone.full .aw-bar-tab.tab-closing{ flex-grow:0 !important; flex-basis:0 !important; min-width:0 !important; padding-left:0 !important; padding-right:0 !important; }
-#romsWindow.full .aw-bar-tab:hover, .roms-clone.full .aw-bar-tab:hover{ background:rgba(255,255,255,.1); }
-#romsWindow.full .aw-bar-tab.on, .roms-clone.full .aw-bar-tab.on{ background:rgba(255,255,255,.16); }
-#romsWindow.full .aw-bar-tab-label, .roms-clone.full .aw-bar-tab-label{ display:block; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#romsWindow.full .aw-bar-tab:hover, .roms-clone.full .aw-bar-tab:hover{ background:rgba(255,255,255,.07); }
+#romsWindow.full .aw-bar-tab.on, .roms-clone.full .aw-bar-tab.on{ background:#202020; color:#fff; }
+#romsWindow.full .aw-bar-tab-label, .roms-clone.full .aw-bar-tab-label{ flex:1 1 auto; max-width:220px; opacity:1; }
 #romsWindow.full .aw-bar-tab-audio, .roms-clone.full .aw-bar-tab-audio{ width:13px; height:13px; place-items:center; color:rgba(255,255,255,.85); flex:none; }
 #romsWindow.full .aw-bar-tab-audio.on, .roms-clone.full .aw-bar-tab-audio.on{ display:grid; }
 #romsWindow.full .aw-bar-tab-audio svg, .roms-clone.full .aw-bar-tab-audio svg{ width:13px; height:13px; display:block; }
@@ -7712,7 +7740,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1242</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1243</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13934,19 +13962,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var activeInst = null;
     var seq = 0;
     var pendingTab = null;
-    /* a new window opens big but not full screen: about
-       70% of the width, centred, its foot resting on the
-       top of the dock */
-    function defaultMiniGeo(){
-      var w = Math.round(innerWidth * .7);
-      /* screen proportions, like it used to have: the
-         height is the width at 16:9, capped so the foot
-         never passes the top of the dock */
-      var cap = Math.max(200, (window.__dockBottom ? window.__dockBottom() : innerHeight - 96) - 16);
-      var h = Math.min(Math.round(w * 9 / 16), cap);
-      return { left: Math.round((innerWidth - w) / 2) + 'px', top: '16px',
-        width: w + 'px', height: h + 'px' };
-    }
     function wireExplorer(win, key){
       win.dataset.wiKey = key;
       /* no sidebar toggle any more: the sidebar stays hidden */
@@ -14375,6 +14390,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var barAddBtn = win.querySelector('.aw-bar-add');
       function renderBarTabs(){
         if (!barTabsEl) return;
+        barTabsEl.style.setProperty('--tabn', tabs.length);
         var have = {};
         barTabsEl.querySelectorAll('.aw-bar-tab:not(.tab-closing)').forEach(function(t){ have[t.dataset.tabId] = t; });
         var nodes = [];
@@ -14796,9 +14812,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         if (!on && win.classList.contains('full')){
           if (!miniGeo){
-            /* the default mini: big but not full screen,
-               about 70% of the width, centred */
-            miniGeo = defaultMiniGeo();
+            /* the default mini fills the desktop: 16px off the
+               top, left and right, reaching a little way down
+               past the top of the dock */
+            miniGeo = { left: '16px', top: '16px', width: (innerWidth - 32) + 'px', height: (innerHeight - 92) + 'px' };
           }
           /* seated under the full class first, so left, top,
              width, height and scale all travel together on
@@ -14900,15 +14917,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     var templateInst = null;
     function placeSpawn(el){
-      /* a mini opens at the default geometry: big but
-         not full screen, about 70% of the width, centred
-         on the screen, its foot on the top of the dock */
-      var g = defaultMiniGeo();
+      /* a mini opens at the default geometry: flush with
+         the left, top and right of the screen at 16px,
+         reaching a little way down past the top of the dock */
       el.style.transform = 'none';
-      el.style.left = g.left;
-      el.style.top = g.top;
-      el.style.width = g.width;
-      el.style.height = g.height;
+      el.style.left = '16px';
+      el.style.top = '16px';
+      el.style.width = (innerWidth - 32) + 'px';
+      el.style.height = (innerHeight - 92) + 'px';
     }
     function spawn(){
       var inst;
@@ -16495,16 +16511,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win = document.createElement('div');
         win.className = 'appwin';
         win.id = id;
-        /* windows open big but not full screen: about
-           70% of the width, centred, never reaching
-           behind the dock */
-        var w = Math.round(innerWidth * .7);
-        var dbCap = Math.max(200, (window.__dockBottom ? window.__dockBottom() : innerHeight - 96) - 16);
-        var wh = Math.min(Math.round(w * 9 / 16), dbCap);
+        var w, wh;
+        if (key === 'social' || key === 'mediacenter' || key === 'game' || key === 'youtube'){
+          w = Math.min(620, Math.round(innerWidth * 0.92));
+          wh = Math.round(w / 1.58);
+        } else {
+          w = Math.max(400, Math.min(520, Math.round(innerWidth * 0.3)));
+          wh = Math.round(w / 1.58);
+        }
         win.style.width = w + 'px';
         win.style.height = wh + 'px';
         win.style.left = Math.round((innerWidth - w) / 2) + 'px';
-        win.style.top = Math.max(16, Math.min(Math.round((innerHeight - wh) / 2), (window.__dockBottom ? window.__dockBottom() : innerHeight - 96) - wh)) + 'px';
+        win.style.top = Math.max(16, Math.round((innerHeight - wh) / 2)) + 'px';
         win.classList.add('has-bar');
         win.innerHTML = '<div class="aw-minibar"><div class="aw-bar-tabs"><span class="aw-bar-appic"><img alt=""></span></div><div class="aw-bar-btns"><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>' +
           '<iframe title="app" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
@@ -18384,4 +18402,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1242 -->
+<!-- deploy retrigger 1119-1243 -->
