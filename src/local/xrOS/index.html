@@ -3294,10 +3294,10 @@ body.os-shell.xros-full-open .sh-nav{ opacity:0; visibility:hidden; pointer-even
 .sh-searchwrap #shRefreshBtn, .sh-searchwrap #shRefreshBtn:hover, .sh-searchwrap #shRefreshBtn:disabled{ color:#fff; opacity:.22 !important; }
 .sh-spacer{ flex:1; }
 .roms-nav{ display:flex; align-items:center; gap:2px; }
-#romsWindow .roms-head, .roms-clone .roms-head{ display:flex; align-items:center; position:relative; padding:10px 14px 8px 12px; }
+#romsWindow .roms-head, .roms-clone .roms-head{ display:flex; align-items:center; position:relative; z-index:1; padding:10px 14px 8px 12px; }
 #romsWindow .sh-nav-btn, .roms-clone .sh-nav-btn{ width:36px; height:24px; margin-left:0; display:grid; place-items:center; background:none; border:0; color:#fff; cursor:pointer; padding:0; }
 #romsWindow .sh-nav-btn svg, .roms-clone .sh-nav-btn svg{ width:24px; height:24px; }
-#shWinIcons{ position:absolute; left:426px; bottom:22px; z-index:2147483002; display:flex; align-items:center; gap:8px; }
+#shWinIcons{ position:absolute; left:440px; bottom:22px; z-index:2147483002; display:flex; align-items:center; gap:8px; }
 /* the plus sits right of the search bar and slides right as
    window icons join the dock, always ending up on their right */
 #shPlusBtn{ position:absolute; left:421px; bottom:24px; z-index:2147483002; width:36px; height:36px; border-radius:0; border:0; background:none; color:#fff; font-size:21px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
@@ -3782,9 +3782,19 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
 #romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:16px; top:16px; scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
   transform:none; width:calc(100vw - 32px); height:calc(100vh - 92px);
   border-radius:24px; overflow:hidden; flex-direction:column;
-  background:linear-gradient(160deg, #1d1d20, #141416);
   border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
+/* the window's gradient no longer paints the whole
+   box: it starts below the top bar, so the bar's
+   translucent black composites over the desktop
+   behind the window instead of over the window's
+   own opaque paint, which is what made it read as
+   solid. the layer tracks the bar as it folds away */
+#romsWindow::before, .roms-clone::before{ content:''; position:absolute; left:0; right:0; top:32px; bottom:0;
+  background:linear-gradient(160deg, #1d1d20, #141416); z-index:0; pointer-events:none; transition:top .6s ease; }
+body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #romsWindow::before,
+body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .roms-clone::before,
+body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before{ top:0; }
 #romsWindow.open, .roms-clone.open{ display:flex; }
 /* while the xrOS home window is up the explorer stays open where it
    sits on the desktop, just hidden behind it; it comes back as it
@@ -3803,7 +3813,7 @@ body.xros-fluid :is(#romsWindow, .roms-clone) .roms-head{ transition:margin-bott
 #romsWindow.dragging, .roms-clone.dragging{ transition:none; }
 .roms-head{ height:40px; flex:none; display:flex; align-items:center; gap:10px;
   padding:0 12px 0 8px; cursor:grab; user-select:none; }
-.roms-body{ flex:1; min-height:0; display:flex; }
+.roms-body{ flex:1; min-height:0; display:flex; position:relative; z-index:1; }
 .roms-side{ width:140px; flex:none; padding:12px 10px; overflow:hidden; transition:width .32s ease, padding .32s ease, opacity .25s ease; }
 .roms-side > *{ width:120px; }
 .side-off .roms-side{ width:0; padding-left:0; padding-right:0; opacity:0; }
@@ -4031,12 +4041,26 @@ body.os-shell .sh-nav{ display:flex; }
    their normal radius at the bottom */
 .aw-minibar{ display:none; }
 #romsWindow .aw-minibar, .roms-clone .aw-minibar,
-.appwin .aw-minibar{ display:flex; align-items:center; height:26px; flex:none;
+.appwin .aw-minibar{ display:flex; align-items:center; height:32px; flex:none;
   padding:0 3px 0 6px; position:relative; z-index:6; cursor:grab;
   background:rgba(0,0,0,.55); border-bottom:1px solid rgba(255,255,255,.07);
   backdrop-filter:blur(14px) saturate(1.3); -webkit-backdrop-filter:blur(14px) saturate(1.3);
   transition:height .6s ease, opacity .6s ease, padding .6s ease, background .3s ease; }
 .aw-minibar:active{ cursor:grabbing; }
+/* app and content windows with a bar get the same
+   treatment as the explorer: the window's black
+   starts below the bar, painted by a layer, so the
+   bar is translucent over the desktop. windows
+   without a bar (games, the music widget) keep
+   their full paint: the music bar is hidden, so
+   its layer starts at the very top */
+.appwin.has-bar{ background:transparent; }
+.appwin.has-bar::before{ content:''; position:absolute; left:0; right:0; top:32px; bottom:0;
+  background:#000; z-index:0; pointer-events:none; transition:top .6s ease; }
+.appwin.has-bar > iframe, .appwin.has-bar > .cw-body{ position:relative; z-index:1; }
+.appwin.musicwin.has-bar::before{ top:0; }
+body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .appwin.has-bar::before,
+body.xros-full-open .appwin.has-bar::before{ top:0; }
 /* full screen keeps the bar, turned straight black, and
    the old floating module stands down: the bar carries
    the buttons now */
@@ -4051,9 +4075,9 @@ body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-minibar
 body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bottom:0;
   border-bottom:0; overflow:hidden; pointer-events:none; }
 .aw-minibar .aw-bar-btns{ margin-left:auto; display:flex; align-items:center; gap:2px; flex:none; }
-.aw-minibar button{ height:18px; min-width:22px; padding:0 3px; border:0; border-radius:5px; background:transparent;
+.aw-minibar button{ height:20px; min-width:22px; padding:0 3px; border:0; border-radius:5px; background:transparent;
   color:#fff; font-size:11px; line-height:1; cursor:pointer; display:grid; place-items:center; }
-.aw-minibar button svg{ width:12px; height:12px; display:block; }
+.aw-minibar button svg{ width:13px; height:13px; display:block; }
 .aw-minibar button:hover{ background:rgba(255,255,255,.14); }
 .aw-minibar .aw-bar-invite{ display:flex; align-items:center; gap:4px; width:auto; padding:0 6px;
   color:rgba(255,255,255,.82); font:inherit; font-size:10.5px; font-weight:500; white-space:nowrap; }
@@ -4072,16 +4096,29 @@ body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bot
    real tabs, title beside the favicon, a speaker
    while the tab's page plays audio and an x on hover */
 .aw-bar-tabs{ display:flex; align-items:center; gap:2px; min-width:0; overflow:hidden; }
-.aw-bar-tab{ display:flex; align-items:center; justify-content:center; gap:5px; height:20px; width:24px; flex:none;
+.aw-bar-tab{ display:flex; align-items:center; justify-content:center; gap:5px; height:22px; width:24px; flex:none;
   padding:0; border:0; border-radius:6px; background:transparent; color:rgba(255,255,255,.75);
-  cursor:pointer; font:inherit; min-width:0; }
+  cursor:pointer; font:inherit; min-width:0;
+  transition:opacity .2s ease, flex-grow .28s ease, flex-basis .28s ease, padding .28s ease, background .15s ease, color .15s ease; }
 .aw-bar-tab img{ width:14px; height:14px; object-fit:contain; flex:none; pointer-events:none; display:block; }
 .aw-bar-tab.on{ background:rgba(255,255,255,.13); color:#fff; }
 .aw-bar-tab-label, .aw-bar-tab-audio, .aw-bar-tab-x{ display:none; }
-.aw-bar-add{ flex:none; width:20px; min-width:20px; height:18px; font-size:14px; font-weight:300; }
-.aw-bar-appic{ display:grid; place-items:center; width:24px; height:20px; flex:none; }
+.aw-bar-add{ flex:none; width:20px; min-width:20px; height:20px; font-size:14px; font-weight:300; }
+.aw-bar-appic{ display:grid; place-items:center; width:24px; height:22px; flex:none; }
 .aw-bar-appic img{ width:14px; height:14px; object-fit:contain; display:block; }
-#romsWindow.full .aw-bar-tab, .roms-clone.full .aw-bar-tab{ width:auto; max-width:172px; padding:0 7px 0 6px; justify-content:flex-start; }
+/* in full the bar's tabs fill the strip like the old
+   full tab bar did: favicon left, title beside it,
+   growing to a wider cap and shrinking only when
+   the strip runs out of room */
+#romsWindow.full .aw-bar-tabs, .roms-clone.full .aw-bar-tabs{ flex:1 1 auto; }
+#romsWindow.full .aw-bar-tab, .roms-clone.full .aw-bar-tab{ flex:1 1 0; width:auto; min-width:120px; max-width:240px; padding:0 8px 0 7px; justify-content:flex-start; }
+/* a bar tab opens and closes the way the old head
+   tabs did: it grows in from nothing and shrinks
+   away to nothing while the rest travel with it */
+#romsWindow .aw-bar-tab.tab-enter, .roms-clone .aw-bar-tab.tab-enter,
+#romsWindow .aw-bar-tab.tab-closing, .roms-clone .aw-bar-tab.tab-closing{ opacity:0; pointer-events:none; }
+#romsWindow.full .aw-bar-tab.tab-enter, .roms-clone.full .aw-bar-tab.tab-enter,
+#romsWindow.full .aw-bar-tab.tab-closing, .roms-clone.full .aw-bar-tab.tab-closing{ flex-grow:0 !important; flex-basis:0 !important; min-width:0 !important; padding-left:0 !important; padding-right:0 !important; }
 #romsWindow.full .aw-bar-tab:hover, .roms-clone.full .aw-bar-tab:hover{ background:rgba(255,255,255,.1); }
 #romsWindow.full .aw-bar-tab.on, .roms-clone.full .aw-bar-tab.on{ background:rgba(255,255,255,.16); }
 #romsWindow.full .aw-bar-tab-label, .roms-clone.full .aw-bar-tab-label{ display:block; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -5351,7 +5388,7 @@ body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bot
   <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
   <div id="shWinIcons"></div>
   <div id="wiTabTip"><img alt=""><span></span></div>
-  <div id="wiCtxMenu"><button type="button">Close Window</button></div>
+  <div id="wiCtxMenu"><button type="button" id="wiCtxTabBtn" style="display:none">Close Tab</button><button type="button" id="wiCtxWinBtn">Close Window</button></div>
   <button id="shPlusBtn" type="button" title="open file explorer"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
   <button id="shJoinBar">Join Server</button>
   <div id="shellDeskIcons"></div>
@@ -5386,7 +5423,7 @@ body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bot
 <div id="footerTrigger"><div id="footerTriggerLine"></div></div>
 
 <div id="romsWindow">
-  <div class="aw-minibar"><div class="aw-bar-tabs"></div><button class="aw-bar-add" type="button" title="new tab">+</button><div class="aw-bar-btns"><button class="aw-bar-invite" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2"/><path d="M12 17v3.5"/><path d="M8 20.5h8"/><g transform="translate(6.2 4.6) scale(.48)" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg>Invite to Join</button><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>
+  <div class="aw-minibar"><div class="aw-bar-tabs"></div><button class="aw-bar-add" type="button" title="new tab">+</button><div class="aw-bar-btns"><button class="aw-bar-invite" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2"/><path d="M12 17v3.5"/><path d="M8 20.5h8"/><g transform="translate(6.2 4.6) scale(.48)" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg>Invite to Join</button><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>
   <div class="roms-head" id="romsHead">
     <div class="roms-nav"><button class="sh-nav-btn roms-back" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button class="sh-nav-btn roms-fwd" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
 
@@ -7675,7 +7712,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1241</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1242</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13758,27 +13795,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     return Math.round(top);
   };
-  /* a new window that would land exactly on an open
-     window's spot steps down and right instead, a small
-     cascade, clamped to the room: 16px margins and the
-     dock floor, never past either */
-  window.__cascadeSpot = function(w, h, left, top, self){
-    function clash(l, t){
-      var els = document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open');
-      for (var i = 0; i < els.length; i++){
-        var o = els[i];
-        if (o === self) continue;
-        var ol = parseFloat(o.style.left), ot = parseFloat(o.style.top);
-        if (!isNaN(ol) && !isNaN(ot) && Math.abs(ol - l) < 8 && Math.abs(ot - t) < 8) return true;
-      }
-      return false;
-    }
-    var tries = 0;
-    while (clash(left, top) && tries < 12){ left += 28; top += 28; tries++; }
-    var maxL = Math.max(16, innerWidth - 16 - w);
-    var maxT = Math.max(16, (window.__dockBottom ? window.__dockBottom() : innerHeight - 96) - h);
-    return { left: Math.max(16, Math.min(maxL, left)), top: Math.max(16, Math.min(maxT, top)) };
-  };
   window.__boundWindow = function(win, left, top, r, layout){
     r = r || win.getBoundingClientRect();
     left = Math.max(16, Math.min(Math.max(16, innerWidth - r.width - 16), left));
@@ -14223,6 +14239,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var tabSeq = 0;
       var tabs = [{ id: ++tabSeq, cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [] }];
       var closingTabs = [];
+      var closingBarTabs = [];
+      var barTabsLive = false;
       var tabBarLive = false;
       var activeTab = 0;
       function pushTitleText(t, path, addr){
@@ -14358,7 +14376,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function renderBarTabs(){
         if (!barTabsEl) return;
         var have = {};
-        barTabsEl.querySelectorAll('.aw-bar-tab').forEach(function(t){ have[t.dataset.tabId] = t; });
+        barTabsEl.querySelectorAll('.aw-bar-tab:not(.tab-closing)').forEach(function(t){ have[t.dataset.tabId] = t; });
         var nodes = [];
         tabs.forEach(function(tb, i){
           var live = i === activeTab ? tabState() : tb;
@@ -14369,6 +14387,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             b.type = 'button';
             b.className = 'aw-bar-tab';
             b.dataset.tabId = live.id;
+            if (barTabsLive){
+              b.classList.add('tab-enter');
+              requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.classList.remove('tab-enter'); }); });
+            }
             var ic0 = document.createElement('img');
             ic0.alt = '';
             ic0.addEventListener('error', function(){ if (ic0.src.indexOf('my-pc3.png') === -1) ic0.src = 'app-icons/my-pc3.png'; });
@@ -14388,7 +14410,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           nodes.push(b);
         });
         Object.keys(have).forEach(function(k){ have[k].remove(); });
+        closingBarTabs.slice().sort(function(a, c){ return a.index - c.index; }).forEach(function(g){
+          nodes.splice(Math.min(g.index, nodes.length), 0, g.el);
+        });
         nodes.forEach(function(n){ barTabsEl.appendChild(n); });
+        barTabsLive = true;
       }
       if (barTabsEl) barTabsEl.addEventListener('click', function(e){
         var t = e.target.closest ? e.target.closest('.aw-bar-tab') : null;
@@ -14399,6 +14425,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
       if (barAddBtn) barAddBtn.addEventListener('click', function(){ addTab(); });
       win.__switchExplorerTab = function(i){ switchTab(i); };
+      win.__closeExplorerTab = function(i){ closeTab(i); };
       /* Invite to Join reads and applies this window's tabs.
          only what a tab is travels, never history stacks */
       win.__joinState = function(){
@@ -14492,6 +14519,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           setTimeout(function(){
             closingTabs = closingTabs.filter(function(g){ return g !== ghost; });
             node.remove();
+          }, 300);
+        }
+        var bnode = barTabsEl && barTabsEl.querySelector('.aw-bar-tab[data-tab-id="' + tabs[i].id + '"]');
+        if (bnode && !bnode.classList.contains('tab-closing')){
+          var bghost = { el: bnode, index: i };
+          closingBarTabs.push(bghost);
+          bnode.classList.add('tab-closing');
+          setTimeout(function(){
+            closingBarTabs = closingBarTabs.filter(function(g){ return g !== bghost; });
+            bnode.remove();
           }, 300);
         }
         if (i !== activeTab) tabs[activeTab] = tabState();
@@ -14667,6 +14704,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.classList.add('open');
         tabs = [{ id: ++tabSeq, cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false }];
         closingTabs = [];
+        closingBarTabs = [];
+        barTabsLive = false;
         tabBarLive = false;
         activeTab = 0;
         cur = { path: '', name: 'Applications' };
@@ -14796,9 +14835,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (modMin) modMin.addEventListener('click', function(){ setFull(false); });
       var inviteBtn = win.querySelector('.roms-invite');
       if (inviteBtn){
-        inviteBtn.addEventListener('pointerenter', function(){ if (window.__joinInviteHover) window.__joinInviteHover(win, true); });
-        inviteBtn.addEventListener('pointerleave', function(){ if (window.__joinInviteHover) window.__joinInviteHover(win, false); });
-        inviteBtn.addEventListener('click', function(){ if (window.__joinInviteHover) window.__joinInviteHover(win, true); });
+        inviteBtn.addEventListener('click', function(){ if (window.__joinInvite) window.__joinInvite(win); });
       }
       var miniMin = win.querySelector('.aw-mini-min');
       if (miniMin) miniMin.addEventListener('click', function(){ setFull(true); });
@@ -14812,9 +14849,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       win.__closeWindow = closeRoms;
       var barInvite = win.querySelector('.aw-bar-invite');
       if (barInvite){
-        barInvite.addEventListener('pointerenter', function(){ if (window.__joinInviteHover) window.__joinInviteHover(win, true); });
-        barInvite.addEventListener('pointerleave', function(){ if (window.__joinInviteHover) window.__joinInviteHover(win, false); });
-        barInvite.addEventListener('click', function(){ if (window.__joinInviteHover) window.__joinInviteHover(win, true); });
+        barInvite.addEventListener('click', function(){ if (window.__joinInvite) window.__joinInvite(win); });
       }
       var barMax = win.querySelector('.aw-bar-max');
       if (barMax) barMax.addEventListener('click', function(){
@@ -14866,15 +14901,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var templateInst = null;
     function placeSpawn(el){
       /* a mini opens at the default geometry: big but
-         not full screen, about 70% of the width, centred,
-         its foot on the top of the dock. if a window is
-         already sitting on that spot it cascades a step
-         down and right instead of stacking exactly on it */
+         not full screen, about 70% of the width, centred
+         on the screen, its foot on the top of the dock */
       var g = defaultMiniGeo();
-      if (window.__cascadeSpot){
-        var cs = window.__cascadeSpot(parseFloat(g.width), parseFloat(g.height), parseFloat(g.left), parseFloat(g.top), el);
-        g.left = cs.left + 'px'; g.top = cs.top + 'px';
-      }
       el.style.transform = 'none';
       el.style.left = g.left;
       el.style.top = g.top;
@@ -16476,11 +16505,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.style.height = wh + 'px';
         win.style.left = Math.round((innerWidth - w) / 2) + 'px';
         win.style.top = Math.max(16, Math.min(Math.round((innerHeight - wh) / 2), (window.__dockBottom ? window.__dockBottom() : innerHeight - 96) - wh)) + 'px';
-        if (window.__cascadeSpot){
-          var cs = window.__cascadeSpot(w, wh, parseFloat(win.style.left), parseFloat(win.style.top), win);
-          win.style.left = cs.left + 'px'; win.style.top = cs.top + 'px';
-        }
-        win.innerHTML = '<div class="aw-minibar"><div class="aw-bar-tabs"><span class="aw-bar-appic"><img alt=""></span></div><div class="aw-bar-btns"><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>' +
+        win.classList.add('has-bar');
+        win.innerHTML = '<div class="aw-minibar"><div class="aw-bar-tabs"><span class="aw-bar-appic"><img alt=""></span></div><div class="aw-bar-btns"><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>' +
           '<iframe title="app" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
           '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
@@ -16623,11 +16649,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.style.width = W + 'px'; win.style.height = H + 'px';
         win.style.left = Math.round((innerWidth - W) / 2) + 'px';
         win.style.top = Math.max(16, Math.round((innerHeight - H) / 2)) + 'px';
-        if (window.__cascadeSpot){
-          var cs2 = window.__cascadeSpot(W, H, parseFloat(win.style.left), parseFloat(win.style.top), win);
-          win.style.left = cs2.left + 'px'; win.style.top = cs2.top + 'px';
-        }
-        win.innerHTML = '<div class="aw-minibar"><div class="aw-bar-tabs"><span class="aw-bar-appic"><img alt=""></span></div><div class="aw-bar-btns"><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>' +
+        win.classList.add('has-bar');
+        win.innerHTML = '<div class="aw-minibar"><div class="aw-bar-tabs"><span class="aw-bar-appic"><img alt=""></span></div><div class="aw-bar-btns"><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>' +
           '<div class="cw-body"></div>' +
           '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
@@ -17011,7 +17034,27 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function wiSyncStack(b, e){
       var tabs = e.tabs || [];
       var act = tabs.filter(function(t){ return t.active; })[0] || tabs[0];
-      var ordered = act ? [act].concat(tabs.filter(function(t){ return t !== act; })) : [];
+      var idOf = function(t){ return String(t.id != null ? t.id : tabs.indexOf(t)); };
+      /* the stack keeps its own visual order between
+         syncs: the newly active tab moves to the front
+         and every other icon keeps the place it had
+         relative to the rest, sliding over to make
+         room. rebuilding the order from the tab list
+         on every sync put the others back in tab
+         order, which read as the front icon and the
+         selected one swapping places */
+      var order = (b.__stackOrder || []).filter(function(id){
+        return tabs.some(function(t){ return idOf(t) === id; });
+      });
+      tabs.forEach(function(t){ if (order.indexOf(idOf(t)) === -1) order.push(idOf(t)); });
+      if (act){
+        var ai = order.indexOf(idOf(act));
+        if (ai > 0){ order.splice(ai, 1); order.unshift(idOf(act)); }
+      }
+      b.__stackOrder = order;
+      var byId = {};
+      tabs.forEach(function(t){ byId[idOf(t)] = t; });
+      var ordered = order.map(function(id){ return byId[id]; }).filter(Boolean);
       var sig = ordered.map(function(t){ return tabs.indexOf(t) + '|' + t.icon + '|' + t.title; }).join('~');
       b.__wiW = 40 + Math.max(0, ordered.length - 1) * 8;
       b.__stackExtra = Math.max(0, ordered.length - 1) * 30;
@@ -17185,6 +17228,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             if (b.__fn) b.__fn(b);
           });
           b.__fresh = 1;
+          /* a fresh icon starts with its name tip muted:
+             if the pointer happens to be sitting where
+             the icon appears, the tip must not pop up
+             uninvited. the first real leave clears the
+             mute, and from then on hover names it as
+             usual */
+          b.__tipMute = true;
+          b.addEventListener('pointerleave', function(){ b.__tipMute = false; });
           var dot = document.createElement('span');
           dot.className = 'wi-dot';
           b.appendChild(dot);
@@ -17230,10 +17281,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         b.__explorerWin = e.explorer ? e.win : null;
         if (e.explorer) wiSyncStack(b, e);
         else {
-          b.__wiW = 40; b.__stackSig = '';
+          b.__wiW = 40; b.__stackSig = ''; b.__stackOrder = null;
           b.querySelectorAll('img.wi-tab-ic').forEach(function(im, ix){ if (ix) im.remove(); else im.classList.remove('wi-tab-ic'); });
           var im0 = b.querySelector('img');
           if (im0 && im0.getAttribute('src') !== wiIconSrc(e.icon)) im0.src = wiIconSrc(e.icon);
+          if (im0) im0.dataset.ttitle = e.title || '';
         }
       });
       /* dock icons keep the order they arrived in: a window that
@@ -17260,7 +17312,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* the plus keeps the same 8px gap on its left
            that the dock icons keep between each other */
         pb.style.right = 'auto';
-        var pbLeft = (liveBtns.length ? (433 + Math.round(wiRowWidth() * .96)) : 421) + wiHoverExtra;
+        var pbLeft = (liveBtns.length ? (447 + Math.round(wiRowWidth() * .96)) : 421) + wiHoverExtra;
         if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
@@ -17433,7 +17485,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (!wiTip || !img) return;
       var b = img.closest ? img.closest('.sh-win-ic') : null;
       if (!b) return;
-      wiTipTxt.textContent = img.dataset.ttitle || '';
+      if (b.__tipMute) return;
+      wiTipTxt.textContent = img.dataset.ttitle || b.title || '';
       if (wiTipImg.getAttribute('src') !== img.getAttribute('src')) wiTipImg.src = img.src;
       wiTip.classList.add('show');
       var r = b.getBoundingClientRect();
@@ -17445,20 +17498,34 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     if (shWinIcons){
       shWinIcons.addEventListener('pointerover', function(e){
         var t = e.target;
-        if (t && t.classList && t.classList.contains('wi-tab-ic')) wiTipShow(t);
+        if (!t || !t.classList) return;
+        if (t.classList.contains('wi-tab-ic')){ wiTipShow(t); return; }
+        /* pinned apps get the name tip too: hovering
+           the pin's own icon names the app */
+        var pb = t.closest ? t.closest('.sh-win-ic') : null;
+        if (pb && pb.dataset.wi && pb.dataset.wi.indexOf('pin:') === 0 && t.tagName === 'IMG') wiTipShow(t);
       });
       shWinIcons.addEventListener('pointerout', function(e){
         var t = e.target;
-        if (t && t.classList && t.classList.contains('wi-tab-ic')) wiTipHide();
+        if (!t || !t.classList) return;
+        if (t.classList.contains('wi-tab-ic')){ wiTipHide(); return; }
+        var pb = t.closest ? t.closest('.sh-win-ic') : null;
+        if (pb && pb.dataset.wi && pb.dataset.wi.indexOf('pin:') === 0 && t.tagName === 'IMG') wiTipHide();
       });
       shWinIcons.addEventListener('pointerdown', wiTipHide);
     }
     /* right clicking a dock app icon brings up a liquid
        glass popup with close window, for that icon's
-       window only */
+       window only. an explorer icon also offers close
+       tab: the tab whose stack icon was right clicked,
+       or the window's active tab when the icon itself
+       was. closing the last tab closes the window,
+       which is the explorer's own closeTab behaviour */
     var wiCtx = document.getElementById('wiCtxMenu');
     var wiCtxWin = null;
-    function wiCtxHide(){ if (wiCtx) wiCtx.classList.remove('show'); wiCtxWin = null; }
+    var wiCtxTab = null;
+    var wiCtxTabBtn = document.getElementById('wiCtxTabBtn');
+    function wiCtxHide(){ if (wiCtx) wiCtx.classList.remove('show'); wiCtxWin = null; wiCtxTab = null; }
     function wiCloseWin(w){
       if (!w) return;
       if (w.__kill) { w.__kill(); return; }
@@ -17484,6 +17551,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var w = b.__win;
       if (!w || !wiCtx) { wiCtxHide(); return; }
       wiCtxWin = w;
+      wiCtxTab = null;
+      if (w.__closeExplorerTab){
+        var ti = e.target && e.target.classList && e.target.classList.contains('wi-tab-ic') ? e.target : null;
+        if (ti && ti.dataset.tab !== undefined && ti.dataset.tab !== '') wiCtxTab = parseInt(ti.dataset.tab, 10);
+        if (wiCtxTab === null || isNaN(wiCtxTab)){
+          wiCtxTab = null;
+          var et = w.__explorerTabs || [];
+          for (var ei = 0; ei < et.length; ei++){ if (et[ei].active){ wiCtxTab = ei; break; } }
+          if (wiCtxTab === null && et.length) wiCtxTab = 0;
+        }
+      }
+      if (wiCtxTabBtn) wiCtxTabBtn.style.display = (wiCtxTab !== null && !isNaN(wiCtxTab)) ? '' : 'none';
       wiCtx.classList.add('show');
       var r = b.getBoundingClientRect();
       var mw = wiCtx.offsetWidth, mh = wiCtx.offsetHeight;
@@ -17491,8 +17570,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       wiCtx.style.top = Math.max(8, r.top - mh - 10) + 'px';
     }, true);
     if (wiCtx){
-      var wiCtxBtn = wiCtx.querySelector('button');
+      var wiCtxBtn = document.getElementById('wiCtxWinBtn') || wiCtx.querySelector('button');
       if (wiCtxBtn) wiCtxBtn.addEventListener('click', function(){ var w = wiCtxWin; wiCtxHide(); wiCloseWin(w); });
+      if (wiCtxTabBtn) wiCtxTabBtn.addEventListener('click', function(){
+        var w = wiCtxWin, t = wiCtxTab;
+        wiCtxHide();
+        if (w && w.__closeExplorerTab && t !== null && !isNaN(t)) w.__closeExplorerTab(t);
+        refreshWinIcons();
+      });
     }
     document.addEventListener('pointerdown', function(e){
       if (wiCtx && wiCtx.classList.contains('show') && !wiCtx.contains(e.target)) wiCtxHide();
@@ -17646,7 +17731,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   var css = document.createElement('style');
   css.textContent =
     '.pt-join-cursor{position:absolute;z-index:2147483000;width:20px;height:24px;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}' +
-    '.pt-join-pop{position:absolute;z-index:2147483001;top:0;right:0;width:300px;padding:14px;border-radius:0 0 0 14px;background:rgba(14,14,20,.96);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:12.5px;box-shadow:0 18px 50px rgba(0,0,0,.55)}' +
+    '.pt-join-pop{position:absolute;z-index:2147483001;top:0;right:0;width:300px;padding:14px;border-radius:14px;background:rgba(14,14,20,.96);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:12.5px;box-shadow:0 18px 50px rgba(0,0,0,.55)}' +
     '.pt-join-pop input{width:100%;box-sizing:border-box;margin:9px 0;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#000;color:#fff;font-size:11px}' +
     '.pt-join-pop button{padding:7px 12px;border-radius:8px;border:0;background:#8b5cf6;color:#fff;font:inherit;cursor:pointer}' +
     '.pt-join-pop .pt-join-end{background:rgba(255,255,255,.12);margin-left:8px}' +
@@ -18256,22 +18341,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     if (!win.__join) session(win, code(), true);
     showPop(win.__join);
   };
-  /* the popup is a hover module: over the invite
-     button (or the popup itself) it opens, off both
-     it closes, with a short grace for the crossing */
+  /* the popup opens on a click of the invite button,
+     never on hover. once open it stays while the
+     pointer is over it, and leaving it starts a short
+     grace timer before it hides */
   window.__joinInviteHover = function(win, on){
-    if (on){
-      if (!win.__join) session(win, code(), true);
-      var s = win.__join;
-      if (!s) return;
-      clearTimeout(s.popHideT);
-      if (!s.pop) showPop(s);
-    } else {
-      var s2 = win.__join;
-      if (!s2) return;
-      clearTimeout(s2.popHideT);
-      s2.popHideT = setTimeout(function(){ hidePop(s2); }, 300);
-    }
+    var s = win.__join;
+    if (!s) return;
+    clearTimeout(s.popHideT);
+    if (!on) s.popHideT = setTimeout(function(){ hidePop(s); }, 300);
   };
 
   /* inner pages reporting their mouse, routed to the exact window
@@ -18306,4 +18384,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1241 -->
+<!-- deploy retrigger 1119-1242 -->
