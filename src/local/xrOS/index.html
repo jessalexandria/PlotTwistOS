@@ -3779,8 +3779,8 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:15vw; top:calc(50vh - 19.6875vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
-  transform:none; width:70vw; height:calc(70vw * 0.5625);
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:20vw; top:calc(50vh - 16.875vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
+  transform:none; width:60vw; height:calc(60vw * 0.5625);
   border-radius:24px; overflow:hidden; flex-direction:column;
   border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
@@ -7740,7 +7740,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1244</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1245</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14920,7 +14920,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        is taken off the height instead, so the proportion
        never breaks */
     function defaultWindowGeo(){
-      var w = Math.round(innerWidth * 0.70);
+      var w = Math.round(innerWidth * 0.60);
       var h = Math.round(w * 9 / 16);
       var maxH = innerHeight - 132;
       if (h > maxH){ h = maxH; w = Math.round(h * 16 / 9); }
@@ -18415,4 +18415,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1244 -->
+<!-- deploy retrigger 1119-1245 -->
