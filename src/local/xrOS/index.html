@@ -3779,8 +3779,8 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:20vw; top:calc(50vh - 16.875vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
-  transform:none; width:60vw; height:calc(60vw * 0.5625);
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:20vw; top:calc(50vh - 18vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
+  transform:none; width:60vw; height:calc(60vw * 0.6);
   border-radius:24px; overflow:hidden; flex-direction:column;
   border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
@@ -4074,32 +4074,29 @@ body.xros-full-open .appwin.has-bar::before{ top:0; }
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-minibar,
 body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bottom:0;
   border-bottom:0; overflow:hidden; pointer-events:none; }
-/* a mini window's bar rests folded away and the contents
-   take its space: it slides up into view while the
-   pointer is over the window and sinks back down out
-   of view when the pointer leaves. full windows keep
-   their bar as they did */
+/* a mini window's bar is an accessory over the top of
+   the window, never part of its layout: it slides up
+   into view while the pointer is over the window and
+   sinks back down out of view when the pointer leaves,
+   and the webview under it never moves or resizes.
+   full windows keep their bar in flow as they did */
 #romsWindow:not(.full) .aw-minibar, .roms-clone:not(.full) .aw-minibar,
-.appwin:not(.full) .aw-minibar{ height:0; opacity:0; border-bottom:0;
-  overflow:hidden; pointer-events:none; transform:translateY(10px);
-  transition:height .6s ease, opacity .6s ease, padding .6s ease, background .3s ease, transform .6s ease; }
+.appwin:not(.full) .aw-minibar{ position:absolute; top:0; left:0; right:0; height:36px;
+  opacity:0; transform:translateY(10px); pointer-events:none;
+  transition:opacity .6s ease, transform .6s ease, background .3s ease; }
 #romsWindow:not(.full):hover .aw-minibar, .roms-clone:not(.full):hover .aw-minibar,
 .appwin:not(.full):hover .aw-minibar,
 #romsWindow:not(.full) .aw-minibar:active, .roms-clone:not(.full) .aw-minibar:active,
-.appwin:not(.full) .aw-minibar:active{ height:36px; opacity:1;
-  border-bottom:1px solid rgba(255,255,255,.07); overflow:visible;
-  pointer-events:auto; transform:translateY(0); }
-/* the paint layers track the folded bar: they start at
-   the very top until the bar slides in over them */
+.appwin:not(.full) .aw-minibar:active{ opacity:1; transform:translateY(0); pointer-events:auto; }
+/* the paint layers no longer track the bar in the mini:
+   they cover the whole window and the bar slides
+   over them. full windows keep the layer below the bar */
 #romsWindow:not(.full)::before, .roms-clone:not(.full)::before{ top:0; }
-#romsWindow:not(.full):hover::before, .roms-clone:not(.full):hover::before{ top:36px; }
-.appwin.has-bar::before{ top:0; }
-.appwin.has-bar:hover::before{ top:36px; }
-.appwin.full.has-bar::before{ top:36px; }
+.appwin:not(.full).has-bar::before{ top:0; }
 /* while xrOS is open or a game is launched the bar
-   stays folded even under the pointer */
+   stays hidden even under the pointer */
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-minibar,
-body.xros-full-open .aw-minibar{ height:0 !important; opacity:0 !important;
+body.xros-full-open .aw-minibar{ opacity:0 !important;
   pointer-events:none !important; transform:translateY(10px) !important; }
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #romsWindow::before,
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .roms-clone::before,
@@ -4139,7 +4136,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
    real tabs, title beside the favicon, a speaker
    while the tab's page plays audio and an x on hover */
 .aw-bar-tabs{ display:flex; align-items:center; gap:2px; min-width:0; overflow:hidden; }
-.aw-bar-tab{ display:flex; align-items:center; justify-content:center; gap:0; height:28px; width:auto; flex:0 0 28px;
+.aw-minibar .aw-bar-tab{ display:flex; align-items:center; justify-content:center; gap:0; height:28px; width:auto; flex:0 0 28px;
   padding:0; border:0; border-radius:6px; background:transparent; color:rgba(255,255,255,.75);
   cursor:pointer; font:inherit; min-width:0; position:relative;
   transition:flex-basis .6s ease, padding .6s ease, gap .6s ease, opacity .2s ease, background .15s ease, color .15s ease; }
@@ -7779,7 +7776,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1247</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1248</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14960,9 +14957,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        never breaks */
     function defaultWindowGeo(){
       var w = Math.round(innerWidth * 0.60);
-      var h = Math.round(w * 9 / 16);
+      var h = Math.round(w * 0.6);
       var maxH = innerHeight - 132;
-      if (h > maxH){ h = maxH; w = Math.round(h * 16 / 9); }
+      if (h > maxH){ h = maxH; w = Math.round(h / 0.6); }
       return {
         left: Math.round((innerWidth - w) / 2) + 'px',
         top: Math.round((innerHeight - h) / 2) + 'px',
@@ -18454,4 +18451,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1247 -->
+<!-- deploy retrigger 1119-1248 -->
