@@ -3110,9 +3110,9 @@ body.os-shell #shellBg{ display:none; border:16px solid #000; box-sizing:border-
   -webkit-mask-image:radial-gradient(ellipse 66% 62% at 50% 47%, #000 58%, transparent 79%);
   mask-image:radial-gradient(ellipse 66% 62% at 50% 47%, #000 58%, transparent 79%); }
 /* the shell bar: profile, add, home, browser search, tiles */
-#shellBar{ display:none; position:absolute; left:0; right:0; bottom:0; height:84px; z-index:2147483001;
-  box-sizing:border-box; align-items:center; gap:8px; padding:12px 0 4px 20px;
-  background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('partyBar.png') center bottom / 100% 84px no-repeat;
+#shellBar{ display:none; position:absolute; left:0; right:0; bottom:0; height:96px; z-index:2147483001;
+  box-sizing:border-box; align-items:center; gap:8px; padding:16px 0 4px 20px;
+  background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('partyBar.png') center bottom / 100% 96px no-repeat;
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#e8e8ea;
   transition:transform .45s ease; }
 /* the dock is the bottom shadow itself: partyBar.png as its backdrop,
@@ -3124,7 +3124,7 @@ body.os-shell #shellBar{ transform:translateY(0); }
    shrinks with it, proportionally, from the bottom edge
    it sits on. the scale property, so the slide transforms
    the dock hides and shows with are untouched */
-body.os-shell #shAvatar, body.os-shell .sh-searchwrap, body.os-shell .sh-nav, body.os-shell #shJoinBar, body.os-shell #shWinIcons, body.os-shell #shPlusBtn, body.os-shell .sh-tray, body.os-shell #shSessBtn, body.os-shell .sh-datetime{ scale:.84; }
+body.os-shell #shAvatar, body.os-shell .sh-searchwrap, body.os-shell .sh-nav, body.os-shell #shJoinBar, body.os-shell #shWinIcons, body.os-shell #shPlusBtn, body.os-shell .sh-tray, body.os-shell #shSessBtn, body.os-shell .sh-datetime{ scale:.96; }
 body.os-shell #shAvatar, body.os-shell .sh-searchwrap, body.os-shell .sh-nav, body.os-shell #shJoinBar, body.os-shell #shWinIcons, body.os-shell #shPlusBtn{ transform-origin:bottom left; }
 body.os-shell .sh-tray, body.os-shell #shSessBtn, body.os-shell .sh-datetime{ transform-origin:bottom right; }
 /* the dock elements are siblings of the bar, not children: they
@@ -3257,12 +3257,12 @@ body.xros-full-open .sh-avatar .sh-avatar-face{ opacity:0; }
 .sh-clock-s{ stroke:#e8b4b4; stroke-width:1; stroke-linecap:round; }
 .sh-clock-pin{ fill:#fff; }
 .sh-searchwrap{ display:none; }
-.sh-searchwrap{ position:absolute; left:76px; bottom:22px; z-index:9600;
+.sh-searchwrap{ position:absolute; left:152px; bottom:22px; z-index:9600;
   width:280px; height:40px; border-radius:999px; align-items:center;
   background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.13); padding:0 48px 0 14px;
   transition:opacity .4s ease, visibility .4s, transform .45s ease; transform:translateY(0); }
 body.os-shell .sh-searchwrap{ display:flex; }
-.sh-searchwrap-ph{ flex:0 0 328px; height:40px; }
+.sh-searchwrap-ph{ flex:0 0 404px; height:40px; }
 #shJoinBar{ position:absolute; left:78px; bottom:22.5px; z-index:9600; display:none;
   width:auto; height:auto; border-radius:999px; padding:10px 18px;
   align-items:center; justify-content:center;
@@ -3280,7 +3280,9 @@ body.os-shell #shJoinBar{ display:flex; opacity:0; visibility:hidden; transition
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shJoinBar,
 body.os-shell.xros-full-open:not(.win-full) #shJoinBar{ opacity:1; visibility:visible; transform:translateY(0) !important; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .sh-searchwrap,
-body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; pointer-events:none; }
+body.os-shell.xros-full-open .sh-searchwrap,
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .sh-nav,
+body.os-shell.xros-full-open .sh-nav{ opacity:0; visibility:hidden; pointer-events:none; }
 .sh-searchwrap input{ background:none; border:0; outline:0; color:#fff; width:100%; transition:opacity .22s ease;
   font-family:inherit; font-size:14px; font-weight:300; }
 .sh-searchwrap input::placeholder{ color:rgba(255,255,255,.22); }
@@ -3295,10 +3297,10 @@ body.os-shell.xros-full-open .sh-searchwrap{ opacity:0; visibility:hidden; point
 #romsWindow .roms-head, .roms-clone .roms-head{ display:flex; align-items:center; position:relative; padding:10px 14px 8px 12px; }
 #romsWindow .sh-nav-btn, .roms-clone .sh-nav-btn{ width:36px; height:24px; margin-left:0; display:grid; place-items:center; background:none; border:0; color:#fff; cursor:pointer; padding:0; }
 #romsWindow .sh-nav-btn svg, .roms-clone .sh-nav-btn svg{ width:24px; height:24px; }
-#shWinIcons{ position:absolute; left:368px; bottom:22px; z-index:2147483002; display:flex; align-items:center; gap:8px; }
+#shWinIcons{ position:absolute; left:429px; bottom:22px; z-index:2147483002; display:flex; align-items:center; gap:8px; }
 /* the plus sits right of the search bar and slides right as
    window icons join the dock, always ending up on their right */
-#shPlusBtn{ position:absolute; left:360px; bottom:24px; z-index:2147483002; width:36px; height:36px; border-radius:0; border:0; background:none; color:#fff; font-size:21px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
+#shPlusBtn{ position:absolute; left:421px; bottom:24px; z-index:2147483002; width:36px; height:36px; border-radius:0; border:0; background:none; color:#fff; font-size:21px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
 .sh-win-ic{ width:40px; min-width:0; height:40px; border-radius:0; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, transform .45s ease, visibility .3s; }
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.7); }
@@ -3419,7 +3421,7 @@ body.os-shell.xros-full-open.dock-up #footerTriggerLine{ opacity:0 !important; }
 body.os-shell.ps-game:not(.ps-minimized) #psGameTrigger{ display:block; visibility:visible; opacity:1; position:fixed; left:0; width:100%; bottom:0; height:48px; z-index:2147483000 !important; pointer-events:auto; background:transparent; transition:opacity .3s ease; }
 body.os-shell.ps-game-mini:not(.ps-minimized):not(.win-full) #psGameTrigger{ display:block; opacity:0 !important; pointer-events:none !important; }
 /* the apps popup: totl.us/apps as a hover widget over the totl ring */
-#appsPop{ position:absolute; z-index:2147483647; left:20px; bottom:94px; width:288px; height:200px; will-change:opacity;
+#appsPop{ position:absolute; z-index:2147483647; left:20px; bottom:106px; width:288px; height:200px; will-change:opacity;
   border-radius:18px; overflow:hidden; background:#0b0b10; border:1px solid rgba(255,255,255,.14);
   box-shadow:none;
   opacity:0; visibility:hidden;
@@ -4001,6 +4003,77 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
   font-family:inherit; font-size:13.5px; color:#16181d; text-align:left; cursor:pointer; }
 #macMenu .mm-item:hover{ background:linear-gradient(180deg, #5b9cf5, #1f6feb); color:#fff; }
 #macMenu .mm-sep{ height:1px; background:rgba(90,90,100,.25); margin:5px 0; }
+/* ===== dock + window pass: taller dock, nav arrows back,
+   mini top bar, full screen without a tab bar ===== */
+/* back and forward arrows sit on the dock again, left of
+   the search bar, and ride the same hide rules it does */
+.sh-nav{ position:absolute; left:68px; bottom:22px; z-index:9600; display:none; align-items:center; gap:2px;
+  transition:opacity .4s ease, visibility .4s, transform .45s ease; }
+body.os-shell .sh-nav{ display:flex; }
+/* a new explorer window opens big but not full screen:
+   about 70% of the width, centred, its foot on the top
+   of the dock */
+#romsWindow, .roms-clone{ left:15vw; width:70vw; height:calc(100vh - 112px); }
+/* a window entering full screen is one large window:
+   no top tab bar at all */
+#romsWindow.full .roms-head, .roms-clone.full .roms-head{ display:none; }
+/* the mini's old top right liquid glass module is gone,
+   and so is its floating x: the mini bar below carries
+   invite, maximise and close now */
+.aw-mini-module{ display:none !important; }
+#romsWindow:not(.full) .aw-x, .roms-clone:not(.full) .aw-x{ opacity:0 !important; pointer-events:none !important; }
+.appwin:not(.full):not(.gamewin) .aw-module{ display:none; }
+.appwin.musicwin .aw-minibar{ display:none !important; }
+/* the mini's small bar: very small, translucent, at the
+   very top of the window. the inner contents start at
+   its bottom edge with square top corners and keep
+   their normal radius at the bottom */
+.aw-minibar{ display:none; }
+#romsWindow:not(.full) .aw-minibar, .roms-clone:not(.full) .aw-minibar,
+.appwin:not(.full) .aw-minibar{ display:flex; align-items:center; height:26px; flex:none;
+  padding:0 3px 0 9px; position:relative; z-index:6; cursor:grab;
+  background:rgba(24,24,30,.42); border-bottom:1px solid rgba(255,255,255,.07);
+  backdrop-filter:blur(14px) saturate(1.3); -webkit-backdrop-filter:blur(14px) saturate(1.3); }
+.aw-minibar:active{ cursor:grabbing; }
+.aw-minibar .aw-grip{ display:grid; place-items:center; color:rgba(255,255,255,.45); pointer-events:none; }
+.aw-minibar .aw-bar-btns{ margin-left:auto; display:flex; align-items:center; gap:2px; }
+.aw-minibar button{ height:22px; min-width:26px; padding:0 4px; border:0; border-radius:5px; background:transparent;
+  color:#fff; font-size:13px; line-height:1; cursor:pointer; display:grid; place-items:center; }
+.aw-minibar button:hover{ background:rgba(255,255,255,.14); }
+.aw-minibar .aw-bar-invite{ display:flex; align-items:center; gap:5px; width:auto; padding:0 7px;
+  color:rgba(255,255,255,.82); font:inherit; font-size:11.5px; font-weight:500; white-space:nowrap; }
+.aw-minibar .aw-bar-invite:hover{ color:#fff; }
+#romsWindow:not(.full) .roms-main, .roms-clone:not(.full) .roms-main{ border-top-left-radius:0; border-top-right-radius:0; }
+/* the drag hand lives on the mini bar and nowhere else:
+   mini windows themselves no longer wear the grab cursor */
+#romsWindow:not(.full), .roms-clone:not(.full){ cursor:default; }
+.appwin:not(.full){ cursor:default; }
+/* mini windows resize from their corners only */
+.aw-rz-n, .aw-rz-s, .aw-rz-e, .aw-rz-w{ display:none !important; }
+/* hovering a stacked tab icon names the tab: favicon and
+   full name in a small liquid glass popup over the dock */
+#wiTabTip{ position:fixed; z-index:2147483647; display:flex; align-items:center; gap:8px;
+  padding:7px 12px 7px 8px; border-radius:12px; max-width:340px; pointer-events:none;
+  background:rgba(20,20,30,.6); border:1px solid rgba(255,255,255,.18); color:#fff;
+  backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
+  font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; font-size:13px;
+  opacity:0; visibility:hidden; transition:opacity .18s ease, visibility .18s; }
+#wiTabTip.show{ opacity:1; visibility:visible; }
+#wiTabTip img{ width:20px; height:20px; border-radius:5px; object-fit:contain; flex:none; }
+#wiTabTip span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* right clicking a dock app icon: a liquid glass popup
+   with close window */
+#wiCtxMenu{ position:fixed; z-index:2147483647; min-width:176px; padding:6px; border-radius:14px;
+  background:rgba(20,20,30,.6); border:1px solid rgba(255,255,255,.18); color:#fff;
+  backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
+  box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
+  font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif;
+  opacity:0; visibility:hidden; transition:opacity .18s ease, visibility .18s; }
+#wiCtxMenu.show{ opacity:1; visibility:visible; }
+#wiCtxMenu button{ display:block; width:100%; padding:8px 10px; border:0; border-radius:8px; background:none;
+  color:#fff; font:inherit; font-size:13.5px; text-align:left; cursor:pointer; }
+#wiCtxMenu button:hover{ background:rgba(255,255,255,.1); }
 </style>
 <link rel="preload" as="image" href="plot-twist-bg.png">
 <link rel="preload" as="image" href="comic-bg.png">
@@ -5221,8 +5294,11 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
   <div id="shSessPop"><div class="sh-sess-head">TASKBAR SESSIONS</div><div id="shSessList"></div><button class="sh-sess-add" id="shSessAdd">+ New Session</button></div>
   <button class="sh-avatar" id="shAvatar" title="switch profile"><span class="sh-avatar-face"></span><span class="sh-avatar-pc"></span></button>
   <div id="shQuitModule"><div class="sh-qm-card"><div class="sh-qm-title">Are you sure you want to quit?</div><div class="sh-qm-sub">Your game session will end.</div><div class="sh-qm-row"><button id="shQuitYes" type="button">Quit</button><button id="shQuitNo" type="button">Keep playing</button></div></div></div>
+  <div class="sh-nav" id="shNav"><button id="shBackBtn" class="sh-nav-btn" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button id="shFwdBtn" class="sh-nav-btn" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
   <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
   <div id="shWinIcons"></div>
+  <div id="wiTabTip"><img alt=""><span></span></div>
+  <div id="wiCtxMenu"><button type="button">Close Window</button></div>
   <button id="shPlusBtn" type="button" title="open file explorer"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
   <button id="shJoinBar">Join Server</button>
   <div id="shellDeskIcons"></div>
@@ -5257,6 +5333,7 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
 <div id="footerTrigger"><div id="footerTriggerLine"></div></div>
 
 <div id="romsWindow">
+  <div class="aw-minibar"><span class="aw-grip"><svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor"><circle cx="2" cy="2" r="1.3"/><circle cx="7" cy="2" r="1.3"/><circle cx="12" cy="2" r="1.3"/><circle cx="2" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="12" cy="8" r="1.3"/></svg></span><div class="aw-bar-btns"><button class="aw-bar-invite" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2"/><path d="M12 17v3.5"/><path d="M8 20.5h8"/><g transform="translate(6.2 4.6) scale(.48)" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg>Invite to Join</button><button class="aw-bar-max" title="maximize"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>
   <div class="roms-head" id="romsHead">
     <div class="roms-nav"><button class="sh-nav-btn roms-back" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button class="sh-nav-btn roms-fwd" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
 
@@ -5265,8 +5342,6 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
     <div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
   </div>
   <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
-  <button class="aw-x" title="close">&times;</button>
-  <div class="aw-mini-module"><button class="aw-mini-min" title="maximize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-mini-close" title="close">&#10005;</button></div>
 </div>
 <script>
   /* the file explorer dashboard loads with the page, so the
@@ -7547,7 +7622,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1239</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1240</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13310,6 +13385,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var inp = document.getElementById('shSearch');
     if (!inp) return;
     inp.addEventListener('blur', function(){ window.shShowTitle(); });
+    /* clicking the bar: the first click highlights the
+       whole string and the highlight survives the mouse
+       coming back up; a click after that is a normal
+       click, the caret lands where it was pressed and
+       typing goes in there */
+    inp.addEventListener('pointerdown', function(){ inp.__wasFocused = document.activeElement === inp; });
+    inp.addEventListener('mouseup', function(e){
+      if (!inp.__wasFocused){ e.preventDefault(); try { inp.select(); } catch(err){} }
+    });
+    inp.addEventListener('click', function(){ if (!inp.__wasFocused){ try { inp.select(); } catch(err){} } });
     /* clicking anywhere outside the search bar unfocuses it, so the
        title comes back */
     document.addEventListener('click', function(e){
@@ -13487,10 +13572,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
      back out here, or the window stops short at the top
      and left and runs past the margin at the bottom and
      right */
+  /* the floor a window may not cross: the top of the
+     dock. windows are moved and resized against it, so
+     nothing ever slides in behind the dock */
+  window.__dockBottom = function(){
+    var sb = document.getElementById('shellBar');
+    return innerHeight - (sb ? sb.offsetHeight : 96);
+  };
   window.__boundWindow = function(win, left, top, r, layout){
     r = r || win.getBoundingClientRect();
     left = Math.max(16, Math.min(Math.max(16, innerWidth - r.width - 16), left));
-    top = Math.max(16, Math.min(Math.max(16, innerHeight - r.height - 16), top));
+    top = Math.max(16, Math.min(Math.max(16, window.__dockBottom() - r.height), top));
     var tr = getComputedStyle(win).translate;
     var nums = tr === 'none' ? [] : (tr.match(/-?\d*\.?\d+/g) || []).map(Number);
     var lw = layout ? layout.width : win.offsetWidth;
@@ -13535,62 +13627,42 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var wins = Array.prototype.slice.call(document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)'));
       if (!wins.length) return;
       var active = wins.indexOf(window.__frontWin) >= 0 ? window.__frontWin : wins.reduce(function(a, c){ return (parseInt(c.style.zIndex, 10) || 0) >= (parseInt(a.style.zIndex, 10) || 0) ? c : a; });
+      /* every window's exact geometry is saved first:
+         when xrOS closes each one goes back to precisely
+         the size and spot it had, no exceptions */
       xrosSaved = { active: active, touched: false,
-        geo: { left: active.style.left, top: active.style.top, transform: active.style.transform },
-        minimized: wins.filter(function(w){ return w !== active; }).sort(function(a, c){ return (parseInt(a.style.zIndex, 10) || 0) - (parseInt(c.style.zIndex, 10) || 0); }) };
-      /* every mini stays visible and shrinks like the
-         one in focus, in place around its own centre and
-         bound by the margin in seen pixels */
-      xrosSaved.minimized = [];
-      wins.filter(function(w){ return w !== active; }).forEach(function(win){
+        geo: wins.map(function(w){
+          return { el: w, left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height, transform: w.style.transform };
+        }) };
+      /* every window resizes to the set mini size and
+         takes the top right, the window hierarchy kept
+         intact: z-order is never touched, so the stack
+         reads exactly as it did, front window in front */
+      wins.forEach(function(win){
         win.style.transform = 'none';
-        var ow2 = parseFloat(win.style.width) || win.offsetWidth;
-        var oh2 = parseFloat(win.style.height) || win.offsetHeight;
-        var il2 = parseFloat(win.style.left), it2 = parseFloat(win.style.top);
-        if (isNaN(il2) || isNaN(it2)){
-          var r2 = win.getBoundingClientRect();
-          il2 = r2.left + r2.width / 2 - ow2 / 2; it2 = r2.top + r2.height / 2 - oh2 / 2;
-        }
-        var sc2 = window.__xrosScale(win, ow2, oh2);
-        window.__boundWindow(win, il2 + ow2 / 2 - ow2 * sc2 / 2, it2 + oh2 / 2 - oh2 * sc2 / 2,
-          { width: ow2 * sc2, height: oh2 * sc2 }, { width: ow2, height: oh2 });
+        /* the size it is travelling to, never the animated
+           size it is passing through: a full screen window
+           measured mid transition is still full screen, and
+           top right computed from that clamps to the left */
+        var ow = parseFloat(win.style.width) || win.offsetWidth;
+        var oh = parseFloat(win.style.height) || win.offsetHeight;
+        var sc = window.__xrosScale(win, ow, oh);
+        window.__boundWindow(win, innerWidth - 16 - ow * sc, 16, { width: ow * sc, height: oh * sc }, { width: ow, height: oh });
       });
-      active.style.transform = 'none';
-      /* the size it is travelling to, never the animated
-         size it is passing through: a full screen window
-         measured mid transition is still full screen, and
-         top right computed from that clamps to the left */
-      var ow = parseFloat(active.style.width) || active.offsetWidth;
-      var oh = parseFloat(active.style.height) || active.offsetHeight;
-      var xsc = window.__xrosScale(active, ow, oh);
-      var vw = ow * xsc, vh = oh * xsc;
-      window.__boundWindow(active, innerWidth - 16 - vw, 16, { width: vw, height: vh }, { width: ow, height: oh });
     }
     function restoreRoom(){
       var saved = xrosSaved;
       xrosSaved = null;
-      var skip = [];
-      if (saved){
-        saved.minimized.forEach(function(win){
-          if (!win.isConnected || !win.classList.contains('open')) return;
-          if (!(win.classList.contains('minimized') || win.classList.contains('dock-min'))) return;
-          skip.push(win);
-          if (window.__restoreFromDock) window.__restoreFromDock(win);
-          else win.classList.remove('minimized', 'dock-min');
-        });
-        /* where xrOS put the active window is simply where it lives now */
-      }
-      document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)').forEach(function(win){
-        if (win.classList.contains('dragging') || skip.indexOf(win) >= 0) return;
-        var ow = parseFloat(win.style.width) || win.offsetWidth;
-        var oh = parseFloat(win.style.height) || win.offsetHeight;
-        var il = parseFloat(win.style.left), it = parseFloat(win.style.top);
-        if (isNaN(il) || isNaN(it)){
-          var r = win.getBoundingClientRect();
-          if (!r.width || !r.height) return;
-          il = r.left + r.width / 2 - ow / 2; it = r.top + r.height / 2 - oh / 2;
-        }
-        window.__boundWindow(win, il, it, { width: ow, height: oh }, { width: ow, height: oh });
+      if (!saved) return;
+      /* back to the exact saved geometry, window by
+         window: same size, same spot, same transform */
+      saved.geo.forEach(function(g){
+        if (!g.el.isConnected) return;
+        g.el.style.left = g.left;
+        g.el.style.top = g.top;
+        g.el.style.width = g.width;
+        g.el.style.height = g.height;
+        g.el.style.transform = g.transform;
       });
     }
     /* a full screen avatar press animates the windows
@@ -13646,6 +13718,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var activeInst = null;
     var seq = 0;
     var pendingTab = null;
+    /* a new window opens big but not full screen: about
+       70% of the width, centred, its foot resting on the
+       top of the dock */
+    function defaultMiniGeo(){
+      var w = Math.round(innerWidth * .7);
+      return { left: Math.round((innerWidth - w) / 2) + 'px', top: '16px',
+        width: w + 'px', height: Math.max(200, innerHeight - 112) + 'px' };
+    }
     function wireExplorer(win, key){
       win.dataset.wiKey = key;
       /* no sidebar toggle any more: the sidebar stays hidden */
@@ -14362,6 +14442,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.__closing = false;
         win.classList.remove('win-closing', 'mc-home');
         delete win.dataset.pinKey;
+        /* stale join state never outlives the window: a
+           reopened pin must not inherit a dimmed icon */
+        delete win.__joinMin;
+        delete win.__joinFront;
         miniGeo = null;
         win.classList.remove('open');
         win.classList.remove('minimized');
@@ -14417,10 +14501,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         if (!on && win.classList.contains('full')){
           if (!miniGeo){
-            /* the default mini fills the desktop: 16px off the
-               top, left and right, reaching a little way down
-               past the top of the dock */
-            miniGeo = { left: '16px', top: '16px', width: (innerWidth - 32) + 'px', height: (innerHeight - 92) + 'px' };
+            /* the default mini: big but not full screen,
+               about 70% of the width, centred */
+            miniGeo = defaultMiniGeo();
           }
           /* seated under the full class first, so left, top,
              width, height and scale all travel together on
@@ -14461,6 +14544,38 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (miniMin) miniMin.addEventListener('click', function(){ setFull(true); });
       var miniClose = win.querySelector('.aw-mini-close');
       if (miniClose) miniClose.addEventListener('click', closeRoms);
+      /* the mini's small top bar carries the maximised
+         window's own buttons at its far right: invite,
+         maximise (the minimise icon flipped outward) and
+         close. the bar is also the window's only drag
+         handle: nothing else on the mini drags */
+      win.__closeWindow = closeRoms;
+      var barInvite = win.querySelector('.aw-bar-invite');
+      if (barInvite) barInvite.addEventListener('click', function(){ if (window.__joinInvite) window.__joinInvite(win); });
+      var barMax = win.querySelector('.aw-bar-max');
+      if (barMax) barMax.addEventListener('click', function(){ setFull(true); });
+      var barClose = win.querySelector('.aw-bar-close');
+      if (barClose) barClose.addEventListener('click', closeRoms);
+      var minibar = win.querySelector('.aw-minibar');
+      if (minibar) minibar.addEventListener('pointerdown', function(e){
+        if (e.button !== 0 || win.classList.contains('full')) return;
+        if (e.target.closest && e.target.closest('button')) return;
+        var r = win.getBoundingClientRect();
+        var dx = e.clientX - r.left, dy = e.clientY - r.top;
+        var moved = false;
+        function mv(ev){
+          if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 4) { moved = true; win.classList.add('dragging'); }
+          if (!moved) return;
+          window.__boundWindow(win, ev.clientX - dx, ev.clientY - dy, r);
+        }
+        function up(){
+          removeEventListener('pointermove', mv);
+          removeEventListener('pointerup', up);
+          win.classList.remove('dragging');
+        }
+        addEventListener('pointermove', mv);
+        addEventListener('pointerup', up);
+      });
       document.addEventListener('keydown', function(e){
         if (e.key === 'Escape' && activeInst === inst && win.classList.contains('open') && !win.classList.contains('minimized')) closeRoms();
       });
@@ -14471,14 +14586,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     var templateInst = null;
     function placeSpawn(el){
-      /* a mini opens at the default geometry: flush with
-         the left, top and right of the screen at 16px,
-         reaching a little way down past the top of the dock */
+      /* a mini opens at the default geometry: big but
+         not full screen, about 70% of the width, centred,
+         its foot on the top of the dock */
+      var g = defaultMiniGeo();
       el.style.transform = 'none';
-      el.style.left = '16px';
-      el.style.top = '16px';
-      el.style.width = (innerWidth - 32) + 'px';
-      el.style.height = (innerHeight - 92) + 'px';
+      el.style.left = g.left;
+      el.style.top = g.top;
+      el.style.width = g.width;
+      el.style.height = g.height;
     }
     function spawn(){
       var inst;
@@ -16013,11 +16129,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             return;
           }
           /* corners are free too: both axes move on their
-             own, the window owes no proportions to anyone */
+             own, the window owes no proportions to anyone.
+             the bottom corner stops at the top of the dock */
           var nl2 = L, nt2 = T, nr2 = R, nb2 = B;
           if (cx === 'r') nr2 = Math.max(L + 240, Math.min(innerWidth - 16, ev.clientX));
           else nl2 = Math.max(16, Math.min(R - 240, ev.clientX));
-          if (cy === 'b') nb2 = Math.max(T + 150, Math.min(innerHeight - 16, ev.clientY));
+          if (cy === 'b') nb2 = Math.max(T + 150, Math.min(window.__dockBottom ? window.__dockBottom() : innerHeight - 96, ev.clientY));
           else nt2 = Math.max(16, Math.min(B - 150, ev.clientY));
           win.style.width = ((nr2 - nl2) / winScale) + 'px';
           win.style.height = ((nb2 - nt2) / winScale) + 'px';
@@ -16036,8 +16153,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         addEventListener('pointerup', up);
         addEventListener('pointercancel', up);
       }
-      [['nw', 'nwse-resize'], ['ne', 'nesw-resize'], ['sw', 'nesw-resize'], ['se', 'nwse-resize'],
-       ['n', 'ns-resize'], ['s', 'ns-resize'], ['e', 'ew-resize'], ['w', 'ew-resize']].forEach(function(cfg){
+      /* corners only: a mini window resizes from its
+         corners, never from its edges */
+      [['nw', 'nwse-resize'], ['ne', 'nesw-resize'], ['sw', 'nesw-resize'], ['se', 'nwse-resize']].forEach(function(cfg){
         var h = document.createElement('div');
         h.className = 'aw-rz aw-rz-' + cfg[0];
         h.style.cursor = cfg[1];
@@ -16063,19 +16181,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win = document.createElement('div');
         win.className = 'appwin';
         win.id = id;
-        var w, wh;
-        if (key === 'social' || key === 'mediacenter' || key === 'game' || key === 'youtube'){
-          w = Math.min(620, Math.round(innerWidth * 0.92));
-          wh = Math.round(w / 1.58);
-        } else {
-          w = Math.max(400, Math.min(520, Math.round(innerWidth * 0.3)));
-          wh = Math.round(w / 1.58);
-        }
+        /* windows open big but not full screen: about
+           70% of the width, centred, never reaching
+           behind the dock */
+        var w = Math.round(innerWidth * .7);
+        var wh = Math.min(Math.round(w / 1.58), Math.max(200, innerHeight - 112));
         win.style.width = w + 'px';
         win.style.height = wh + 'px';
         win.style.left = Math.round((innerWidth - w) / 2) + 'px';
-        win.style.top = Math.max(16, Math.round((innerHeight - wh) / 2)) + 'px';
-        win.innerHTML = '<iframe title="app" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
+        win.style.top = Math.max(16, Math.min(Math.round((innerHeight - wh) / 2), innerHeight - 96 - wh)) + 'px';
+        win.innerHTML = '<div class="aw-minibar"><span class="aw-grip"><svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor"><circle cx="2" cy="2" r="1.3"/><circle cx="7" cy="2" r="1.3"/><circle cx="12" cy="2" r="1.3"/><circle cx="2" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="12" cy="8" r="1.3"/></svg></span><div class="aw-bar-btns"><button class="aw-bar-max" title="maximize"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>' +
+          '<iframe title="app" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
           '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
@@ -16107,12 +16223,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           });
         }
         function killWin(){ if (win.__closing) return; win.__closing = true; win.querySelectorAll('iframe, webview').forEach(function(f){ f.removeAttribute('src'); }); win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); }, 460); }
+        win.__kill = killWin;
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
         win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ win.classList.remove('full'); syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
+        /* the mini bar carries maximise and close, and
+           it is the window's only drag handle */
+        var barMax = win.querySelector('.aw-bar-max');
+        if (barMax) barMax.addEventListener('click', function(){ win.classList.add('full'); winSolo(win); syncShellWinState(); });
+        var barClose = win.querySelector('.aw-bar-close');
+        if (barClose) barClose.addEventListener('click', killWin);
         win.addEventListener('pointerdown', function(e){
           if (win.classList.contains('musicwin')) return;
           if (e.target.closest('button') || win.classList.contains('full')) return;
+          if (!e.target.closest || !e.target.closest('.aw-minibar')) return;
           var r = win.getBoundingClientRect();
           var dx = e.clientX - r.left, dy = e.clientY - r.top;
           var moved = false;
@@ -16124,7 +16248,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           function up(){
             removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
             win.classList.remove('dragging');
-            if (!moved) { win.classList.add('full'); winSolo(win); syncShellWinState(); }
           }
           addEventListener('pointermove', mv);
           addEventListener('pointerup', up);
@@ -16181,7 +16304,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.style.width = W + 'px'; win.style.height = H + 'px';
         win.style.left = Math.round((innerWidth - W) / 2) + 'px';
         win.style.top = Math.max(16, Math.round((innerHeight - H) / 2)) + 'px';
-        win.innerHTML = '<div class="cw-body"></div>' +
+        win.innerHTML = '<div class="aw-minibar"><span class="aw-grip"><svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor"><circle cx="2" cy="2" r="1.3"/><circle cx="7" cy="2" r="1.3"/><circle cx="12" cy="2" r="1.3"/><circle cx="2" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="12" cy="8" r="1.3"/></svg></span><div class="aw-bar-btns"><button class="aw-bar-max" title="maximize"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>' +
+          '<div class="cw-body"></div>' +
           '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
@@ -16199,8 +16323,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
         win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ win.classList.remove('full'); syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
+        /* the mini bar carries maximise and close, and
+           it is the window's only drag handle */
+        var barMax = win.querySelector('.aw-bar-max');
+        if (barMax) barMax.addEventListener('click', function(){ win.classList.add('full'); winSolo(win); syncShellWinState(); });
+        var barClose = win.querySelector('.aw-bar-close');
+        if (barClose) barClose.addEventListener('click', killWin);
         win.addEventListener('pointerdown', function(e){
           if (e.target.closest('button') || win.classList.contains('full')) return;
+          if (!e.target.closest || !e.target.closest('.aw-minibar')) return;
           var r = win.getBoundingClientRect();
           var dx = e.clientX - r.left, dy = e.clientY - r.top;
           var moved = false;
@@ -16212,7 +16343,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           function up(){
             removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
             win.classList.remove('dragging');
-            if (!moved) { win.classList.add('full'); winSolo(win); syncShellWinState(); }
           }
           addEventListener('pointermove', mv);
           addEventListener('pointerup', up);
@@ -16572,7 +16702,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           img.addEventListener('error', function(){ if (img.src.indexOf('my-pc3.png') === -1) img.src = 'app-icons/my-pc3.png'; });
           b.insertBefore(img, b.querySelector('.wi-dot'));
         }
-        img.title = t.title;
+        img.dataset.ttitle = t.title;
         img.dataset.tab = tabs.indexOf(t);
         img.dataset.active = i === 0 ? '1' : '';
         img.style.setProperty('--i', i);
@@ -16583,7 +16713,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       Object.keys(have).forEach(function(k){ have[k].remove(); });
     }
     function refreshWinIcons(){
-      if (!shWinIcons || wiPointerDown) return;
+      if (!shWinIcons) return;
+      /* a refresh skipped mid press is owed, not dropped:
+         a close landing during a dock press used to leave
+         its icon stuck in its last state, dimmed included */
+      if (wiPointerDown){
+        clearTimeout(refreshWinIcons.__pdT);
+        refreshWinIcons.__pdT = setTimeout(function(){ refreshWinIcons(); }, 140);
+        return;
+      }
       var want = [];
       /* media center is pinned: always there, a dot only
          while its own pin-owned window is open. the app
@@ -16593,7 +16731,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var own = !!mw;
         want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
           explorer: own, tabs: own && mw.__explorerTabs && mw.__explorerTabs.length ? mw.__explorerTabs : [{ icon: WIN_ICONS[key], title: APPS[key].t, active: true }],
-          min: !!(mw && (mw.__joinMin !== undefined ? mw.__joinMin : (mw.classList.contains('minimized') || mw.__shrinking))),
+          min: !!(mw && !mw.__closing && (mw.__joinMin !== undefined ? mw.__joinMin : (mw.classList.contains('minimized') || mw.__shrinking))),
           fn: function(btn){
             /* already open somewhere: the pin toggles that
                window like a normal dock icon, never a new one */
@@ -16785,7 +16923,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* the plus keeps the same 8px gap on its left
            that the dock icons keep between each other */
         pb.style.right = 'auto';
-        var pbLeft = (liveBtns.length ? (372 + wiRowWidth()) : 360) + wiHoverExtra;
+        var pbLeft = (liveBtns.length ? (433 + Math.round(wiRowWidth() * .96)) : 421) + wiHoverExtra;
         if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
@@ -16939,6 +17077,74 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     });
     refreshWinIcons();
     if (pbBtn) pbBtn.addEventListener('click', function(){ if (window.openRomsWindow) window.openRomsWindow(); });
+    /* hovering a stacked tab icon names the tab: its
+       favicon and full name in a small liquid glass
+       popup floating over the dock icon */
+    var wiTip = document.getElementById('wiTabTip');
+    var wiTipImg = wiTip ? wiTip.querySelector('img') : null;
+    var wiTipTxt = wiTip ? wiTip.querySelector('span') : null;
+    function wiTipShow(img){
+      if (!wiTip || !img) return;
+      var b = img.closest ? img.closest('.sh-win-ic') : null;
+      if (!b) return;
+      wiTipTxt.textContent = img.dataset.ttitle || '';
+      if (wiTipImg.getAttribute('src') !== img.getAttribute('src')) wiTipImg.src = img.src;
+      wiTip.classList.add('show');
+      var r = b.getBoundingClientRect();
+      var tw = wiTip.offsetWidth, th = wiTip.offsetHeight;
+      wiTip.style.left = Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, innerWidth - tw - 8)) + 'px';
+      wiTip.style.top = Math.max(8, r.top - th - 10) + 'px';
+    }
+    function wiTipHide(){ if (wiTip) wiTip.classList.remove('show'); }
+    if (shWinIcons){
+      shWinIcons.addEventListener('pointerover', function(e){
+        var t = e.target;
+        if (t && t.classList && t.classList.contains('wi-tab-ic')) wiTipShow(t);
+      });
+      shWinIcons.addEventListener('pointerout', function(e){
+        var t = e.target;
+        if (t && t.classList && t.classList.contains('wi-tab-ic')) wiTipHide();
+      });
+      shWinIcons.addEventListener('pointerdown', wiTipHide);
+    }
+    /* right clicking a dock app icon brings up a liquid
+       glass popup with close window, for that icon's
+       window only */
+    var wiCtx = document.getElementById('wiCtxMenu');
+    var wiCtxWin = null;
+    function wiCtxHide(){ if (wiCtx) wiCtx.classList.remove('show'); wiCtxWin = null; }
+    function wiCloseWin(w){
+      if (!w) return;
+      if (w.__kill) { w.__kill(); return; }
+      if (w.__closeWindow) { w.__closeWindow(); return; }
+      if (w.id === 'cmdTerm'){ w.classList.remove('open'); refreshWinIcons(); return; }
+      var c = w.querySelector('.aw-module .aw-close') || w.querySelector('.aw-close');
+      if (c) { c.click(); return; }
+      var x = w.querySelector('.aw-x');
+      if (x) x.click();
+    }
+    if (shWinIcons) shWinIcons.addEventListener('contextmenu', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic') : null;
+      if (!b) return;
+      e.preventDefault();
+      wiTipHide();
+      var w = b.__win;
+      if (!w || !wiCtx) { wiCtxHide(); return; }
+      wiCtxWin = w;
+      wiCtx.classList.add('show');
+      var r = b.getBoundingClientRect();
+      var mw = wiCtx.offsetWidth, mh = wiCtx.offsetHeight;
+      wiCtx.style.left = Math.max(8, Math.min(r.left + r.width / 2 - mw / 2, innerWidth - mw - 8)) + 'px';
+      wiCtx.style.top = Math.max(8, r.top - mh - 10) + 'px';
+    });
+    if (wiCtx){
+      var wiCtxBtn = wiCtx.querySelector('button');
+      if (wiCtxBtn) wiCtxBtn.addEventListener('click', function(){ var w = wiCtxWin; wiCtxHide(); wiCloseWin(w); });
+    }
+    document.addEventListener('pointerdown', function(e){
+      if (wiCtx && wiCtx.classList.contains('show') && !wiCtx.contains(e.target)) wiCtxHide();
+    }, true);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') wiCtxHide(); });
     if (shWinIcons){
       shWinIcons.addEventListener('pointerdown', function(){ wiPointerDown = true; });
       addEventListener('pointerup', function(){
@@ -17717,4 +17923,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1239 -->
+<!-- deploy retrigger 1119-1240 -->
