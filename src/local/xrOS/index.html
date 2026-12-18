@@ -3308,7 +3308,7 @@ body.os-shell.xros-full-open .sh-nav{ opacity:0; visibility:hidden; pointer-even
 .sh-win-ic svg{ width:100%; height:100%; display:block; }
 .sh-win-ic{ position:relative; }
 .sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#3a3b41; opacity:0; transition:opacity .35s ease, background .35s ease; pointer-events:none; }
-.sh-win-ic.front .wi-dot{ background:#a78bfa; }
+.sh-win-ic.front .wi-dot{ background:#8b5cf6; }
 .sh-win-ic.active .wi-dot{ opacity:1; }
 .sh-win-ic.min{ opacity:.5; }
 .sh-win-ic.unf{ opacity:.55; }
@@ -3790,7 +3790,7 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
    behind the window instead of over the window's
    own opaque paint, which is what made it read as
    solid. the layer tracks the bar as it folds away */
-#romsWindow::before, .roms-clone::before{ content:''; position:absolute; left:0; right:0; top:32px; bottom:0;
+#romsWindow::before, .roms-clone::before{ content:''; position:absolute; left:0; right:0; top:36px; bottom:0;
   background:linear-gradient(160deg, #1d1d20, #141416); z-index:0; pointer-events:none; transition:top .6s ease; }
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #romsWindow::before,
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .roms-clone::before,
@@ -4041,7 +4041,7 @@ body.os-shell .sh-nav{ display:flex; }
    their normal radius at the bottom */
 .aw-minibar{ display:none; }
 #romsWindow .aw-minibar, .roms-clone .aw-minibar,
-.appwin .aw-minibar{ display:flex; align-items:center; height:32px; flex:none;
+.appwin .aw-minibar{ display:flex; align-items:center; height:36px; flex:none;
   padding:0 3px 0 6px; position:relative; z-index:6; cursor:grab;
   background:rgba(0,0,0,.55); border-bottom:1px solid rgba(255,255,255,.07);
   backdrop-filter:blur(14px) saturate(1.3); -webkit-backdrop-filter:blur(14px) saturate(1.3);
@@ -4055,7 +4055,7 @@ body.os-shell .sh-nav{ display:flex; }
    their full paint: the music bar is hidden, so
    its layer starts at the very top */
 .appwin.has-bar{ background:transparent; }
-.appwin.has-bar::before{ content:''; position:absolute; left:0; right:0; top:32px; bottom:0;
+.appwin.has-bar::before{ content:''; position:absolute; left:0; right:0; top:36px; bottom:0;
   background:#000; z-index:0; pointer-events:none; transition:top .6s ease; }
 .appwin.has-bar > iframe, .appwin.has-bar > .cw-body{ position:relative; z-index:1; }
 .appwin.musicwin.has-bar::before{ top:0; }
@@ -4086,16 +4086,16 @@ body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bot
 #romsWindow:not(.full):hover .aw-minibar, .roms-clone:not(.full):hover .aw-minibar,
 .appwin:not(.full):hover .aw-minibar,
 #romsWindow:not(.full) .aw-minibar:active, .roms-clone:not(.full) .aw-minibar:active,
-.appwin:not(.full) .aw-minibar:active{ height:32px; opacity:1;
+.appwin:not(.full) .aw-minibar:active{ height:36px; opacity:1;
   border-bottom:1px solid rgba(255,255,255,.07); overflow:visible;
   pointer-events:auto; transform:translateY(0); }
 /* the paint layers track the folded bar: they start at
    the very top until the bar slides in over them */
 #romsWindow:not(.full)::before, .roms-clone:not(.full)::before{ top:0; }
-#romsWindow:not(.full):hover::before, .roms-clone:not(.full):hover::before{ top:32px; }
+#romsWindow:not(.full):hover::before, .roms-clone:not(.full):hover::before{ top:36px; }
 .appwin.has-bar::before{ top:0; }
-.appwin.has-bar:hover::before{ top:32px; }
-.appwin.full.has-bar::before{ top:32px; }
+.appwin.has-bar:hover::before{ top:36px; }
+.appwin.full.has-bar::before{ top:36px; }
 /* while xrOS is open or a game is launched the bar
    stays folded even under the pointer */
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-minibar,
@@ -4106,7 +4106,7 @@ body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .roms-clone
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .appwin.has-bar::before,
 body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before,
 body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
-.aw-minibar .aw-bar-btns{ margin-left:auto; display:flex; align-items:center; gap:2px; flex:none; }
+.aw-minibar .aw-bar-btns{ margin-left:auto; display:flex; align-items:center; gap:8px; flex:none; }
 /* in the mini the bar's right group sits a little
    further off the window's right edge; in full the
    bar runs to the edge as it did */
@@ -4116,6 +4116,12 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   color:#fff; font-size:11px; line-height:1; cursor:pointer; display:grid; place-items:center; }
 .aw-minibar button svg{ width:13px; height:13px; display:block; }
 .aw-minibar button:hover{ background:rgba(255,255,255,.14); }
+/* close and maximise stand the same height on the bar:
+   the close button is a little bigger than it was and
+   the maximise glyph a little smaller inside it */
+.aw-minibar .aw-bar-close{ height:24px; min-width:26px; font-size:13px; }
+.aw-minibar .aw-bar-max{ height:24px; min-width:26px; }
+.aw-minibar .aw-bar-max svg{ width:11px; height:11px; }
 .aw-minibar .aw-bar-invite{ display:flex; align-items:center; gap:4px; width:auto; padding:0 6px;
   color:rgba(255,255,255,.82); font:inherit; font-size:10.5px; font-weight:500; white-space:nowrap; }
 .aw-minibar .aw-bar-invite svg{ width:11px; height:11px; }
@@ -4133,19 +4139,19 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
    real tabs, title beside the favicon, a speaker
    while the tab's page plays audio and an x on hover */
 .aw-bar-tabs{ display:flex; align-items:center; gap:2px; min-width:0; overflow:hidden; }
-.aw-bar-tab{ display:flex; align-items:center; justify-content:center; gap:0; height:22px; width:auto; flex:0 0 24px;
+.aw-bar-tab{ display:flex; align-items:center; justify-content:center; gap:0; height:28px; width:auto; flex:0 0 28px;
   padding:0; border:0; border-radius:6px; background:transparent; color:rgba(255,255,255,.75);
   cursor:pointer; font:inherit; min-width:0; position:relative;
   transition:flex-basis .6s ease, padding .6s ease, gap .6s ease, opacity .2s ease, background .15s ease, color .15s ease; }
-.aw-bar-tab img{ width:14px; height:14px; object-fit:contain; flex:none; pointer-events:none; display:block; }
+.aw-bar-tab img{ width:17px; height:17px; object-fit:contain; flex:none; pointer-events:none; display:block; }
 .aw-bar-tab.on{ color:#fff; }
 /* no highlight box around the mini's tab icons, not on
    hover and not on the active one: the active tab is
-   marked by a small violet line under its icon, in
-   the shell's accent violet, and that is all */
+   marked by a small violet dot under its icon, the
+   same dot the dock uses, and that is all */
 #romsWindow:not(.full) .aw-bar-tab:hover, .roms-clone:not(.full) .aw-bar-tab:hover{ background:transparent; }
 #romsWindow:not(.full) .aw-bar-tab.on::after, .roms-clone:not(.full) .aw-bar-tab.on::after{ content:''; position:absolute;
-  left:50%; bottom:0; width:10px; height:3px; border-radius:2px; background:#a78bfa;
+  left:50%; bottom:1px; width:5px; height:5px; border-radius:50%; background:#8b5cf6;
   transform:translateX(-50%); pointer-events:none; }
 /* the label is always in the tab, collapsed away in
    the mini: when the window maximises it opens out
@@ -4156,9 +4162,9 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   white-space:nowrap; text-overflow:ellipsis; font-size:12.5px; text-align:left;
   transition:max-width .6s ease, opacity .6s ease; }
 .aw-bar-tab-audio, .aw-bar-tab-x{ display:none; }
-.aw-bar-add{ flex:none; width:20px; min-width:20px; height:20px; font-size:14px; font-weight:300; }
-.aw-bar-appic{ display:grid; place-items:center; width:24px; height:22px; flex:none; }
-.aw-bar-appic img{ width:14px; height:14px; object-fit:contain; display:block; }
+.aw-bar-add{ flex:none; width:22px; min-width:22px; height:22px; font-size:14px; font-weight:300; }
+.aw-bar-appic{ display:grid; place-items:center; width:28px; height:28px; flex:none; }
+.aw-bar-appic img{ width:17px; height:17px; object-fit:contain; display:block; }
 /* in full the bar's tabs are the old head tabs, sized
    the way they were: the strip is as wide as its tabs
    at 152px each and gives ground when the bar runs
@@ -4169,8 +4175,9 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
    right of the last tab, like the old bar */
 #romsWindow.full .aw-bar-tabs, .roms-clone.full .aw-bar-tabs{ flex:0 1 auto; width:calc(var(--tabn, 1) * 152px); }
 #romsWindow.full .aw-bar-tab, .roms-clone.full .aw-bar-tab{ flex:0 1 152px; width:auto; min-width:0; max-width:none;
-  padding:0 4px 0 12px; gap:7px; justify-content:flex-start; overflow:hidden;
-  border-radius:8px 8px 0 0; font-size:12.5px; color:rgba(255,255,255,.65); }
+  height:28px; padding:0 6px 0 10px; gap:7px; justify-content:flex-start; align-items:center; overflow:hidden;
+  border-radius:10px; font-size:12.5px; color:rgba(255,255,255,.65); }
+#romsWindow.full .aw-bar-tab img, .roms-clone.full .aw-bar-tab img{ width:16px; height:16px; align-self:center; }
 /* a bar tab opens and closes the way the old head
    tabs did: it grows in from nothing and shrinks
    away to nothing while the rest travel with it */
@@ -4181,11 +4188,11 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
 #romsWindow.full .aw-bar-tab.tab-closing, .roms-clone.full .aw-bar-tab.tab-closing{ flex-grow:0 !important; flex-basis:0 !important; min-width:0 !important; padding-left:0 !important; padding-right:0 !important; }
 #romsWindow.full .aw-bar-tab:hover, .roms-clone.full .aw-bar-tab:hover{ background:rgba(255,255,255,.07); }
 #romsWindow.full .aw-bar-tab.on, .roms-clone.full .aw-bar-tab.on{ background:#202020; color:#fff; }
-#romsWindow.full .aw-bar-tab-label, .roms-clone.full .aw-bar-tab-label{ flex:1 1 auto; max-width:220px; opacity:1; }
-#romsWindow.full .aw-bar-tab-audio, .roms-clone.full .aw-bar-tab-audio{ width:13px; height:13px; place-items:center; color:rgba(255,255,255,.85); flex:none; }
+#romsWindow.full .aw-bar-tab-label, .roms-clone.full .aw-bar-tab-label{ flex:1 1 auto; max-width:220px; opacity:1; line-height:1.15; align-self:center; }
+#romsWindow.full .aw-bar-tab-audio, .roms-clone.full .aw-bar-tab-audio{ width:15px; height:15px; place-items:center; color:rgba(255,255,255,.85); flex:none; }
 #romsWindow.full .aw-bar-tab-audio.on, .roms-clone.full .aw-bar-tab-audio.on{ display:grid; }
-#romsWindow.full .aw-bar-tab-audio svg, .roms-clone.full .aw-bar-tab-audio svg{ width:13px; height:13px; display:block; }
-#romsWindow.full .aw-bar-tab-x, .roms-clone.full .aw-bar-tab-x{ width:17px; height:17px; flex:none; place-items:center; border-radius:4px; font-size:10px; line-height:1; color:rgba(255,255,255,.8); }
+#romsWindow.full .aw-bar-tab-audio svg, .roms-clone.full .aw-bar-tab-audio svg{ width:15px; height:15px; display:block; }
+#romsWindow.full .aw-bar-tab-x, .roms-clone.full .aw-bar-tab-x{ width:19px; height:19px; flex:none; place-items:center; border-radius:5px; font-size:10px; line-height:1; color:rgba(255,255,255,.8); }
 #romsWindow.full .aw-bar-tab:hover .aw-bar-tab-x, .roms-clone.full .aw-bar-tab:hover .aw-bar-tab-x{ display:grid; }
 #romsWindow.full .aw-bar-tab-x:hover, .roms-clone.full .aw-bar-tab-x:hover{ background:rgba(255,255,255,.16); color:#fff; }
 #romsWindow .roms-main, .roms-clone .roms-main{ border-top-left-radius:0; border-top-right-radius:0; }
@@ -7772,7 +7779,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1246</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1247</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18447,4 +18454,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1246 -->
+<!-- deploy retrigger 1119-1247 -->
