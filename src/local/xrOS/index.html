@@ -3779,8 +3779,8 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:20vw; top:calc(50vh - 18vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
-  transform:none; width:60vw; height:calc(60vw * 0.6);
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:20vw; top:calc(50vh - 19.5vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
+  transform:none; width:60vw; height:calc(60vw * 0.65);
   border-radius:24px; overflow:hidden; flex-direction:column;
   border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
@@ -4074,30 +4074,32 @@ body.xros-full-open .appwin.has-bar::before{ top:0; }
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-minibar,
 body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bottom:0;
   border-bottom:0; overflow:hidden; pointer-events:none; }
-/* a mini window's bar is an accessory over the top of
-   the window, never part of its layout: it slides up
-   into view while the pointer is over the window and
-   sinks back down out of view when the pointer leaves,
-   and the webview under it never moves or resizes.
-   full windows keep their bar in flow as they did */
+/* a mini window's bar is an extension of the window on
+   top of the view, never an overlay on it: at rest it
+   is folded away and the view fills the window. while
+   the pointer is over the window the shell grows the
+   window up by the bars height (see __barExt below)
+   and the bar unfolds into that new space at the top,
+   so the view under it keeps its exact size and place
+   on screen. full windows keep their bar as they did */
 #romsWindow:not(.full) .aw-minibar, .roms-clone:not(.full) .aw-minibar,
-.appwin:not(.full) .aw-minibar{ position:absolute; top:0; left:0; right:0; height:36px;
-  opacity:0; transform:translateY(10px); pointer-events:none;
-  transition:opacity .6s ease, transform .6s ease, background .3s ease; }
-#romsWindow:not(.full):hover .aw-minibar, .roms-clone:not(.full):hover .aw-minibar,
-.appwin:not(.full):hover .aw-minibar,
-#romsWindow:not(.full) .aw-minibar:active, .roms-clone:not(.full) .aw-minibar:active,
-.appwin:not(.full) .aw-minibar:active{ opacity:1; transform:translateY(0); pointer-events:auto; }
-/* the paint layers no longer track the bar in the mini:
-   they cover the whole window and the bar slides
-   over them. full windows keep the layer below the bar */
+.appwin:not(.full) .aw-minibar{ height:0; opacity:0; border-bottom:0;
+  overflow:hidden; pointer-events:none;
+  transition:height .6s ease, opacity .6s ease, padding .6s ease, background .3s ease; }
+#romsWindow.bar-ext:not(.full) .aw-minibar, .roms-clone.bar-ext:not(.full) .aw-minibar,
+.appwin.bar-ext:not(.full) .aw-minibar{ height:36px; opacity:1;
+  border-bottom:1px solid rgba(255,255,255,.07); overflow:visible; pointer-events:auto; }
+/* the paint layers start below the bar only while it
+   is extended; folded, they cover the whole window */
 #romsWindow:not(.full)::before, .roms-clone:not(.full)::before{ top:0; }
+#romsWindow.bar-ext:not(.full)::before, .roms-clone.bar-ext:not(.full)::before{ top:36px; }
 .appwin:not(.full).has-bar::before{ top:0; }
+.appwin.bar-ext:not(.full).has-bar::before{ top:36px; }
 /* while xrOS is open or a game is launched the bar
-   stays hidden even under the pointer */
+   stays folded even under the pointer */
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-minibar,
-body.xros-full-open .aw-minibar{ opacity:0 !important;
-  pointer-events:none !important; transform:translateY(10px) !important; }
+body.xros-full-open .aw-minibar{ height:0 !important; opacity:0 !important;
+  pointer-events:none !important; }
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #romsWindow::before,
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .roms-clone::before,
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .appwin.has-bar::before,
@@ -7776,7 +7778,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1248</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1249</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13998,6 +14000,63 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var activeInst = null;
     var seq = 0;
     var pendingTab = null;
+    /* the mini bar as an extension of the window: while
+       the pointer is over a mini window the window grows
+       up by the bars height and the bar unfolds into that
+       new space, so the view inside keeps its exact size
+       and place on screen. leaving shrinks it back */
+    if (!window.__barExtWired){
+      window.__barExtWired = true;
+      var barExtState = new WeakMap();
+      var BARH = 36;
+      function barExtWin(el){
+        return el && el.closest ? el.closest('#romsWindow, .roms-clone, .appwin') : null;
+      }
+      window.__barExt = function(win, on, snap){
+        if (!win || !win.querySelector('.aw-minibar')) return;
+        var st = barExtState.get(win);
+        if (win.classList.contains('full')){
+          if (st){ barExtState.delete(win); win.classList.remove('bar-ext'); }
+          return;
+        }
+        if (on){
+          if (st) return;
+          if (document.body.classList.contains('xros-full-open')) return;
+          var r = win.getBoundingClientRect();
+          var nt = Math.max(0, r.top - BARH);
+          barExtState.set(win, { added: r.top - nt });
+          win.style.top = nt + 'px';
+          win.style.height = (r.height + BARH) + 'px';
+          win.classList.add('bar-ext');
+        } else {
+          if (!st) return;
+          barExtState.delete(win);
+          var r2 = win.getBoundingClientRect();
+          var t0 = '';
+          if (snap){ t0 = win.style.transition; win.style.transition = 'none'; }
+          win.style.top = (r2.top + st.added) + 'px';
+          win.style.height = (r2.height - BARH) + 'px';
+          win.classList.remove('bar-ext');
+          if (snap){ void win.offsetWidth; win.style.transition = t0; }
+        }
+      };
+      document.addEventListener('mouseover', function(e){
+        var w = barExtWin(e.target);
+        if (w) window.__barExt(w, true);
+      });
+      document.addEventListener('mouseout', function(e){
+        var w = barExtWin(e.target);
+        if (!w) return;
+        if (e.relatedTarget && w.contains(e.relatedTarget)) return;
+        window.__barExt(w, false);
+      });
+      document.addEventListener('click', function(e){
+        var b = e.target && e.target.closest ? e.target.closest('.aw-bar-max') : null;
+        if (!b) return;
+        var w = barExtWin(b);
+        if (w && barExtState.get(w)) window.__barExt(w, false, true);
+      }, true);
+    }
     function wireExplorer(win, key){
       win.dataset.wiKey = key;
       /* no sidebar toggle any more: the sidebar stays hidden */
@@ -14957,9 +15016,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        never breaks */
     function defaultWindowGeo(){
       var w = Math.round(innerWidth * 0.60);
-      var h = Math.round(w * 0.6);
+      var h = Math.round(w * 0.65);
       var maxH = innerHeight - 132;
-      if (h > maxH){ h = maxH; w = Math.round(h / 0.6); }
+      if (h > maxH){ h = maxH; w = Math.round(h / 0.65); }
       return {
         left: Math.round((innerWidth - w) / 2) + 'px',
         top: Math.round((innerHeight - h) / 2) + 'px',
@@ -18451,4 +18510,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1248 -->
+<!-- deploy retrigger 1119-1249 -->
