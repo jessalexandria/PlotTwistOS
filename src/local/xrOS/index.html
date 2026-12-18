@@ -4074,6 +4074,38 @@ body.xros-full-open .appwin.has-bar::before{ top:0; }
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-minibar,
 body.xros-full-open .aw-minibar{ height:0; opacity:0; padding-top:0; padding-bottom:0;
   border-bottom:0; overflow:hidden; pointer-events:none; }
+/* a mini window's bar rests folded away and the contents
+   take its space: it slides up into view while the
+   pointer is over the window and sinks back down out
+   of view when the pointer leaves. full windows keep
+   their bar as they did */
+#romsWindow:not(.full) .aw-minibar, .roms-clone:not(.full) .aw-minibar,
+.appwin:not(.full) .aw-minibar{ height:0; opacity:0; border-bottom:0;
+  overflow:hidden; pointer-events:none; transform:translateY(10px);
+  transition:height .6s ease, opacity .6s ease, padding .6s ease, background .3s ease, transform .6s ease; }
+#romsWindow:not(.full):hover .aw-minibar, .roms-clone:not(.full):hover .aw-minibar,
+.appwin:not(.full):hover .aw-minibar,
+#romsWindow:not(.full) .aw-minibar:active, .roms-clone:not(.full) .aw-minibar:active,
+.appwin:not(.full) .aw-minibar:active{ height:32px; opacity:1;
+  border-bottom:1px solid rgba(255,255,255,.07); overflow:visible;
+  pointer-events:auto; transform:translateY(0); }
+/* the paint layers track the folded bar: they start at
+   the very top until the bar slides in over them */
+#romsWindow:not(.full)::before, .roms-clone:not(.full)::before{ top:0; }
+#romsWindow:not(.full):hover::before, .roms-clone:not(.full):hover::before{ top:32px; }
+.appwin.has-bar::before{ top:0; }
+.appwin.has-bar:hover::before{ top:32px; }
+.appwin.full.has-bar::before{ top:32px; }
+/* while xrOS is open or a game is launched the bar
+   stays folded even under the pointer */
+body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-minibar,
+body.xros-full-open .aw-minibar{ height:0 !important; opacity:0 !important;
+  pointer-events:none !important; transform:translateY(10px) !important; }
+body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #romsWindow::before,
+body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .roms-clone::before,
+body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .appwin.has-bar::before,
+body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before,
+body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
 .aw-minibar .aw-bar-btns{ margin-left:auto; display:flex; align-items:center; gap:2px; flex:none; }
 /* in the mini the bar's right group sits a little
    further off the window's right edge; in full the
@@ -7740,7 +7772,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1245</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1246</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18415,4 +18447,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1245 -->
+<!-- deploy retrigger 1119-1246 -->
