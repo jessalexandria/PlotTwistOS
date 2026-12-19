@@ -3491,7 +3491,7 @@ body.wallet-open .appwin.full, body.wallet-anim .appwin.full{ transition:opacity
 body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * var(--wallet-push, 0px)) 0; }
 /* maximised windows keep the 16px margin; the room frame
    itself runs full bleed */
-.appwin.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 122px) !important; border:0 !important; border-radius:16px !important; }
+.appwin.full{ left:0 !important; top:0 !important; width:100vw !important; height:100vh !important; border:0 !important; border-radius:0 !important; }
 /* window order is the user's: opening or closing xrOS never
    re-stacks anything. the shared browser and live tv stay over
    xrOS by their normal app tier, and the file explorer stays
@@ -3804,7 +3804,7 @@ body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before
 /* maximised exactly like an app window: the 16px black
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
-#romsWindow.full, .roms-clone.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 122px) !important; border:0 !important; border-radius:16px !important; transform:none; }
+#romsWindow.full, .roms-clone.full{ left:0 !important; top:0 !important; width:100vw !important; height:100vh !important; border:0 !important; border-radius:0 !important; transform:none; }
 #romsWindow.anim, .roms-clone.anim{ transition:left .6s ease, top .6s ease, width .6s ease, height .6s ease, transform .6s ease, scale .6s ease; }
 /* one curve and one clock for the whole xrOS move, so
    the window and xrOS read as a single fluid motion */
@@ -5456,7 +5456,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
   <div id="shWinIcons"></div>
   <div id="wiTabTip"><img alt=""><span></span></div>
-  <div id="wiCtxMenu"><button type="button" id="wiCtxInviteBtn" style="display:none">Invite to Join</button><button type="button" id="wiCtxMaxBtn" style="display:none">Maximize</button><button type="button" id="wiCtxPinBtn" style="display:none">Pin to Dock</button><button type="button" id="wiCtxTabBtn" style="display:none">Close Tab</button><button type="button" id="wiCtxWinBtn">Close Window</button></div>
+  <div id="wiCtxMenu"><button type="button" id="wiCtxInviteBtn" style="display:none">Invite to Join</button><button type="button" id="wiCtxMaxBtn" style="display:none">Enter Full Screen</button><button type="button" id="wiCtxPinBtn" style="display:none">Pin to Dock</button><button type="button" id="wiCtxTabBtn" style="display:none">Close Tab</button><button type="button" id="wiCtxWinBtn">Close Window</button></div>
   <button id="shPlusBtn" type="button" title="open file explorer"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
   <button id="shJoinBar">Join Server</button>
   <div id="shellDeskIcons"></div>
@@ -7780,7 +7780,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1252</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1253</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14975,15 +14975,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var templateInst = null;
     /* the one default window geometry: a window opens
        fully stretched, 16px of padding at the top, left
-       and right edges, and its bottom at the top of the
-       dock, the same 106px bottom the dock popup widgets
-       sit at. the full class geometry matches it */
+       and right edges, and its bottom at the same bottom
+       the dock popup widgets sit at: 10px above the top
+       of the dock row, the clock's top edge, which is
+       how the clock, sessions and wallet popups place
+       themselves */
     function defaultWindowGeo(){
+      var dt = document.querySelector('.sh-datetime');
+      var popBottom = dt ? Math.round(innerHeight - dt.getBoundingClientRect().top + 10) : 68;
       return {
         left: '16px',
         top: '16px',
         width: (innerWidth - 32) + 'px',
-        height: (innerHeight - 16 - 106) + 'px'
+        height: (innerHeight - 16 - popBottom) + 'px'
       };
     }
     function placeSpawn(el){
@@ -17754,6 +17758,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     if (wiCtxEl && wiCtxEl.parentNode !== document.body) document.body.appendChild(wiCtxEl);
     var wiTipImg = wiTip ? wiTip.querySelector('img') : null;
     var wiTipTxt = wiTip ? wiTip.querySelector('span') : null;
+    /* the dock popup bottom: the same value the clock,
+       sessions and wallet popups use, 10px above the
+       top of the dock row (the clock's top edge) */
+    function wiPopBottom(){
+      var dt = document.querySelector('.sh-datetime');
+      if (!dt) return '68px';
+      return Math.round(innerHeight - dt.getBoundingClientRect().top + 10) + 'px';
+    }
     function wiTipShow(img){
       if (!wiTip || !img) return;
       var b = img.closest ? img.closest('.sh-win-ic') : null;
@@ -17766,9 +17778,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var tw = wiTip.offsetWidth, th = wiTip.offsetHeight;
       wiTip.style.left = Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, innerWidth - tw - 8)) + 'px';
       /* the name popup always sits at the same bottom
-         as the other dock popup widgets, 106px */
+         as the other dock popup widgets */
       wiTip.style.top = 'auto';
-      wiTip.style.bottom = '106px';
+      wiTip.style.bottom = wiPopBottom();
     }
     function wiTipHide(){ if (wiTip) wiTip.classList.remove('show'); }
     if (shWinIcons){
@@ -17844,7 +17856,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var mw0 = wiCtx.offsetWidth;
           wiCtx.style.left = Math.max(8, Math.min(r0.left + r0.width / 2 - mw0 / 2, innerWidth - mw0 - 8)) + 'px';
           wiCtx.style.top = 'auto';
-          wiCtx.style.bottom = '106px';
+          wiCtx.style.bottom = wiPopBottom();
           return;
         }
         wiCtxHide();
@@ -17873,7 +17885,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (wiCtxMaxBtn){
         var canFull = !putAway && (w.__setExplorerFull || w.classList.contains('appwin'));
         wiCtxMaxBtn.style.display = canFull ? '' : 'none';
-        wiCtxMaxBtn.textContent = w.classList.contains('full') ? 'Minimize' : 'Maximize';
+        wiCtxMaxBtn.textContent = w.classList.contains('full') ? 'Exit Full Screen' : 'Enter Full Screen';
       }
       /* pin to dock: a pinned icon stays on the dock
          even when its window is closed. the built in
@@ -17908,9 +17920,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var mw = wiCtx.offsetWidth, mh = wiCtx.offsetHeight;
       wiCtx.style.left = Math.max(8, Math.min(r.left + r.width / 2 - mw / 2, innerWidth - mw - 8)) + 'px';
       /* the right click popup always sits at the same
-         bottom as the other dock popup widgets, 106px */
+         bottom as the other dock popup widgets */
       wiCtx.style.top = 'auto';
-      wiCtx.style.bottom = '106px';
+      wiCtx.style.bottom = wiPopBottom();
     }, true);
     if (wiCtx){
       var wiCtxBtn = document.getElementById('wiCtxWinBtn') || wiCtx.querySelector('button');
@@ -18771,4 +18783,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1252 -->
+<!-- deploy retrigger 1119-1253 -->
