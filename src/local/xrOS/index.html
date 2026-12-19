@@ -7779,7 +7779,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1254</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1255</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17227,6 +17227,24 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        pins it, and a pinned icon stays on the dock even
        when its window is closed. the order the icons sit
        in is the user's too, from dragging them */
+    /* the dock hover peek: the icon whose window is
+       being previewed on top. it stays up while the
+       pointer is anywhere on the dock, gaps between
+       icons included, and only comes down when the
+       pointer moves onto another icon or off the dock
+       altogether */
+    var wiPeekBtn = null;
+    function wiPeekRestore(){
+      if (!wiPeekBtn) return;
+      var w = wiPeekBtn.__win;
+      wiPeekBtn = null;
+      if (w && w.__peekPrev){
+        w.style.zIndex = w.__peekPrev.z;
+        window.__frontWin = w.__peekPrev.front;
+        delete w.__peekPrev;
+        refreshWinIcons();
+      }
+    }
     function dockPins(){ try { var p = JSON.parse(localStorage.getItem('totlDockPins') || '[]'); return Array.isArray(p) ? p : []; } catch(e){ return []; } }
     function saveDockPins(p){ try { localStorage.setItem('totlDockPins', JSON.stringify(p)); } catch(e){} }
     function dockOrder(){ try { var o = JSON.parse(localStorage.getItem('totlDockOrder') || 'null'); return Array.isArray(o) ? o : null; } catch(e){ return null; } }
@@ -17438,21 +17456,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
              a click made the raise permanent first */
           b.addEventListener('pointerenter', function(){
             if (b.__dragging) return;
+            /* moving onto another icon ends the last
+               icon's peek before this one starts */
+            if (wiPeekBtn && wiPeekBtn !== b) wiPeekRestore();
             var w = b.__win;
             if (!w || !w.isConnected || w.__closing) return;
             if (w.classList.contains('minimized') || w.classList.contains('dock-min')) return;
             if (wiFrontOf(w) === w) return;
             w.__peekPrev = { z: w.style.zIndex, front: window.__frontWin };
+            wiPeekBtn = b;
             raiseWin(w);
-          });
-          b.addEventListener('pointerleave', function(){
-            var w = b.__win;
-            if (w && w.__peekPrev){
-              w.style.zIndex = w.__peekPrev.z;
-              window.__frontWin = w.__peekPrev.front;
-              delete w.__peekPrev;
-              refreshWinIcons();
-            }
           });
           /* drag an icon sideways to reorder the dock:
              past a few px the press becomes a drag, the
@@ -17797,6 +17810,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (t.tagName === 'IMG' && t.closest && t.closest('.sh-win-ic')) wiTipHide();
       });
       shWinIcons.addEventListener('pointerdown', wiTipHide);
+      /* the peek ends only when the pointer leaves the
+         icon row or the dock altogether: the gaps
+         between icons are still the dock */
+      shWinIcons.addEventListener('pointerleave', function(){ wiPeekRestore(); });
+      var sbEl2 = document.getElementById('shellBar');
+      if (sbEl2) sbEl2.addEventListener('pointerleave', function(){ wiPeekRestore(); });
     }
     /* right clicking a dock app icon brings up a liquid
        glass popup with close window, for that icon's
@@ -18787,4 +18806,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1254 -->
+<!-- deploy retrigger 1119-1255 -->
