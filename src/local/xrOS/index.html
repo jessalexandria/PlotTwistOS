@@ -3618,20 +3618,16 @@ body.os-shell.win-full #marginFrame{ display:none; }
    the same 16px margin and the xrOS window's radius.
    the window and the room push with it as it opens */
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #walletNotch,
-body.os-shell.xros-full-open #walletNotch,
-body.os-shell.win-full #walletNotch{ display:block !important; position:fixed; right:16px; z-index:2147482900; }
+body.os-shell.xros-full-open #walletNotch{ display:block !important; position:fixed; right:16px; z-index:2147482900; }
 /* the notch and its icon slide in from the right
    when xrOS opens and back out when it closes */
 body.os-shell #walletNotch{ display:block !important; transform:translateX(calc(100% + 16px)); visibility:hidden; transition:transform .45s ease, opacity .3s ease, visibility .45s ease; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #walletNotch,
-body.os-shell.xros-full-open #walletNotch,
-body.os-shell.win-full #walletNotch{ transform:translateX(0); visibility:visible; }
+body.os-shell.xros-full-open #walletNotch{ transform:translateX(0); visibility:visible; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #walletHoverZone,
-body.os-shell.xros-full-open #walletHoverZone,
-body.os-shell.win-full #walletHoverZone{ display:block !important; position:fixed; right:0; top:8vh; width:24px; height:84vh; z-index:2147482900; }
+body.os-shell.xros-full-open #walletHoverZone{ display:block !important; position:fixed; right:0; top:8vh; width:24px; height:84vh; z-index:2147482900; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #walletDrawer,
-body.os-shell.xros-full-open #walletDrawer,
-body.os-shell.win-full #walletDrawer{ display:block !important; position:fixed; top:0; right:0; width:calc(100vh * .4621); height:100vh; z-index:2147482901; }
+body.os-shell.xros-full-open #walletDrawer{ display:block !important; position:fixed; top:0; right:0; width:calc(100vh * .4621); height:100vh; z-index:2147482901; }
 body.os-shell #walletDrawer iframe{ top:16px; left:16px; width:calc(100% - 32px); height:calc(100% - 32px); border-radius:20px; }
 body.os-shell.xros-full-open #psGameTrigger, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #psGameTrigger{ display:block; visibility:visible; opacity:1; position:fixed; left:0; width:100%; bottom:0; height:40px; z-index:2147483000 !important; pointer-events:auto; background:transparent; transition:opacity .3s ease; }
 /* the bottom trigger spans the whole width of the
@@ -5461,7 +5457,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   <button class="sh-avatar" id="shAvatar" title="switch profile"><span class="sh-avatar-face"></span><span class="sh-avatar-pc"></span></button>
   <div id="shQuitModule"><div class="sh-qm-card"><div class="sh-qm-title">Are you sure you want to quit?</div><div class="sh-qm-sub">Your game session will end.</div><div class="sh-qm-row"><button id="shQuitYes" type="button">Quit</button><button id="shQuitNo" type="button">Keep playing</button></div></div></div>
   <div class="sh-nav" id="shNav"><button id="shBackBtn" class="sh-nav-btn" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button id="shFwdBtn" class="sh-nav-btn" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
-  <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
+  <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
   <div id="shWinIcons"></div>
   <div id="wiTabTip"><img alt=""><span></span></div>
   <div id="wiCtxMenu"><button type="button" id="wiCtxInviteBtn" style="display:none">Invite to Join</button><button type="button" id="wiCtxMaxBtn" style="display:none">Enter Full Screen</button><button type="button" id="wiCtxPinBtn" style="display:none">Pin to Dock</button><button type="button" id="wiCtxTabBtn" style="display:none">Close Tab</button><button type="button" id="wiCtxWinBtn">Close Window</button></div>
@@ -7788,7 +7784,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1262</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1264</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13569,11 +13565,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function dockOut(e){
       var t = e && e.relatedTarget;
       if (window.__onDock && window.__onDock(t)) return;
+      if (t && t.closest && t.closest('#walletDrawer, #walletNotch, #walletHoverZone')) return;
       clearTimeout(dockHideTimer);
-      dockHideTimer = setTimeout(function(){ document.body.classList.remove('dock-up'); }, 220);
+      dockHideTimer = setTimeout(function(){
+        /* the wallet opening under the pointer is not
+           a mouse out: the dock stays while it is used */
+        if (document.body.classList.contains('wallet-open') || document.body.classList.contains('wallet-anim')) return;
+        document.body.classList.remove('dock-up');
+      }, 220);
     }
     function dockIn(){ clearTimeout(dockHideTimer); }
-    document.querySelectorAll('#shAvatar, .sh-searchwrap, .sh-nav, #shWinIcons, #shPlusBtn, #shJoinBar, #shellBar .sh-tray, #shellBar .sh-datetime, #shellBar #shSessBtn, #footerTrigger, #footerTriggerLine').forEach(function(el){
+    document.querySelectorAll('#shAvatar, .sh-searchwrap, .sh-nav, #shWinIcons, #shPlusBtn, #shJoinBar, #shellBar .sh-tray, #shellBar .sh-datetime, #shellBar #shSessBtn, #footerTrigger, #footerTriggerLine, #walletDrawer, #walletNotch, #walletHoverZone').forEach(function(el){
       el.addEventListener('mouseleave', dockOut);
       el.addEventListener('mouseenter', dockIn);
     });
@@ -13644,6 +13646,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
      pages, a file address for files). most recently opened wins. */
   window.__shWins = window.__shWins || [];
   window.shCurWin = function(){
+    /* a closed window's entry dies with it: entries
+       whose window has left the page or lost its open
+       state are pruned before anything resolves, so
+       the bar can never keep showing a window that
+       is gone. with nothing left the bar empties and
+       its placeholder shows */
+    var st = window.__shWins;
+    for (var i = st.length - 1; i >= 0; i--){
+      var w0 = st[i].win;
+      if (w0 && (!w0.isConnected || !w0.classList.contains('open') || w0.__closing)) st.splice(i, 1);
+    }
     /* the search bar always reflects the active
        window: the front explorer window reports its
        own current view live, before any stack entry */
@@ -13651,7 +13664,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var fa = window.__shFrontAddr();
       if (fa) return fa;
     }
-    var st = window.__shWins;
     var fw = window.__frontWin;
     if (fw) for (var i = st.length - 1; i >= 0; i--) if (st[i].win === fw) return st[i];
     return st.length ? st[st.length - 1] : null;
@@ -13679,7 +13691,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     inp.__fadeT = setTimeout(function(){
       inp.__fadeT = null;
       inp.value = t;
-      inp.placeholder = t ? '' : 'Search...';
+      inp.placeholder = t ? '' : 'Search…';
       inp.classList.toggle('sh-addr', !!t);
       inp.style.opacity = '';
     }, 230);
@@ -13887,20 +13899,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
      measuring to its top held windows some 30px higher
      than the dock they can see */
   window.__dockBottom = function(){
-    var top = 0;
-    var els = [document.getElementById('shAvatar'), document.getElementById('shWinIcons'),
-      document.querySelector('.sh-searchwrap'), document.querySelector('.sh-datetime')];
-    for (var i = 0; i < els.length; i++){
-      var el = els[i];
-      if (!el) continue;
-      var r = el.getBoundingClientRect();
-      if (r.height > 0 && r.top > 0 && r.top < innerHeight && (!top || r.top < top)) top = r.top;
-    }
-    if (!top){
-      var sb = document.getElementById('shellBar');
-      top = innerHeight - (sb ? sb.offsetHeight : 96);
-    }
-    return Math.round(top);
+    /* the top of the dock's backdrop box: the backdrop
+       is the dock's shadow, so a window bottom held at
+       this line sits above the dock and its shadow
+       both, never under either */
+    var sb = document.getElementById('shellBar');
+    var h = sb ? (sb.offsetHeight || 96) : 96;
+    return Math.round(innerHeight - h);
   };
   window.__boundWindow = function(win, left, top, r, layout){
     r = r || win.getBoundingClientRect();
@@ -14797,7 +14802,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          shell search bar's terms */
       inst.currentAddr = function(){
         var s = tabState();
-        if (s.dash) return { t: s.appName || s.dash, a: s.dash, d: '' };
+        if (s.dash) return { t: s.appName || s.dash, a: s.dash.charAt(0) === '/' ? 'totl.us' + s.dash : s.dash, d: '' };
         return { t: titleFor(s.cur.path), a: addrFor(s.cur.path), d: '' };
       };
       inst.urlTabState = function(url){
@@ -15049,18 +15054,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        the unmaximised geometry only: full screen takes
        the whole screen and sits behind the dock */
     function defaultWindowGeo(){
-      /* the bottom edge lines up with the bottom edge
-         of the dock popup widgets: the same formula
-         they place themselves with, 10px above the top
-         of the dock row. that also keeps the window
-         clear of the dock's shadow */
-      var dtEl = document.querySelector('.sh-datetime');
-      var popGap = dtEl ? Math.round(innerHeight - dtEl.getBoundingClientRect().top + 10) : 68;
+      /* the bottom edge sits on the dock limit line:
+         the top of the dock's backdrop, above the dock
+         and its shadow */
       return {
         left: '16px',
         top: '16px',
         width: (innerWidth - 32) + 'px',
-        height: Math.round(innerHeight - 16 - popGap) + 'px'
+        height: Math.round(window.__dockBottom() - 16) + 'px'
       };
     }
     function placeSpawn(el, forceNormal){
@@ -15133,7 +15134,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var fw = window.__frontWin;
       if (!fw) return null;
       var out = null;
-      instances.forEach(function(o){ if (o.el === fw && o.el.classList.contains('open')) out = o; });
+      instances.forEach(function(o){ if (o.el === fw && o.el.classList.contains('open') && !o.el.__closing) out = o; });
       return out && out.currentAddr ? out.currentAddr() : null;
     };
     window.__findExplorerTab = function(url){
@@ -16218,7 +16219,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   }
   document.addEventListener('mousemove', function(e){
     if (!gtActive()){
-      if (document.body.classList.contains('dock-up') && e.clientY < innerHeight - 64 && !onDockControl(e))
+      if (document.body.classList.contains('dock-up') && e.clientY < innerHeight - 64 && !onDockControl(e)
+        && !document.body.classList.contains('wallet-open') && !document.body.classList.contains('wallet-anim'))
         document.body.classList.remove('dock-up');
       return;
     }
@@ -16383,6 +16385,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       else if (el.id === 'cmdTerm') el.style.zIndex = Math.min(++romWinZ, 9499);
       else if (el.classList.contains('ps-window')) el.style.zIndex = ++frameWinZ;
       if (window.__frontWin !== wasFront && window.shShowTitle) window.shShowTitle();
+      if (window.__frontWin !== wasFront && window.__syncShellWinState) window.__syncShellWinState();
     }
     document.addEventListener('pointerdown', function(e){
       var w = e.target && e.target.closest && e.target.closest('.appwin, #romsWindow, .roms-clone, #cmdTerm, .ps-window, #xrosWindow');
@@ -16981,7 +16984,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        open behind a fullscreen app */
     function syncShellWinState(){
       var anyFull = !!document.querySelector('.appwin.full:not(.dock-min), #romsWindow.full.open:not(.minimized), .roms-clone.full.open:not(.minimized)');
-      document.body.classList.toggle('win-full', anyFull);
+      /* the dock answers to the window in front: a full
+         screen window in front hides it, switching to a
+         window that is not full screen brings it back,
+         switching back hides it again */
+      var fw = window.__frontWin;
+      var frontFull = !!(fw && fw.classList && fw.classList.contains('open') && fw.classList.contains('full') && !fw.classList.contains('dock-min') && !fw.classList.contains('minimized'));
+      document.body.classList.toggle('win-full', frontFull);
       var homeOpen = document.body.classList.contains('ps-launched') && !document.body.classList.contains('ps-minimized') && !document.body.classList.contains('ps-home-mini');
       var appMax = anyFull || document.body.classList.contains('xros-full-open');
       document.body.classList.toggle('join-lock', !!(appMax && homeOpen));
@@ -17404,6 +17413,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function refreshWinIcons(){
       if (!shWinIcons) return;
       window.__syncWinShadow();
+      /* a closed front window leaves the front slot
+         stale: hand it to the highest window still
+         open, or clear it when none are */
+      var fw = window.__frontWin;
+      if (fw && (!fw.isConnected || !fw.classList.contains('open') || fw.__closing)){
+        var best = null, bestZ = -1;
+        document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open, #cmdTerm.open, #xrosWindow.open').forEach(function(w){
+          var z = parseInt(w.style.zIndex || '0', 10) || 0;
+          if (z > bestZ){ bestZ = z; best = w; }
+        });
+        window.__frontWin = best;
+      }
+      /* the search bar re-reads the live front window
+         on every icon refresh, so a window finishing
+         its close takes its address out of the bar */
+      if (window.shShowTitle) window.shShowTitle();
       /* a refresh skipped mid press is owed, not dropped:
          a close landing during a dock press used to leave
          its icon stuck in its last state, dimmed included */
@@ -17532,6 +17557,24 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           syncShellWinState();
           refreshWinIcons();
         }});
+      });
+      /* pinning an open window hands its own dock icon
+         to the pin: the button is re-keyed where it
+         sits, so the icon never moves, collapses or
+         slides when it becomes a pin */
+      want.forEach(function(e){
+        if (e.key.indexOf('pin:') !== 0 || !e.win) return;
+        var oldKey = null;
+        if (e.win.id === 'romsWindow' || e.win.classList.contains('roms-clone')) oldKey = e.win.dataset.wiKey;
+        else if (e.win.classList.contains('appwin')) oldKey = 'win:' + e.win.id;
+        if (!oldKey || oldKey === e.key) return;
+        var b0 = wiKeys[oldKey];
+        if (!b0) return;
+        wiKeys[e.key] = b0;
+        delete wiKeys[oldKey];
+        b0.dataset.wi = e.key;
+        var oi = wiOrderArr.indexOf(oldKey);
+        if (oi !== -1) wiOrderArr[oi] = e.key;
       });
       var seen = {};
       want.forEach(function(e){ seen[e.key] = e; });
@@ -18062,6 +18105,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var js = w.__joinState ? w.__joinState() : null;
           var av = js && js.list ? js.list[js.active || 0] : null;
           if (av && av.dash) pinRec = { key: 'view:' + av.dash, kind: 'view', url: av.dash, name: av.appName || av.name || 'App', icon: av.icon || '' };
+          else if (av) pinRec = { key: 'view:/dashboard/', kind: 'view', url: '/dashboard/', name: av.appName || av.name || 'Applications', icon: av.icon || '/favicon.ico' };
         } else if (w.classList.contains('gamewin')){
           if (w.dataset.url) pinRec = { key: 'game:' + w.dataset.url, kind: 'game', url: w.dataset.url, name: w.dataset.title || 'Game', icon: 'retroarch.png' };
         } else if (w.classList.contains('appwin')){
@@ -18955,4 +18999,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1262 -->
+<!-- deploy retrigger 1119-1264 -->
