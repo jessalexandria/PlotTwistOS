@@ -3110,7 +3110,7 @@ body.os-shell #shellBg{ display:none; border:16px solid #000; box-sizing:border-
   -webkit-mask-image:radial-gradient(ellipse 66% 62% at 50% 47%, #000 58%, transparent 79%);
   mask-image:radial-gradient(ellipse 66% 62% at 50% 47%, #000 58%, transparent 79%); }
 /* the shell bar: profile, add, home, browser search, tiles */
-#shellBar{ display:none; position:absolute; left:0; right:0; bottom:0; height:96px; z-index:2147483001;
+#shellBar{ display:none; position:absolute; left:0; right:0; bottom:0; height:96px; z-index:2147483001; pointer-events:none;
   box-sizing:border-box; align-items:center; gap:8px; padding:16px 0 4px 20px;
   background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('partyBar.png') center bottom / 100% 96px no-repeat;
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#e8e8ea;
@@ -3223,6 +3223,7 @@ body.os-shell #frame > .sh-desk-ic{ display:flex; }
 .sh-desk-ic span{ font-size:12px; color:#fff; text-align:center; text-shadow:0 1px 3px rgba(0,0,0,.8); line-height:1.2; user-select:none; -webkit-user-select:none; }
 .sh-desk-col2{ position:absolute; left:102px; top:0; display:flex; flex-direction:column; gap:18px; }
 body.os-shell #shellBar{ display:flex; }
+#shellBar .sh-tray, #shellBar .sh-datetime, #shellBar #shSessBtn{ pointer-events:auto; }
 .sh-avatar{ position:absolute; left:20px; bottom:20px; z-index:9600; display:none;
   width:44px; height:44px; border-radius:50%; cursor:pointer;
   background:none;
@@ -3305,6 +3306,7 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.7); }
 .sh-win-ic img{ width:100%; height:100%; object-fit:contain; border-radius:6px; display:block; }
+.sh-win-ic img.wi-xfade{ position:absolute; top:5px; left:5px; width:30px; height:30px; object-fit:contain; border-radius:6px; transition:opacity .22s ease; pointer-events:none; }
 .sh-win-ic svg{ width:100%; height:100%; display:block; }
 .sh-win-ic{ position:relative; }
 .sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#53545c; opacity:0; transition:opacity .35s ease, background .35s ease; pointer-events:none; }
@@ -3488,12 +3490,12 @@ body.win-resizing .appwin{ transition:none !important; }
 body:has(.appwin.dragging) *{ -webkit-user-select:none !important; user-select:none !important; }
 #xrosMiniOverlay, #hpMiniOverlay, #xrosGameWrap{ -webkit-user-select:none; user-select:none; }
 body.wallet-open .appwin:not(.full){ translate:calc(-1 * var(--wallet-push, 0px)) 0; }
-body.wallet-open .appwin.full{ width:calc(100vw - var(--wallet-w, 0px) - 32px) !important; }
+body.wallet-open .appwin.full{ width:calc(100vw - var(--wallet-w, 0px)) !important; }
 body.wallet-open .appwin.full, body.wallet-anim .appwin.full{ transition:opacity .28s ease, left .38s ease, top .38s ease, width var(--wallet-motion), height .38s ease, translate var(--wallet-motion); background:#000; }
 body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * var(--wallet-push, 0px)) 0; }
 /* maximised windows keep the 16px margin; the room frame
    itself runs full bleed */
-.appwin.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 32px) !important; border-radius:24px !important; }
+.appwin.full{ left:0 !important; top:0 !important; width:100vw !important; height:calc(100vh - 16px) !important; border-radius:0 0 24px 24px !important; }
 /* window order is the user's: opening or closing xrOS never
    re-stacks anything. the shared browser and live tv stay over
    xrOS by their normal app tier, and the file explorer stays
@@ -3540,19 +3542,19 @@ body.os-shell.xros-full-open :is(.appwin:not(.full) .aw-module, #romsWindow.open
 /* a fullscreen app window behaves like a fullscreen game for the
    dock: it slides down, the bottom trigger summons it back, and
    join stays disabled while xrOS is open behind the app */
-body.os-shell.xros-full-open:not(.win-full) #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) #shellBar{ transform:translateY(100%) !important; }
-body.os-shell.xros-full-open.dock-up #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shellBar{ transform:translateY(0) !important; }
+body.os-shell.win-full #shellBar, body.os-shell.xros-full-open:not(.win-full) #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) #shellBar{ transform:translateY(100%) !important; }
+body.os-shell.win-full.dock-up #shellBar, body.os-shell.xros-full-open.dock-up #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shellBar{ transform:translateY(0) !important; }
 /* the dock hiding is a slide and the search bar rides it,
    same .45s ease as the bar and the icons, no fade. xrOS
    opening and closing is the fade above and touches only
    opacity, so the two never leak into each other: a hidden
    dock under xrOS stays slid down while it fades */
-body:where(.os-shell.ps-game:not(.ps-minimized):not(.ps-game-mini):not(.dock-up)) .sh-searchwrap{ transform:translateY(calc(100% + 22px)) !important; pointer-events:none; }
-body.os-shell.xros-full-open:not(.win-full) #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) #shAvatar{ transform:translateY(calc(100% + 20px)); }
-body.os-shell.xros-full-open.dock-up #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shAvatar{ transform:translateY(0); }
-body.os-shell.xros-full-open:not(.dock-up):not(.win-full) .sh-nav, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) .sh-nav{ transform:translateY(calc(100% + 22px)) !important; opacity:0; }
-body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shWinIcons, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; opacity:0; }
-body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shPlusBtn, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shPlusBtn{ transform:translateY(calc(100% + 24px)) !important; opacity:0; }
+body:where(.os-shell.win-full:not(.dock-up), .os-shell.ps-game:not(.ps-minimized):not(.ps-game-mini):not(.dock-up)) .sh-searchwrap{ transform:translateY(calc(100% + 22px)) !important; pointer-events:none; }
+body.os-shell.win-full #shAvatar, body.os-shell.xros-full-open:not(.win-full) #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) #shAvatar{ transform:translateY(calc(100% + 20px)); }
+body.os-shell.win-full.dock-up #shAvatar, body.os-shell.xros-full-open.dock-up #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shAvatar{ transform:translateY(0); }
+body.os-shell.win-full:not(.dock-up) .sh-nav, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) .sh-nav, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) .sh-nav{ transform:translateY(calc(100% + 22px)) !important; opacity:0; }
+body.os-shell.win-full:not(.dock-up) #shWinIcons, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shWinIcons, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; opacity:0; }
+body.os-shell.win-full:not(.dock-up) #shPlusBtn, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shPlusBtn, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shPlusBtn{ transform:translateY(calc(100% + 24px)) !important; opacity:0; }
 body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; }
 /* the dock format switch fades: every element
    carries opacity in its transition, so moving
@@ -3606,7 +3608,7 @@ body.os-shell.win-full #psGameTrigger{ display:block; visibility:visible; opacit
 #marginFrame{ display:none; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #marginFrame,
 body.os-shell.xros-full-open #marginFrame,
-body.os-shell.win-full #marginFrame{ display:block; position:fixed; inset:0; z-index:2147482500; pointer-events:none; box-shadow:inset 0 0 0 16px #000; }
+body.os-shell.win-full #marginFrame{ display:none; }
 /* the lifestyle wallet trigger and drawer live on the
    shell layer above the xrOS window, glued to its right
    edge: the notch sits on the window's black frame, the
@@ -3810,7 +3812,7 @@ body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before
 /* maximised exactly like an app window: the 16px black
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
-#romsWindow.full, .roms-clone.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 32px) !important; border-radius:24px !important; transform:none; }
+#romsWindow.full, .roms-clone.full{ left:0 !important; top:0 !important; width:100vw !important; height:calc(100vh - 16px) !important; border-radius:0 0 24px 24px !important; transform:none; }
 #romsWindow.anim, .roms-clone.anim{ transition:left .6s ease, top .6s ease, width .6s ease, height .6s ease, transform .6s ease, scale .6s ease; }
 /* one curve and one clock for the whole xrOS move, so
    the window and xrOS read as a single fluid motion */
@@ -7786,7 +7788,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1259</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1261</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13620,7 +13622,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
      pages, a file address for files). most recently opened wins. */
   window.__shWins = window.__shWins || [];
   window.shCurWin = function(){
+    /* the search bar always reflects the active
+       window: the front explorer window reports its
+       own current view live, before any stack entry */
+    if (window.__frontWin && window.__shFrontAddr){
+      var fa = window.__shFrontAddr();
+      if (fa) return fa;
+    }
     var st = window.__shWins;
+    var fw = window.__frontWin;
+    if (fw) for (var i = st.length - 1; i >= 0; i--) if (st[i].win === fw) return st[i];
     return st.length ? st[st.length - 1] : null;
   };
   window.shCurrentAddress = function(){
@@ -13680,7 +13691,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     if (!t) return;
     var st = window.__shWins;
     for (var i = 0; i < st.length; i++) if (st[i].t === t) { st.splice(i, 1); break; }
-    st.push({ t: t, a: a || '', d: d || '' });
+    st.push({ t: t, a: a || '', d: d || '', win: window.__frontWin || null });
     window.shShowTitle();
   };
   window.shPopTitle = function(t){
@@ -14760,6 +14771,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          dashboard tab if that is what is up otherwise.
          the inner window is replaced before the app loads,
          so the page that was up cannot flash through */
+      /* what this window is showing right now, in the
+         shell search bar's terms */
+      inst.currentAddr = function(){
+        var s = tabState();
+        if (s.dash) return { t: s.appName || s.dash, a: s.dash, d: '' };
+        return { t: titleFor(s.cur.path), a: addrFor(s.cur.path), d: '' };
+      };
       inst.urlTabState = function(url){
         var found = -1;
         tabs.forEach(function(tb, i){
@@ -15085,6 +15103,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var inst = activeWindowInst();
       return inst ? inst.el : null;
     };
+    /* the active window's address, read live from the
+       front explorer window only: if the front window
+       is not an explorer window this is null and the
+       title stack speaks instead */
+    window.__shFrontAddr = function(){
+      var fw = window.__frontWin;
+      if (!fw) return null;
+      var out = null;
+      instances.forEach(function(o){ if (o.el === fw && o.el.classList.contains('open')) out = o; });
+      return out && out.currentAddr ? out.currentAddr() : null;
+    };
     window.__findExplorerTab = function(url){
       var out = null;
       instances.forEach(function(o){
@@ -15153,17 +15182,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         else if (typeof window[c] === 'function' && ['playTrackOne','refreshMusicPlaylist','disengageThemeVideo','openThemeCreator'].indexOf(c) >= 0) window[c]();
       }
     });
-    /* the shell nav and search drive whichever explorer was
+    /* the shell nav and search drive the currently
+       active window: the front one, resolved fresh on
+       every call, never a window that was merely
        touched last */
     window.shNavOverride = {
-      active: function(){ return !!activeInst && activeInst.el.classList.contains('open') && !activeInst.el.classList.contains('minimized') && activeInst.api.isCurrent(); },
-      canBack: function(){ return !!activeInst && activeInst.api.canBack(); },
-      canFwd: function(){ return !!activeInst && activeInst.api.canFwd(); },
-      back: function(){ if (activeInst) activeInst.api.back(); },
-      fwd: function(){ if (activeInst) activeInst.api.fwd(); },
-      refresh: function(){ if (activeInst) activeInst.api.refresh(); }
+      active: function(){ var i = activeWindowInst(); return !!i && i.api.isCurrent(); },
+      canBack: function(){ var i = activeWindowInst(); return !!i && i.api.canBack(); },
+      canFwd: function(){ var i = activeWindowInst(); return !!i && i.api.canFwd(); },
+      back: function(){ var i = activeWindowInst(); if (i) i.api.back(); },
+      fwd: function(){ var i = activeWindowInst(); if (i) i.api.fwd(); },
+      refresh: function(){ var i = activeWindowInst(); if (i) i.api.refresh(); }
     };
-    window.shRomsGo = function(v){ return !!activeInst && activeInst.api.goTo(v); };
+    window.shRomsGo = function(v){ var i = activeWindowInst(); return !!i && i.api.goTo(v); };
     window.addEventListener('message', function(e){
       if (!e.data || e.data.totlRoms !== 'open') return;
       if (new URLSearchParams(location.search).get('embed') === 'xrOS') return;
@@ -16324,10 +16355,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var appWinZ = 200050, frameWinZ = 9501, romWinZ = 9401;
     function raiseWin(el){
       if (!el) return;
+      var wasFront = window.__frontWin;
       if (el.classList.contains('appwin') || el.id === 'xrosWindow' || el.id === 'romsWindow' || el.id === 'cmdTerm' || el.classList.contains('roms-clone')) window.__frontWin = el;
       if (el.classList.contains('appwin') || el.id === 'xrosWindow' || el.id === 'romsWindow' || el.classList.contains('roms-clone')) el.style.zIndex = (appWinZ = Math.min(appWinZ + 1, 900000));
       else if (el.id === 'cmdTerm') el.style.zIndex = Math.min(++romWinZ, 9499);
       else if (el.classList.contains('ps-window')) el.style.zIndex = ++frameWinZ;
+      if (window.__frontWin !== wasFront && window.shShowTitle) window.shShowTitle();
     }
     document.addEventListener('pointerdown', function(e){
       var w = e.target && e.target.closest && e.target.closest('.appwin, #romsWindow, .roms-clone, #cmdTerm, .ps-window, #xrosWindow');
@@ -17209,6 +17242,44 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       icon = String(icon || '');
       return /^(https?:|data:|blob:|\/)/i.test(icon) || icon.indexOf('/') !== -1 ? icon : 'app-icons/' + icon;
     }
+    /* a dock icon changes its picture exactly once, in
+       a clean crossfade, and only after the new
+       picture has fully loaded: while it loads the old
+       icon stays, no blank flash, no halfway swap, and
+       a failed load keeps the old icon */
+    function wiSetIcon(b, img, src){
+      var shown = img.dataset.shownSrc || img.getAttribute('src') || '';
+      if (shown === src){ b.__iconPending = null; return; }
+      if (b.__iconPending === src) return;
+      b.__iconPending = src;
+      var pre = new Image();
+      pre.onload = function(){
+        if (b.__iconPending !== src) return;
+        var swap = function(){
+          if (b.__iconPending !== src) return;
+          b.__iconPending = null;
+          if (!img.isConnected) return;
+          var over = document.createElement('img');
+          over.className = 'wi-xfade';
+          over.src = src;
+          over.alt = '';
+          over.style.opacity = '0';
+          b.insertBefore(over, img.nextSibling);
+          requestAnimationFrame(function(){ requestAnimationFrame(function(){
+            over.style.opacity = '1';
+            setTimeout(function(){
+              img.src = src;
+              img.dataset.shownSrc = src;
+              over.remove();
+            }, 240);
+          }); });
+        };
+        if (pre.decode) pre.decode().then(swap, swap);
+        else swap();
+      };
+      pre.onerror = function(){ if (b.__iconPending === src) b.__iconPending = null; };
+      pre.src = src;
+    }
     function wiSyncStack(b, e){
       var tabs = e.tabs || [];
       var act = tabs.filter(function(t){ return t.active; })[0] || tabs[0];
@@ -17467,6 +17538,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.dataset.wi = e.key;
           var img = document.createElement('img');
           img.src = wiIconSrc(e.icon); img.alt = '';
+          img.dataset.shownSrc = wiIconSrc(e.icon);
           b.appendChild(img);
           b.addEventListener('click', function(ev){
             if (b.__suppressClick) return;
@@ -17608,8 +17680,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         {
           b.__wiW = 40; b.__stackSig = ''; b.__stackOrder = null;
           b.querySelectorAll('img.wi-tab-ic').forEach(function(im, ix){ if (ix) im.remove(); else im.classList.remove('wi-tab-ic'); });
-          var im0 = b.querySelector('img');
-          if (im0 && im0.getAttribute('src') !== wiIconSrc(e.icon)) im0.src = wiIconSrc(e.icon);
+          var im0 = b.querySelector('img:not(.wi-xfade)');
+          if (im0) wiSetIcon(b, im0, wiIconSrc(e.icon));
           if (im0) im0.dataset.ttitle = e.title || '';
         }
       });
@@ -18861,4 +18933,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1259 -->
+<!-- deploy retrigger 1119-1261 -->
