@@ -3330,8 +3330,10 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 .sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#53545c; opacity:0; transition:opacity .35s ease, background .35s ease; pointer-events:none; }
 .sh-win-ic.front .wi-dot{ background:#7c3aed; }
 /* the active window's icon wears a light highlight
-   so the front app reads at a glance */
-.sh-win-ic.front{ background:rgba(255,255,255,.15); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55), 0 0 12px rgba(255,255,255,.20); }
+   while the pointer is over the dock: a plain white
+   wash at a tenth opacity, no outline */
+.sh-win-ic.front{ background:transparent; box-shadow:none; }
+#dockLayer:hover .sh-win-ic.front{ background:rgba(255,255,255,.1); }
 .sh-win-ic.active .wi-dot{ opacity:1; }
 .sh-win-ic.min{ opacity:.5; }
 .sh-win-ic.unf{ opacity:.55; }
@@ -7809,7 +7811,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1275</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1276</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17786,6 +17788,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             if (window.__xrosAnimating) return;
             if (b.__win && b.__win.__dockAnim && window.__reverseDock(b.__win)) return;
             if (b.__win && b.__win.__animating) return;
+            /* clicking the window this hover is showing
+               on top makes it the active window for
+               good; any other icon click ends the
+               hover showing first */
+            if (window.__peekW && b.__win && b.__win === window.__peekW){
+              if (window.__peekRestore) window.__peekRestore();
+              raiseWin(b.__win); syncShellWinState(); refreshWinIcons();
+              return;
+            }
+            if (window.__peekRestore) window.__peekRestore();
             if (b.dataset.wi && b.dataset.wi.indexOf('pin:') === 0){ if (b.__fn) b.__fn(b); return; }
             var ti = ev.target && ev.target.classList && ev.target.classList.contains('wi-tab-ic') ? ev.target : null;
             if (ti && b.__explorerWin && b.__explorerWin.__switchExplorerTab){
@@ -18150,6 +18162,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function wiTipHide(){ if (wiTip) wiTip.classList.remove('show'); }
     if (shWinIcons){
       shWinIcons.addEventListener('pointerdown', wiTipHide);
+      /* the hover showing can never get stuck on: the
+         pointer leaving the page or the window losing
+         focus hands the top spot back too */
+      document.addEventListener('pointerleave', function(){ window.__peekRestore(); });
+      window.addEventListener('blur', function(){ window.__peekRestore(); });
       /* one driver for everything hover does on a dock
          icon: it runs off pointer moves, so it cannot
          be swallowed by an icon being re-rendered mid
@@ -18158,11 +18175,25 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          good and names it; leaving the row altogether
          takes the name away */
       var hoverIc = null;
+      /* hovering an icon shows its window on top
+         without making it the active window: the
+         window borrows the top spot while the pointer
+         sits on its icon and hands it back when the
+         pointer leaves. clicking the icon is what
+         makes the window the active one */
+      window.__peekRestore = function(){
+        var w = window.__peekW;
+        if (!w) return;
+        window.__peekW = null;
+        if (w.isConnected) w.style.zIndex = window.__peekZ || '';
+        window.__peekZ = '';
+      };
       shWinIcons.addEventListener('pointerout', function(e){
         var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic') : null;
         if (!b || b !== hoverIc) return;
         if (e.relatedTarget && b.contains(e.relatedTarget)) return;
         hoverIc = null;
+        window.__peekRestore();
         wiTipHide();
       });
       document.addEventListener('pointermove', function(e){
@@ -18171,13 +18202,26 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (b && shWinIcons.contains(b)){
           if (b === hoverIc) return;
           hoverIc = b;
-          /* hovering only names the app: the window
-             becomes the active one when its icon is
-             clicked, never from the hover alone */
+          var w = b.__win;
+          if (w && w.isConnected && !w.__closing && !b.__dragging &&
+              w.classList.contains('open') &&
+              !w.classList.contains('minimized') && !w.classList.contains('dock-min') &&
+              window.__frontWin !== w){
+            window.__peekRestore();
+            window.__peekW = w;
+            window.__peekZ = w.style.zIndex || '';
+            var mz = 0;
+            document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open, #xrosWindow.open').forEach(function(x){
+              var z = parseInt(x.style.zIndex || '0', 10) || 0;
+              if (z > mz) mz = z;
+            });
+            w.style.zIndex = String(mz + 1);
+          }
           var im = b.querySelector('img');
           if (im) wiTipShow(im);
         } else if (hoverIc){
           hoverIc = null;
+          window.__peekRestore();
           wiTipHide();
         }
       }, true);
@@ -19193,4 +19237,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1275 -->
+<!-- deploy retrigger 1119-1276 -->
