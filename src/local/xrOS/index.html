@@ -3489,6 +3489,11 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #romsWindow.open
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .roms-clone.open:not(.full) .aw-x,
 body.os-shell.xros-full-open #romsWindow.open:not(.full) .aw-x,
 body.os-shell.xros-full-open .roms-clone.open:not(.full) .aw-x{ scale:calc(1 / var(--xros-scale, .72)); transform-origin:top right; }
+/* while xrOS is open the windows' top right modules
+   fade out; back on the plot twist desktop they
+   fade back in */
+body.os-shell.xros-full-open .aw-module, body.os-shell.xros-full-open .aw-mini-module,
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .aw-module, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .aw-mini-module{ opacity:0 !important; pointer-events:none !important; }
 /* one window per app, opened from the apps popup or the apps window */
 .appwin{ position:fixed; z-index:200050; border-radius:24px; overflow:hidden; background:#000; scale:1;
   transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), scale .6s ease, border-radius .6s ease, box-shadow .6s ease; }
@@ -7813,7 +7818,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1282</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1283</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19308,4 +19313,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1282 -->
+<!-- deploy retrigger 1119-1283 -->
