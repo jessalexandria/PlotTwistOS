@@ -3309,10 +3309,6 @@ body.os-shell.xros-full-open .sh-nav{ opacity:0; visibility:hidden; pointer-even
 .sh-win-ic{ position:relative; }
 .sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#53545c; opacity:0; transition:opacity .35s ease, background .35s ease; pointer-events:none; }
 .sh-win-ic.front .wi-dot{ background:#7c3aed; }
-/* hovering a dock icon brings its window to the front
-   and rings it in a glowing violet outline, so the
-   window the icon belongs to is never a guess */
-.win-hl{ box-shadow:0 0 0 10px rgba(124,58,237,.8), 0 0 34px 8px rgba(124,58,237,.5) !important; }
 .sh-win-ic.active .wi-dot{ opacity:1; }
 .sh-win-ic.min{ opacity:.5; }
 .sh-win-ic.unf{ opacity:.55; }
@@ -3495,7 +3491,7 @@ body.wallet-open .appwin.full, body.wallet-anim .appwin.full{ transition:opacity
 body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * var(--wallet-push, 0px)) 0; }
 /* maximised windows keep the 16px margin; the room frame
    itself runs full bleed */
-.appwin.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 32px) !important; border:0 !important; border-radius:16px !important; }
+.appwin.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 122px) !important; border:0 !important; border-radius:16px !important; }
 /* window order is the user's: opening or closing xrOS never
    re-stacks anything. the shared browser and live tv stay over
    xrOS by their normal app tier, and the file explorer stays
@@ -3794,7 +3790,7 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
    behind the window instead of over the window's
    own opaque paint, which is what made it read as
    solid. the layer tracks the bar as it folds away */
-#romsWindow::before, .roms-clone::before{ content:''; position:absolute; left:0; right:0; top:36px; bottom:0;
+#romsWindow::before, .roms-clone::before{ content:''; position:absolute; left:0; right:0; top:0; bottom:0;
   background:linear-gradient(160deg, #1d1d20, #141416); z-index:0; pointer-events:none; transition:top .6s ease; }
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) #romsWindow::before,
 body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .roms-clone::before,
@@ -3808,7 +3804,7 @@ body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before
 /* maximised exactly like an app window: the 16px black
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
-#romsWindow.full, .roms-clone.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 32px) !important; border:0 !important; border-radius:16px !important; transform:none; }
+#romsWindow.full, .roms-clone.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 122px) !important; border:0 !important; border-radius:16px !important; transform:none; }
 #romsWindow.anim, .roms-clone.anim{ transition:left .6s ease, top .6s ease, width .6s ease, height .6s ease, transform .6s ease, scale .6s ease; }
 /* one curve and one clock for the whole xrOS move, so
    the window and xrOS read as a single fluid motion */
@@ -3862,6 +3858,9 @@ body.xros-fluid :is(#romsWindow, .roms-clone) .roms-head{ transition:margin-bott
 .roms-tile .r-name{ color:#e9e9ec; font-size:12.5px; line-height:1.25; text-align:center; word-break:break-word; }
 .roms-tile .r-size{ color:rgba(255,255,255,.42); font-size:11px; }
 .roms-tabs{ flex:none; display:flex; align-items:center; gap:2px; margin:0 4px 0 0; background:#0e0e10; border-radius:999px; padding:3px; min-width:0; width:min(calc(var(--tabn, 1) * 120px + 4px), 244px); position:relative; box-sizing:border-box; }
+/* windows have no tabs any more, just a single view:
+   the head's tab strip and new tab button are gone */
+.roms-tabs, .roms-tab-add{ display:none !important; }
 .roms-tab{ background:none; border:1px solid transparent; color:rgba(255,255,255,.72); border-radius:999px; padding:5px 22px; font:inherit; font-size:13px; min-width:118px; flex:1 1 0; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
 /* at three tabs the track stops growing: the tabs
    shrink to share the same two tab width */
@@ -4059,7 +4058,7 @@ body.os-shell .sh-nav{ display:flex; }
    their full paint: the music bar is hidden, so
    its layer starts at the very top */
 .appwin.has-bar{ background:transparent; }
-.appwin.has-bar::before{ content:''; position:absolute; left:0; right:0; top:36px; bottom:0;
+.appwin.has-bar::before{ content:''; position:absolute; left:0; right:0; top:0; bottom:0;
   background:#000; z-index:0; pointer-events:none; transition:top .6s ease; }
 .appwin.has-bar > iframe, .appwin.has-bar > .cw-body{ position:relative; z-index:1; }
 .appwin.musicwin.has-bar::before{ top:0; }
@@ -4138,10 +4137,8 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
    violet line along the top edge of the inner webview
    window, under the active tab's icon */
 #romsWindow:not(.full) .aw-bar-tab:hover, .roms-clone:not(.full) .aw-bar-tab:hover{ background:transparent; }
-.aw-tab-line{ position:absolute; top:36px; left:calc(6px + var(--tabi, 0) * 30px); width:28px; height:3px;
-  border-radius:2px; background:#7c3aed; z-index:7; pointer-events:none; transition:left .3s ease; }
-.full .aw-tab-line{ display:none; }
-body.xros-full-open .aw-tab-line, body.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game) .aw-tab-line{ display:none; }
+/* the tab line went with the tabs: windows are a
+   single view now */
 /* the label is always in the tab, collapsed away in
    the mini: when the window maximises it opens out
    beside the favicon on the same element, in the
@@ -5459,7 +5456,7 @@ body.xros-full-open .aw-tab-line, body.ps-launched:not(.ps-minimized):not(.ps-ho
   <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
   <div id="shWinIcons"></div>
   <div id="wiTabTip"><img alt=""><span></span></div>
-  <div id="wiCtxMenu"><button type="button" id="wiCtxTabBtn" style="display:none">Close Tab</button><button type="button" id="wiCtxWinBtn">Close Window</button></div>
+  <div id="wiCtxMenu"><button type="button" id="wiCtxInviteBtn" style="display:none">Invite to Join</button><button type="button" id="wiCtxMaxBtn" style="display:none">Maximize</button><button type="button" id="wiCtxPinBtn" style="display:none">Pin to Dock</button><button type="button" id="wiCtxTabBtn" style="display:none">Close Tab</button><button type="button" id="wiCtxWinBtn">Close Window</button></div>
   <button id="shPlusBtn" type="button" title="open file explorer"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
   <button id="shJoinBar">Join Server</button>
   <div id="shellDeskIcons"></div>
@@ -5494,7 +5491,7 @@ body.xros-full-open .aw-tab-line, body.ps-launched:not(.ps-minimized):not(.ps-ho
 <div id="footerTrigger"><div id="footerTriggerLine"></div></div>
 
 <div id="romsWindow">
-  <div class="aw-minibar"><div class="aw-bar-tabs"></div><button class="aw-bar-add" type="button" title="new tab">+</button><div class="aw-bar-btns"><button class="aw-bar-invite" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2"/><path d="M12 17v3.5"/><path d="M8 20.5h8"/><g transform="translate(6.2 4.6) scale(.48)" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg>Invite to Join</button><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>
+  
   <div class="roms-head" id="romsHead">
     <div class="roms-nav"><button class="sh-nav-btn roms-back" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button class="sh-nav-btn roms-fwd" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
 
@@ -7783,7 +7780,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1250</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1252</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14020,13 +14017,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     };
     function wireExplorer(win, key){
       win.dataset.wiKey = key;
-      /* the active tab's violet line sits on the top
-         edge of the view, under the active tab's icon */
-      if (!win.querySelector('.aw-tab-line')){
-        var tl = document.createElement('div');
-        tl.className = 'aw-tab-line';
-        win.appendChild(tl);
-      }
       /* no sidebar toggle any more: the sidebar stays hidden */
       win.classList.add('side-off');
       if (window.__attachCornerResize) window.__attachCornerResize(win);
@@ -14452,9 +14442,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var barTabsEl = win.querySelector('.aw-bar-tabs');
       var barAddBtn = win.querySelector('.aw-bar-add');
       function renderBarTabs(){
+        win.style.setProperty('--tabi', activeTab);
         if (!barTabsEl) return;
         barTabsEl.style.setProperty('--tabn', tabs.length);
-        win.style.setProperty('--tabi', activeTab);
         var have = {};
         barTabsEl.querySelectorAll('.aw-bar-tab:not(.tab-closing)').forEach(function(t){ have[t.dataset.tabId] = t; });
         var nodes = [];
@@ -14505,7 +14495,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
       if (barAddBtn) barAddBtn.addEventListener('click', function(){ addTab(); });
       win.__switchExplorerTab = function(i){ switchTab(i); };
-      win.__closeExplorerTab = function(i){ closeTab(i); };
+      /* no tabs, so no close tab export: the dock right
+         click menu reads this and hides its close tab
+         entry when it is missing */
       /* Invite to Join reads and applies this window's tabs.
          only what a tab is travels, never history stacks */
       win.__joinState = function(){
@@ -14521,7 +14513,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var wasDash = tabDash, wasPath = cur ? cur.path : '', wasId = tabs[activeTab] && tabs[activeTab].id;
         var old = {};
         tabs.forEach(function(tb, i){ old[tb.id] = i === activeTab ? tabState() : tb; });
-        tabs = state.list.slice(0, 24).map(function(t){
+        /* single view: only the host's active view
+           applies, whatever else the state carries */
+        var actIx = Math.max(0, Math.min(state.list.length - 1, parseInt(state.active, 10) || 0));
+        tabs = state.list.slice(actIx, actIx + 1).map(function(t){
           var dash = /^(https?:\/\/|\/)/.test(String(t.dash || '')) ? String(t.dash) : '';
           var id = parseInt(t.id, 10) || ++tabSeq;
           if (id > tabSeq) tabSeq = id;
@@ -14583,10 +14578,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         renderTabs();
         if (!skipLoad && !win.__joinStreaming) load();
       }
+      /* windows have no tabs any more, just a single
+         view: adding a tab does nothing */
       function addTab(skipLoad){
-        tabs[activeTab] = tabState();
-        tabs.push({ id: ++tabSeq, cur: { path: '', name: 'Applications' }, backStack: [], fwdStack: [], dash: '', icon: '', appName: '', dashAway: false });
-        switchTab(tabs.length - 1, skipLoad);
+        renderTabs();
       }
       function closeTab(i){
         if (!tabs[i]) return;
@@ -14754,14 +14749,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           switchTab(found);
           return;
         }
-        if (inPlace){
-          /* the active tab itself navigates: its frame dies
-             and its folder state goes with it */
-          killFrame(tabs[activeTab].id);
-          cur = { path: '', name: 'Applications' }; backStack = []; fwdStack = [];
-        }
-        else if (forceNew || !(cur.path === '' && !tabDash)) addTab(true);
-        else killFrame(tabs[activeTab].id); /* clean dashboard replaced, no flash */
+        /* single view: the window's one view navigates,
+           its frame dies and its folder state goes with
+           it. there is no other tab to land on */
+        killFrame(tabs[activeTab].id);
+        cur = { path: '', name: 'Applications' }; backStack = []; fwdStack = [];
         dashFwd = null; tabDash = url; tabAppName = name || ''; tabIcon = icon || faviconFor(url); dashAway = true;
         renderTabs(); load(); syncNavButtons();
       };
@@ -14981,22 +14973,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       return inst;
     }
     var templateInst = null;
-    /* the one default window geometry: 70% of the screen
-       width, height proportioned off the width at 16:9,
-       centred on the screen. if the proportioned height
-       would run into the dock it is capped and the width
-       is taken off the height instead, so the proportion
-       never breaks */
+    /* the one default window geometry: a window opens
+       fully stretched, 16px of padding at the top, left
+       and right edges, and its bottom at the top of the
+       dock, the same 106px bottom the dock popup widgets
+       sit at. the full class geometry matches it */
     function defaultWindowGeo(){
-      var w = Math.round(innerWidth * 0.60);
-      var h = Math.round(w * 0.65);
-      var maxH = innerHeight - 132;
-      if (h > maxH){ h = maxH; w = Math.round(h / 0.65); }
       return {
-        left: Math.round((innerWidth - w) / 2) + 'px',
-        top: Math.round((innerHeight - h) / 2) + 'px',
-        width: w + 'px',
-        height: h + 'px'
+        left: '16px',
+        top: '16px',
+        width: (innerWidth - 32) + 'px',
+        height: (innerHeight - 16 - 106) + 'px'
       };
     }
     function placeSpawn(el){
@@ -15098,13 +15085,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         instances.forEach(function(o){ if (!inst && o.el.dataset.pinKey === pin && o.el.classList.contains('open')) inst = o; });
         if (!inst){ pendingTab = { url: url, name: name, icon: icon }; inst = spawn(); pendingTab = null; if (inst) inst.el.dataset.pinKey = pin; }
       } else {
+        /* no tabs any more: a view lives in its own
+           window. one already open somewhere is raised,
+           anything else gets a fresh window of its own
+           and never replaces another window's view */
         var already = window.__findExplorerTab(url);
         if (already) inst = already.inst;
-        else {
-          inst = (activeInst && activeInst.el.classList.contains('open') && !activeInst.el.dataset.pinKey) ? activeInst : null;
-          if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open') && !o.el.dataset.pinKey) inst = o; });
-          if (!inst){ pendingTab = { url: url, name: name, icon: icon }; spawn(); pendingTab = null; inst = activeInst; }
-        }
+        else { pendingTab = { url: url, name: name, icon: icon }; inst = spawn(); pendingTab = null; }
       }
       if (!inst) return;
       activeInst = inst;
@@ -16631,9 +16618,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.style.left = Math.round((innerWidth - w) / 2) + 'px';
         win.style.top = Math.max(16, Math.round((innerHeight - wh) / 2)) + 'px';
         win.classList.add('has-bar');
-        win.innerHTML = '<div class="aw-minibar"><div class="aw-bar-tabs"><span class="aw-bar-appic"><img alt=""></span></div><div class="aw-bar-btns"><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>' +
-          '<div class="aw-tab-line"></div>' +
-          '<iframe title="app" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
+        win.innerHTML = '' +
+                    '<iframe title="app" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
           '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
@@ -16788,9 +16774,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.style.left = Math.round((innerWidth - W) / 2) + 'px';
         win.style.top = Math.max(16, Math.round((innerHeight - H) / 2)) + 'px';
         win.classList.add('has-bar');
-        win.innerHTML = '<div class="aw-minibar"><div class="aw-bar-tabs"><span class="aw-bar-appic"><img alt=""></span></div><div class="aw-bar-btns"><button class="aw-bar-max" title="maximize"><svg class="ic-out" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="M9 21H3v-6"/><path d="m3 21 7-7"/></svg><svg class="ic-in" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-bar-close" title="close">&#10005;</button></div></div>' +
-          '<div class="aw-tab-line"></div>' +
-          '<div class="cw-body"></div>' +
+        win.innerHTML = '' +
+                    '<div class="cw-body"></div>' +
           '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
@@ -17234,6 +17219,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
       Object.keys(have).forEach(function(k){ have[k].remove(); });
     }
+    /* user pins on the dock: right clicking an app icon
+       pins it, and a pinned icon stays on the dock even
+       when its window is closed. the order the icons sit
+       in is the user's too, from dragging them */
+    function dockPins(){ try { var p = JSON.parse(localStorage.getItem('totlDockPins') || '[]'); return Array.isArray(p) ? p : []; } catch(e){ return []; } }
+    function saveDockPins(p){ try { localStorage.setItem('totlDockPins', JSON.stringify(p)); } catch(e){} }
+    function dockOrder(){ try { var o = JSON.parse(localStorage.getItem('totlDockOrder') || 'null'); return Array.isArray(o) ? o : null; } catch(e){ return null; } }
+    function saveDockOrder(o){ try { localStorage.setItem('totlDockOrder', JSON.stringify(o)); } catch(e){} }
     function refreshWinIcons(){
       if (!shWinIcons) return;
       /* a refresh skipped mid press is owed, not dropped:
@@ -17272,6 +17265,44 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             refreshWinIcons();
           } });
       });
+      /* the user's own pins: the icon is always on the
+         dock, window or no window. clicking it with no
+         window open opens the app, with a window it
+         toggles that window like any dock icon */
+      dockPins().forEach(function(p){
+        var w = null;
+        if (p.kind === 'view') w = document.querySelector('[data-pin-key="' + p.key + '"].open');
+        else if (p.kind === 'win') w = document.getElementById('appwin-' + p.appKey);
+        else if (p.kind === 'game') document.querySelectorAll('.appwin.gamewin').forEach(function(g){ if (!w && g.dataset.url === p.url) w = g; });
+        if (w && (w.__closing || w.classList.contains('win-closing'))) w = null;
+        want.push({ key: 'pin:' + p.key, icon: p.icon, title: p.name, win: w,
+          explorer: !!(w && (w.id === 'romsWindow' || w.classList.contains('roms-clone'))),
+          tabs: [{ icon: p.icon, title: p.name, active: true }],
+          min: !!(w && (w.classList.contains('minimized') || w.classList.contains('dock-min') || !!w.__shrinking)),
+          fn: function(btn){
+            var ww = null;
+            if (p.kind === 'view') ww = document.querySelector('[data-pin-key="' + p.key + '"].open');
+            else if (p.kind === 'win') ww = document.getElementById('appwin-' + p.appKey);
+            else if (p.kind === 'game') document.querySelectorAll('.appwin.gamewin').forEach(function(g){ if (!ww && g.dataset.url === p.url) ww = g; });
+            if (!ww || ww.__closing){
+              if (p.kind === 'view'){ if (window.__spawnExplorerTab) window.__spawnExplorerTab(p.url, p.name, p.icon, p.key); }
+              else if (p.kind === 'win'){ openAppWindow(p.appKey); }
+              else if (p.kind === 'game'){ if (window.__openGameWindow) window.__openGameWindow(p.url, p.name); }
+              refreshWinIcons();
+              return;
+            }
+            if (ww.classList.contains('minimized') || ww.classList.contains('dock-min')){
+              ww.classList.remove('minimized'); ww.classList.remove('dock-min');
+              if (ww.__stackMin !== undefined) ww.__stackMin = false;
+              raiseWin(ww); dockGrow(ww, btn); syncShellWinState();
+            } else if (wiFrontOf(ww) !== ww){
+              raiseWin(ww);
+            } else {
+              dockShrink(ww, btn, function(){ ww.classList.add(ww.classList.contains('appwin') ? 'dock-min' : 'minimized'); syncShellWinState(); });
+            }
+            refreshWinIcons();
+          } });
+      });
       document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(rw){
         if (!rw.classList.contains('open') || rw.__closing || rw.dataset.pinKey) return;
         var etabs = rw.__explorerTabs && rw.__explorerTabs.length ? rw.__explorerTabs : [{ icon: '/favicon.ico', title: 'Applications', active: true }];
@@ -17305,6 +17336,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       document.querySelectorAll('.appwin').forEach(function(win){
         if (win.__closing) return;
         if (win.id === 'appwin-mediacenter' || win.id === 'appwin-youtube') return;
+        /* a user pinned window rides on its pin's icon,
+           not a second icon of its own */
+        var pinKeysNow = dockPins().map(function(p){ return p.key; });
+        if (pinKeysNow.indexOf('win:' + win.id) !== -1) return;
+        if (win.classList.contains('gamewin') && pinKeysNow.indexOf('game:' + (win.dataset.url || '')) !== -1) return;
         var isGame = win.classList.contains('gamewin');
         var key = win.id.replace('appwin-', '');
         var icon = isGame ? 'retroarch.png' : (WIN_ICONS[key] || 'totl.png');
@@ -17351,7 +17387,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           img.src = wiIconSrc(e.icon); img.alt = '';
           b.appendChild(img);
           b.addEventListener('click', function(ev){
+            if (b.__suppressClick) return;
             if (window.__xrosAnimating) return;
+            /* a click while the hover peek has this icon's
+               window up front makes the raise permanent:
+               the window was not in front before the
+               hover, so the click brings it to front and
+               that is all. only a window that was already
+               in front before any hover minimises. a tab
+               icon click still goes through to its tab */
+            if (b.__win && b.__win.__peekPrev){
+              delete b.__win.__peekPrev;
+              var isTabIc = ev.target && ev.target.classList && ev.target.classList.contains('wi-tab-ic');
+              if (!isTabIc){ refreshWinIcons(); return; }
+            }
             if (b.__win && b.__win.__dockAnim && window.__reverseDock(b.__win)) return;
             if (b.__win && b.__win.__animating) return;
             if (b.dataset.wi && b.dataset.wi.indexOf('pin:') === 0){ if (b.__fn) b.__fn(b); return; }
@@ -17379,19 +17428,72 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.__tipMute = true;
           b.addEventListener('pointerleave', function(){ b.__tipMute = false; });
           /* hovering the icon highlights it: its window
-             comes to the front ringed in a glowing violet
-             outline so it is obvious which window it is.
-             the ring leaves with the pointer */
+             comes to the front for as long as the pointer
+             is on the icon, no outline. mouse out puts
+             the hierarchy back exactly as it was, unless
+             a click made the raise permanent first */
           b.addEventListener('pointerenter', function(){
+            if (b.__dragging) return;
             var w = b.__win;
             if (!w || !w.isConnected || w.__closing) return;
             if (w.classList.contains('minimized') || w.classList.contains('dock-min')) return;
+            if (wiFrontOf(w) === w) return;
+            w.__peekPrev = { z: w.style.zIndex, front: window.__frontWin };
             raiseWin(w);
-            w.classList.add('win-hl');
           });
           b.addEventListener('pointerleave', function(){
             var w = b.__win;
-            if (w) w.classList.remove('win-hl');
+            if (w && w.__peekPrev){
+              w.style.zIndex = w.__peekPrev.z;
+              window.__frontWin = w.__peekPrev.front;
+              delete w.__peekPrev;
+              refreshWinIcons();
+            }
+          });
+          /* drag an icon sideways to reorder the dock:
+             past a few px the press becomes a drag, the
+             icon follows the pointer, and dropping it
+             saves the new order. a drag never clicks */
+          b.addEventListener('pointerdown', function(e){
+            if (e.button !== 0) return;
+            var sx = e.clientX, pid = e.pointerId, dragging = false;
+            function mv(ev){
+              if (!dragging && Math.abs(ev.clientX - sx) > 7){
+                dragging = true;
+                b.__dragging = true;
+                try { b.setPointerCapture(pid); } catch (err){}
+                b.style.zIndex = '6';
+                b.style.transition = 'none';
+              }
+              if (dragging) b.style.transform = 'translateX(' + (ev.clientX - sx) + 'px)';
+            }
+            function up(ev){
+              b.removeEventListener('pointermove', mv);
+              b.removeEventListener('pointerup', up);
+              b.removeEventListener('pointercancel', up);
+              if (!dragging) return;
+              b.__dragging = false;
+              b.__suppressClick = true;
+              setTimeout(function(){ b.__suppressClick = false; }, 80);
+              b.style.zIndex = '';
+              b.style.transition = '';
+              b.style.transform = '';
+              var others = Array.prototype.filter.call(shWinIcons.children, function(x){
+                return x !== b && x.classList && x.classList.contains('sh-win-ic') && !x.__wiDead;
+              });
+              var idx = 0;
+              others.forEach(function(o){
+                var r = o.getBoundingClientRect();
+                if (r.left + r.width / 2 < ev.clientX) idx++;
+              });
+              var keys = others.map(function(o){ return o.dataset.wi; });
+              keys.splice(idx, 0, b.dataset.wi);
+              saveDockOrder(keys);
+              refreshWinIcons();
+            }
+            b.addEventListener('pointermove', mv);
+            b.addEventListener('pointerup', up);
+            b.addEventListener('pointercancel', up);
           });
           var dot = document.createElement('span');
           dot.className = 'wi-dot';
@@ -17436,8 +17538,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         b.classList.toggle('min', !!e.min && !!e.win);
         b.classList.toggle('explorer-ic', !!e.explorer);
         b.__explorerWin = e.explorer ? e.win : null;
-        if (e.explorer) wiSyncStack(b, e);
-        else {
+        /* no tabs: every dock icon is a single icon for
+           its window's one view, no stack of tab icons */
+        {
           b.__wiW = 40; b.__stackSig = ''; b.__stackOrder = null;
           b.querySelectorAll('img.wi-tab-ic').forEach(function(im, ix){ if (ix) im.remove(); else im.classList.remove('wi-tab-ic'); });
           var im0 = b.querySelector('img');
@@ -17452,9 +17555,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       want.forEach(function(e){ wanted[e.key] = true; });
       wiOrderArr = wiOrderArr.filter(function(k){ return wanted[k]; });
       want.forEach(function(e){ if (wiOrderArr.indexOf(e.key) === -1) wiOrderArr.push(e.key); });
-      /* the pinned icon always leads the row */
-      wiOrderArr = wiOrderArr.filter(function(k){ return k.indexOf('pin:') !== 0; });
-      wiOrderArr = ['pin:mediacenter'].filter(function(k){ return wanted[k]; }).concat(wiOrderArr);
+      /* pinned icons lead the row, in the order they
+         already sit in */
+      var pinLead = wiOrderArr.filter(function(k){ return k.indexOf('pin:') === 0; });
+      var restLead = wiOrderArr.filter(function(k){ return k.indexOf('pin:') !== 0; });
+      wiOrderArr = pinLead.concat(restLead);
+      /* once the user has dragged icons into their own
+         order, that order wins over every default */
+      var storedOrder = dockOrder();
+      if (storedOrder && storedOrder.length){
+        wiOrderArr.sort(function(a, b){
+          var ia = storedOrder.indexOf(a), ib = storedOrder.indexOf(b);
+          if (ia === -1) ia = 9999;
+          if (ib === -1) ib = 9999;
+          return ia - ib;
+        });
+      }
       /* only the relative order of the live icons matters,
          and a fading icon keeps its slot while it collapses
          so its neighbours glide in behind it */
@@ -17649,25 +17765,24 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var r = b.getBoundingClientRect();
       var tw = wiTip.offsetWidth, th = wiTip.offsetHeight;
       wiTip.style.left = Math.max(8, Math.min(r.left + r.width / 2 - tw / 2, innerWidth - tw - 8)) + 'px';
-      wiTip.style.top = Math.max(8, r.top - th - 10) + 'px';
+      /* the name popup always sits at the same bottom
+         as the other dock popup widgets, 106px */
+      wiTip.style.top = 'auto';
+      wiTip.style.bottom = '106px';
     }
     function wiTipHide(){ if (wiTip) wiTip.classList.remove('show'); }
     if (shWinIcons){
       shWinIcons.addEventListener('pointerover', function(e){
         var t = e.target;
         if (!t || !t.classList) return;
-        if (t.classList.contains('wi-tab-ic')){ wiTipShow(t); return; }
-        /* pinned apps get the name tip too: hovering
-           the pin's own icon names the app */
-        var pb = t.closest ? t.closest('.sh-win-ic') : null;
-        if (pb && pb.dataset.wi && pb.dataset.wi.indexOf('pin:') === 0 && t.tagName === 'IMG') wiTipShow(t);
+        /* every dock icon is a single icon now: hovering
+           its image names the app */
+        if (t.tagName === 'IMG' && t.closest && t.closest('.sh-win-ic')) wiTipShow(t);
       });
       shWinIcons.addEventListener('pointerout', function(e){
         var t = e.target;
         if (!t || !t.classList) return;
-        if (t.classList.contains('wi-tab-ic')){ wiTipHide(); return; }
-        var pb = t.closest ? t.closest('.sh-win-ic') : null;
-        if (pb && pb.dataset.wi && pb.dataset.wi.indexOf('pin:') === 0 && t.tagName === 'IMG') wiTipHide();
+        if (t.tagName === 'IMG' && t.closest && t.closest('.sh-win-ic')) wiTipHide();
       });
       shWinIcons.addEventListener('pointerdown', wiTipHide);
     }
@@ -17682,7 +17797,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var wiCtxWin = null;
     var wiCtxTab = null;
     var wiCtxTabBtn = document.getElementById('wiCtxTabBtn');
-    function wiCtxHide(){ if (wiCtx) wiCtx.classList.remove('show'); wiCtxWin = null; wiCtxTab = null; }
+    var wiCtxInviteBtn = document.getElementById('wiCtxInviteBtn');
+    var wiCtxMaxBtn = document.getElementById('wiCtxMaxBtn');
+    var wiCtxPinBtn = document.getElementById('wiCtxPinBtn');
+    var wiCtxPin = null;
+    function wiCtxHide(){ if (wiCtx) wiCtx.classList.remove('show'); wiCtxWin = null; wiCtxTab = null; wiCtxPin = null; }
     function wiCloseWin(w){
       if (!w) return;
       if (w.__kill) { w.__kill(); return; }
@@ -17706,7 +17825,32 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       e.stopPropagation();
       wiTipHide();
       var w = b.__win;
-      if (!w || !wiCtx) { wiCtxHide(); return; }
+      if (!wiCtx) { wiCtxHide(); return; }
+      if (!w){
+        /* a user pin with no window open still gets its
+           menu, so it can be unpinned */
+        var wk0 = b.dataset.wi || '';
+        if (wk0.indexOf('pin:') === 0 && wk0 !== 'pin:mediacenter'){
+          wiCtxWin = null;
+          wiCtxTab = null;
+          if (wiCtxTabBtn) wiCtxTabBtn.style.display = 'none';
+          if (wiCtxInviteBtn) wiCtxInviteBtn.style.display = 'none';
+          if (wiCtxMaxBtn) wiCtxMaxBtn.style.display = 'none';
+          var wb0 = document.getElementById('wiCtxWinBtn'); if (wb0) wb0.style.display = 'none';
+          wiCtxPin = { mode: 'unpin', rec: { key: wk0.slice(4) } };
+          if (wiCtxPinBtn){ wiCtxPinBtn.style.display = ''; wiCtxPinBtn.textContent = 'Unpin from Dock'; }
+          wiCtx.classList.add('show');
+          var r0 = b.getBoundingClientRect();
+          var mw0 = wiCtx.offsetWidth;
+          wiCtx.style.left = Math.max(8, Math.min(r0.left + r0.width / 2 - mw0 / 2, innerWidth - mw0 - 8)) + 'px';
+          wiCtx.style.top = 'auto';
+          wiCtx.style.bottom = '106px';
+          return;
+        }
+        wiCtxHide();
+        return;
+      }
+      var wb1 = document.getElementById('wiCtxWinBtn'); if (wb1) wb1.style.display = '';
       wiCtxWin = w;
       wiCtxTab = null;
       if (w.__closeExplorerTab){
@@ -17720,15 +17864,101 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
       }
       if (wiCtxTabBtn) wiCtxTabBtn.style.display = (wiCtxTab !== null && !isNaN(wiCtxTab)) ? '' : 'none';
+      /* the top bar is gone, so its buttons live here
+         now: invite to join, and minimise or maximise
+         depending on which the window needs. a window
+         put away in the dock offers neither */
+      var putAway = w.classList.contains('minimized') || w.classList.contains('dock-min');
+      if (wiCtxInviteBtn) wiCtxInviteBtn.style.display = (!putAway && window.__joinInvite && w.__setExplorerFull) ? '' : 'none';
+      if (wiCtxMaxBtn){
+        var canFull = !putAway && (w.__setExplorerFull || w.classList.contains('appwin'));
+        wiCtxMaxBtn.style.display = canFull ? '' : 'none';
+        wiCtxMaxBtn.textContent = w.classList.contains('full') ? 'Minimize' : 'Maximize';
+      }
+      /* pin to dock: a pinned icon stays on the dock
+         even when its window is closed. the built in
+         media center pin is not offered, it just is */
+      wiCtxPin = null;
+      var wiKey = b.dataset.wi || '';
+      if (wiKey.indexOf('pin:') === 0 && wiKey !== 'pin:mediacenter'){
+        wiCtxPin = { mode: 'unpin', rec: { key: wiKey.slice(4) } };
+      } else if (!w.dataset.pinKey){
+        var pinRec = null;
+        if (w.id === 'romsWindow' || w.classList.contains('roms-clone')){
+          var js = w.__joinState ? w.__joinState() : null;
+          var av = js && js.list ? js.list[js.active || 0] : null;
+          if (av && av.dash) pinRec = { key: 'view:' + av.dash, kind: 'view', url: av.dash, name: av.appName || av.name || 'App', icon: av.icon || '' };
+        } else if (w.classList.contains('gamewin')){
+          if (w.dataset.url) pinRec = { key: 'game:' + w.dataset.url, kind: 'game', url: w.dataset.url, name: w.dataset.title || 'Game', icon: 'retroarch.png' };
+        } else if (w.classList.contains('appwin')){
+          var ak = w.id.replace('appwin-', '');
+          pinRec = { key: 'win:' + w.id, kind: 'win', appKey: ak, url: '', name: w.dataset.title || ak, icon: WIN_ICONS[ak] || 'totl.png' };
+        }
+        if (pinRec){
+          var alreadyPinned = dockPins().some(function(p){ return p.key === pinRec.key; });
+          wiCtxPin = { mode: alreadyPinned ? 'unpin' : 'pin', rec: pinRec };
+        }
+      }
+      if (wiCtxPinBtn){
+        wiCtxPinBtn.style.display = wiCtxPin ? '' : 'none';
+        wiCtxPinBtn.textContent = wiCtxPin && wiCtxPin.mode === 'unpin' ? 'Unpin from Dock' : 'Pin to Dock';
+      }
       wiCtx.classList.add('show');
       var r = b.getBoundingClientRect();
       var mw = wiCtx.offsetWidth, mh = wiCtx.offsetHeight;
       wiCtx.style.left = Math.max(8, Math.min(r.left + r.width / 2 - mw / 2, innerWidth - mw - 8)) + 'px';
-      wiCtx.style.top = Math.max(8, r.top - mh - 10) + 'px';
+      /* the right click popup always sits at the same
+         bottom as the other dock popup widgets, 106px */
+      wiCtx.style.top = 'auto';
+      wiCtx.style.bottom = '106px';
     }, true);
     if (wiCtx){
       var wiCtxBtn = document.getElementById('wiCtxWinBtn') || wiCtx.querySelector('button');
       if (wiCtxBtn) wiCtxBtn.addEventListener('click', function(){ var w = wiCtxWin; wiCtxHide(); wiCloseWin(w); });
+      if (wiCtxInviteBtn) wiCtxInviteBtn.addEventListener('click', function(){
+        var w = wiCtxWin;
+        wiCtxHide();
+        if (w && window.__joinInvite) window.__joinInvite(w);
+      });
+      if (wiCtxPinBtn) wiCtxPinBtn.addEventListener('click', function(){
+        var st = wiCtxPin;
+        var w = wiCtxWin;
+        wiCtxHide();
+        if (!st || !st.rec) return;
+        var pins = dockPins();
+        if (st.mode === 'pin'){
+          if (!pins.some(function(p){ return p.key === st.rec.key; })) pins.push(st.rec);
+          saveDockPins(pins);
+          if (w && st.rec.kind === 'view') w.dataset.pinKey = st.rec.key;
+        } else {
+          saveDockPins(pins.filter(function(p){ return p.key !== st.rec.key; }));
+          document.querySelectorAll('[data-pin-key]').forEach(function(x){
+            if (x.dataset.pinKey === st.rec.key) delete x.dataset.pinKey;
+          });
+        }
+        refreshWinIcons();
+      });
+      if (wiCtxMaxBtn) wiCtxMaxBtn.addEventListener('click', function(){
+        var w = wiCtxWin;
+        wiCtxHide();
+        if (!w) return;
+        if (w.__setExplorerFull){ w.__setExplorerFull(!w.classList.contains('full')); refreshWinIcons(); return; }
+        if (w.classList.contains('appwin')){
+          if (w.classList.contains('full')){
+            w.classList.remove('full');
+            if (w.__preFullGeo){
+              w.style.left = w.__preFullGeo.left; w.style.top = w.__preFullGeo.top;
+              w.style.width = w.__preFullGeo.width; w.style.height = w.__preFullGeo.height;
+            }
+          } else {
+            w.__preFullGeo = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height };
+            w.classList.add('full');
+            winSolo(w);
+          }
+          syncShellWinState();
+          refreshWinIcons();
+        }
+      });
       if (wiCtxTabBtn) wiCtxTabBtn.addEventListener('click', function(){
         var w = wiCtxWin, t = wiCtxTab;
         wiCtxHide();
@@ -18541,4 +18771,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1250 -->
+<!-- deploy retrigger 1119-1252 -->
