@@ -7821,7 +7821,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1293</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1294</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14050,6 +14050,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     var wasUp = xrosUp();
     var xrosSaved = null;
+    /* the shell's resize pass scales the saved restore
+       geometry with everything else, so a window parked
+       in here lands in the right place on the new
+       screen size when the room closes */
+    window.__scaleXrosSaved = function(fx, fy){
+      if (!xrosSaved || !xrosSaved.geo) return;
+      function sc(v, f){ var n = parseFloat(v); return isNaN(n) ? v : Math.round(n * f) + 'px'; }
+      xrosSaved.geo.forEach(function(g){
+        g.left = sc(g.left, fx); g.width = sc(g.width, fx);
+        g.top = sc(g.top, fy); g.height = sc(g.height, fy);
+      });
+    };
     var xrosCloseT = null;
     var prepared = null;
     document.addEventListener('pointerdown', function(e){
@@ -18152,6 +18164,53 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       wiPlace();
       postOpenApps();
     }
+    /* the whole shell answers a screen size change:
+       every open window scales with the screen and is
+       clamped back inside it, so nothing is ever left
+       stranded off an edge or wider than the display.
+       full windows are pure css and follow on their
+       own; what they restore to scales too, as does a
+       minimised window's stored geometry and the room's
+       saved restore set. the dock re-places itself */
+    var __lastVW = innerWidth, __lastVH = innerHeight, __rzQueued = false;
+    window.addEventListener('resize', function(){
+      if (__rzQueued) return;
+      __rzQueued = true;
+      requestAnimationFrame(function(){
+        __rzQueued = false;
+        var fx = innerWidth / (__lastVW || innerWidth), fy = innerHeight / (__lastVH || innerHeight);
+        __lastVW = innerWidth; __lastVH = innerHeight;
+        if (Math.abs(fx - 1) < 0.001 && Math.abs(fy - 1) < 0.001) return;
+        function sc(v, f){ var n = parseFloat(v); return isNaN(n) ? null : Math.round(n * f); }
+        function scaleStored(o){
+          if (!o) return;
+          var l = sc(o.left, fx), t = sc(o.top, fy), w = sc(o.width, fx), h = sc(o.height, fy);
+          if (l !== null) o.left = l + 'px';
+          if (t !== null) o.top = t + 'px';
+          if (w !== null) o.width = w + 'px';
+          if (h !== null) o.height = h + 'px';
+        }
+        document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open').forEach(function(w){
+          scaleStored(w.__preFullGeo);
+          scaleStored(w.__dockPin);
+          if (w.classList.contains('full') || w.__animating || w.__shrinking) return;
+          if (w.classList.contains('minimized') || w.classList.contains('dock-min')) return;
+          var L = parseFloat(w.style.left), T = parseFloat(w.style.top), W = parseFloat(w.style.width), H = parseFloat(w.style.height);
+          if (isNaN(L) || isNaN(T) || isNaN(W) || isNaN(H)) return;
+          W = Math.min(Math.round(W * fx), Math.max(120, innerWidth - 32));
+          H = Math.min(Math.round(H * fy), Math.max(90, innerHeight - 32));
+          L = Math.round(L * fx); T = Math.round(T * fy);
+          L = Math.max(16, Math.min(Math.max(16, innerWidth - W - 16), L));
+          var maxT = Math.max(16, (window.__dockBottom ? window.__dockBottom() : innerHeight) - H);
+          T = Math.max(16, Math.min(maxT, T));
+          w.style.left = L + 'px'; w.style.top = T + 'px';
+          w.style.width = W + 'px'; w.style.height = H + 'px';
+        });
+        if (window.__scaleXrosSaved) window.__scaleXrosSaved(fx, fy);
+        if (typeof wiCtxHide === 'function') wiCtxHide();
+        refreshWinIcons();
+      });
+    });
     var pbBtn = document.getElementById('shPlusBtn');
     var wiMode = false;
     function wiXrosOpen(){
