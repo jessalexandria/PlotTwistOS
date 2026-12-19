@@ -7804,7 +7804,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1268</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1269</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13585,11 +13585,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function dockOut(e){
       var t = e && e.relatedTarget;
       if (window.__onDock && window.__onDock(t)) return;
-      if (t && t.closest && t.closest('#walletDrawer, #walletNotch, #walletHoverZone')) return;
+      if (t && t.closest && t.closest('#walletDrawer, #walletNotch, #walletHoverZone, #appsPop, #appsPinPop, #wiCtxMenu, #wiTabTip, #dockLayer')) return;
       clearTimeout(dockHideTimer);
       dockHideTimer = setTimeout(function(){
-        /* the wallet opening under the pointer is not
-           a mouse out: the dock stays while it is used */
+        /* every popup widget is dock territory: while
+           the pointer is on the wallet, the apps popup,
+           the right click menu, the name popup or any
+           dock popup, the dock stays up */
+        if (document.querySelector('#dockLayer:hover, #walletDrawer:hover, #walletNotch:hover, #walletHoverZone:hover, #appsPop:hover, #appsPinPop:hover, #wiCtxMenu:hover, #wiTabTip:hover')) return;
         if (document.body.classList.contains('wallet-open') || document.body.classList.contains('wallet-anim')) return;
         document.body.classList.remove('dock-up');
       }, 220);
@@ -15208,6 +15211,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (inst.el.classList.contains('minimized') && window.__restoreFromDock) window.__restoreFromDock(inst.el);
       inst.el.classList.remove('minimized');
       if (window.__raiseWin) window.__raiseWin(inst.el);
+      window.__frontGuard = { el: inst.el, t: Date.now() };
       inst.openUrlTab(url, name, icon, intoActive);
       if (window.__syncShellWinState) window.__syncShellWinState();
       if (window.__refreshWinIcons) window.__refreshWinIcons();
@@ -16418,7 +16422,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     document.addEventListener('focusin', function(e){
       if (e.target && e.target.tagName === 'IFRAME' && e.target.closest){
         var w = e.target.closest('.appwin, #romsWindow, .roms-clone');
-        if (w){ raiseWin(w); if (window.__refreshWinIcons) window.__refreshWinIcons(); }
+        if (w){
+          var g = window.__frontGuard;
+          if (g && Date.now() - g.t < 1500 && g.el !== w) return;
+          raiseWin(w); if (window.__refreshWinIcons) window.__refreshWinIcons();
+        }
       }
     });
     window.addEventListener('blur', function(){
@@ -16426,7 +16434,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var a = document.activeElement;
         if (a && a.tagName === 'IFRAME' && a.closest){
           var w = a.closest('.appwin, #romsWindow, .roms-clone');
-          if (w){ raiseWin(w); if (window.__refreshWinIcons) window.__refreshWinIcons(); }
+          var g = window.__frontGuard;
+          if (w && !(g && Date.now() - g.t < 1500 && g.el !== w)){ raiseWin(w); if (window.__refreshWinIcons) window.__refreshWinIcons(); }
         }
       }, 0);
     });
@@ -17631,6 +17640,32 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           refreshWinIcons();
         }});
       });
+      /* one window, one dock icon: the first entry to
+         claim a window owns it, and no key is used
+         twice. the built in media center pin is built
+         before user pins, so a stray user pin of media
+         center can never double its icon */
+      var claimedWins = {}, claimedKeys = {}, claimedApps = {};
+      want = want.filter(function(e){
+        if (claimedKeys[e.key]) return false;
+        claimedKeys[e.key] = true;
+        /* one icon per app, however it got pinned: the
+           shell's media center pin and a user pin of
+           the media center app are the same app */
+        var appId = null;
+        if (e.key === 'pin:mediacenter') appId = 'mediacenter';
+        else if (e.key.indexOf('pin:win:appwin-') === 0) appId = e.key.slice('pin:win:appwin-'.length);
+        if (appId){
+          if (claimedApps[appId]) return false;
+          claimedApps[appId] = true;
+        }
+        if (e.win){
+          var wid = e.win.id || e.win.dataset.wiKey;
+          if (wid && claimedWins[wid]) return false;
+          if (wid) claimedWins[wid] = true;
+        }
+        return true;
+      });
       /* pinning an open window hands its own dock icon
          to the pin: the button is re-keyed where it
          sits, so the icon never moves, collapses or
@@ -17643,6 +17678,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!oldKey || oldKey === e.key) return;
         var b0 = wiKeys[oldKey];
         if (!b0) return;
+        var existing = wiKeys[e.key];
+        if (existing && existing !== b0){
+          /* the pin already has its button (media
+             center, or a pin made before its window
+             opened): the window's button merges into
+             it and goes away, never a second icon */
+          delete wiKeys[oldKey];
+          var oi2 = wiOrderArr.indexOf(oldKey);
+          if (oi2 !== -1) wiOrderArr.splice(oi2, 1);
+          b0.remove();
+          return;
+        }
         wiKeys[e.key] = b0;
         delete wiKeys[oldKey];
         b0.dataset.wi = e.key;
@@ -17706,6 +17753,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
              mute, and from then on hover names it as
              usual */
           b.__tipMute = true;
+          b.__bornAt = Date.now();
           b.addEventListener('pointerleave', function(){ b.__tipMute = false; });
           /* hovering the icon highlights it: its window
              comes to the front for as long as the pointer
@@ -17714,6 +17762,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
              a click made the raise permanent first */
           b.addEventListener('pointerenter', function(){
             if (b.__dragging) return;
+            if (window.__lastPtrMove && b.__bornAt && window.__lastPtrMove < b.__bornAt) return;
             var w = b.__win;
             if (!w || !w.isConnected || w.__closing) return;
             if (w.classList.contains('minimized') || w.classList.contains('dock-min')) return;
@@ -17826,6 +17875,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       /* dock icons keep the order they arrived in: a window that
          opens later joins on the right of the ones already there,
          and closing one never reshuffles the rest */
+      /* every refresh re-stamps the icons: hover
+         effects from this render count only once the
+         pointer actually moves again */
+      shWinIcons.querySelectorAll('.sh-win-ic').forEach(function(b){ b.__bornAt = Date.now(); });
       var wanted = {};
       want.forEach(function(e){ wanted[e.key] = true; });
       wiOrderArr = wiOrderArr.filter(function(k){ return wanted[k]; });
@@ -18041,6 +18094,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (!wiTip || !img) return;
       var b = img.closest ? img.closest('.sh-win-ic') : null;
       if (!b) return;
+      if (window.__lastPtrMove && b.__bornAt && window.__lastPtrMove < b.__bornAt) return;
       wiTipTxt.textContent = img.dataset.ttitle || b.title || '';
       if (wiTipImg.getAttribute('src') !== img.getAttribute('src')) wiTipImg.src = img.src;
       wiTip.classList.add('show');
@@ -18081,6 +18135,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        or the window's active tab when the icon itself
        was. closing the last tab closes the window,
        which is the explorer's own closeTab behaviour */
+    if (!window.__ptrMoveClock){
+      window.__ptrMoveClock = true;
+      window.__lastPtrMove = 0;
+      document.addEventListener('pointermove', function(){ window.__lastPtrMove = Date.now(); }, true);
+    }
     var wiCtx = document.getElementById('wiCtxMenu');
     var wiCtxWin = null;
     var wiCtxTab = null;
@@ -18189,6 +18248,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         } else if (w.classList.contains('appwin')){
           var ak = w.id.replace('appwin-', '');
           pinRec = { key: 'win:' + w.id, kind: 'win', appKey: ak, url: '', name: w.dataset.title || ak, icon: WIN_ICONS[ak] || 'totl.png' };
+          /* media center is pinned by the shell itself:
+             it never takes a user pin on top */
+          if (w.id === 'appwin-mediacenter') pinRec = null;
         }
         if (pinRec){
           var alreadyPinned = dockPins().some(function(p){ return p.key === pinRec.key; });
@@ -19077,4 +19139,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1268 -->
+<!-- deploy retrigger 1119-1269 -->
