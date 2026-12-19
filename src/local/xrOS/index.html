@@ -7788,7 +7788,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1261</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1262</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13555,6 +13555,28 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     if (sb) sb.addEventListener('mouseleave', hideDock);
     if (rg) rg.addEventListener('mouseleave', hideDock);
+    /* the bar backdrop takes no clicks since build 1261
+       (so window corners under it stay grabbable), which
+       also means its mouseleave never fires. the dock
+       controls and the trigger report the mouse out
+       instead: leaving one for anything that is not
+       another dock element starts a short countdown to
+       hide, and entering any dock element cancels it.
+       this is what hides the dock over a full screen
+       window, whose iframe swallows the document
+       mousemove the position check below relies on */
+    var dockHideTimer = 0;
+    function dockOut(e){
+      var t = e && e.relatedTarget;
+      if (window.__onDock && window.__onDock(t)) return;
+      clearTimeout(dockHideTimer);
+      dockHideTimer = setTimeout(function(){ document.body.classList.remove('dock-up'); }, 220);
+    }
+    function dockIn(){ clearTimeout(dockHideTimer); }
+    document.querySelectorAll('#shAvatar, .sh-searchwrap, .sh-nav, #shWinIcons, #shPlusBtn, #shJoinBar, #shellBar .sh-tray, #shellBar .sh-datetime, #shellBar #shSessBtn, #footerTrigger, #footerTriggerLine').forEach(function(el){
+      el.addEventListener('mouseleave', dockOut);
+      el.addEventListener('mouseenter', dockIn);
+    });
     var ics = document.querySelectorAll('#shellDeskIcons .sh-desk-ic');
     for (var i = 0; i < ics.length; i++){
       ics[i].addEventListener('click', function(){
@@ -18933,4 +18955,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1261 -->
+<!-- deploy retrigger 1119-1262 -->
