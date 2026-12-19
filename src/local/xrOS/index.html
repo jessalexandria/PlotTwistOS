@@ -3332,10 +3332,13 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 .sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#53545c; opacity:0; transition:opacity .35s ease, background .35s ease; pointer-events:none; }
 .sh-win-ic.front .wi-dot{ background:#7c3aed; }
 /* the active window's icon wears a light highlight
-   while the pointer is over the dock: a plain white
-   wash at a tenth opacity, no outline */
-.sh-win-ic.front{ background:transparent; box-shadow:none; }
-#dockLayer:hover .sh-win-ic.front{ background:rgba(255,255,255,.1); }
+   only while the pointer is over the bar's working
+   stretch: back and forward, the search bar and the
+   app icons, the spaces between them included. the
+   tray widgets on the right do not light it. a plain
+   white wash, fading in and out (her word 2026-12-19) */
+.sh-win-ic.front{ background:transparent; box-shadow:none; transition:background .25s ease; }
+body.dock-hl .sh-win-ic.front{ background:rgba(255,255,255,.16); }
 .sh-win-ic.active .wi-dot{ opacity:1; }
 .sh-win-ic.min{ opacity:.5; }
 .sh-win-ic.unf{ opacity:.55; }
@@ -7818,7 +7821,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1285</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1286</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18306,6 +18309,23 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         wiTipHide();
       });
       document.addEventListener('pointermove', function(e){
+        /* the active icon's highlight lives only over the
+           bar's working stretch: from the nav cluster's
+           left edge to the far edge of the app icons (the
+           plus included), the bar's full height, gaps and
+           all. anywhere else on the dock it stays off */
+        (function(){
+          var bar = document.getElementById('shellBar');
+          if (!bar){ document.body.classList.remove('dock-hl'); return; }
+          var br = bar.getBoundingClientRect();
+          if (e.clientY < br.top || e.clientY > br.bottom){ document.body.classList.remove('dock-hl'); return; }
+          var nav = document.querySelector('.sh-nav') || document.getElementById('shBackBtn');
+          var left = nav ? nav.getBoundingClientRect().left : br.left;
+          var right = shWinIcons ? shWinIcons.getBoundingClientRect().right : br.right;
+          var pb = document.getElementById('shPlusBtn');
+          if (pb && pb.offsetParent !== null) right = Math.max(right, pb.getBoundingClientRect().right);
+          document.body.classList.toggle('dock-hl', e.clientX >= left && e.clientX <= right);
+        })();
         if (e.buttons) return;
         var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic') : null;
         if (b && shWinIcons.contains(b)){
@@ -19346,4 +19366,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1285 -->
+<!-- deploy retrigger 1119-1286 -->
