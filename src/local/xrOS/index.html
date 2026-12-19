@@ -7786,7 +7786,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1258</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1259</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17271,11 +17271,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        icons included, and only comes down when the
        pointer moves onto another icon or off the dock
        altogether */
-    var wiPeekBtn = null;
-    /* the peek raise and restore are quick fades, not
-       sudden swaps: the window fades in as it comes to
-       the front and fades back as it drops behind
-       again, the same .18s both ways */
+    /* the hover raise is a quick fade, not a sudden
+       swap: the window fades in as it comes to the
+       front */
     function peekFade(w, to, done){
       var tok = (w.__peekTok = (w.__peekTok || 0) + 1);
       w.classList.add('peek-anim');
@@ -17290,22 +17288,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           if (done) done();
         }, 190);
       }); });
-    }
-    function wiPeekRestore(){
-      if (!wiPeekBtn) return;
-      var w = wiPeekBtn.__win;
-      wiPeekBtn = null;
-      if (!w || !w.__peekPrev) return;
-      var prev = w.__peekPrev;
-      peekFade(w, 0.82, function(){
-        if (w.__peekPrev === prev){
-          w.style.zIndex = prev.z;
-          window.__frontWin = prev.front;
-          delete w.__peekPrev;
-        }
-        w.style.opacity = '';
-        refreshWinIcons();
-      });
     }
     function dockPins(){ try { var p = JSON.parse(localStorage.getItem('totlDockPins') || '[]'); return Array.isArray(p) ? p : []; } catch(e){ return []; } }
     function saveDockPins(p){ try { localStorage.setItem('totlDockPins', JSON.stringify(p)); } catch(e){} }
@@ -17489,18 +17471,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.addEventListener('click', function(ev){
             if (b.__suppressClick) return;
             if (window.__xrosAnimating) return;
-            /* a click while the hover peek has this icon's
-               window up front makes the raise permanent:
-               the window was not in front before the
-               hover, so the click brings it to front and
-               that is all. only a window that was already
-               in front before any hover minimises. a tab
-               icon click still goes through to its tab */
-            if (b.__win && b.__win.__peekPrev){
-              delete b.__win.__peekPrev;
-              var isTabIc = ev.target && ev.target.classList && ev.target.classList.contains('wi-tab-ic');
-              if (!isTabIc){ refreshWinIcons(); return; }
-            }
             if (b.__win && b.__win.__dockAnim && window.__reverseDock(b.__win)) return;
             if (b.__win && b.__win.__animating) return;
             if (b.dataset.wi && b.dataset.wi.indexOf('pin:') === 0){ if (b.__fn) b.__fn(b); return; }
@@ -17534,15 +17504,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
              a click made the raise permanent first */
           b.addEventListener('pointerenter', function(){
             if (b.__dragging) return;
-            /* moving onto another icon ends the last
-               icon's peek before this one starts */
-            if (wiPeekBtn && wiPeekBtn !== b) wiPeekRestore();
             var w = b.__win;
             if (!w || !w.isConnected || w.__closing) return;
             if (w.classList.contains('minimized') || w.classList.contains('dock-min')) return;
             if (wiFrontOf(w) === w) return;
-            w.__peekPrev = { z: w.style.zIndex, front: window.__frontWin };
-            wiPeekBtn = b;
+            /* hovering an icon makes its window the
+               active window, for good: it stays on top
+               when the pointer leaves, until something
+               else takes the front */
             raiseWin(w);
             peekFade(w, 1);
           });
@@ -17889,22 +17858,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (t.tagName === 'IMG' && t.closest && t.closest('.sh-win-ic')) wiTipHide();
       });
       shWinIcons.addEventListener('pointerdown', wiTipHide);
-      /* the peek ends only when the pointer leaves the
-         icon row or the dock altogether: the gaps
-         between icons are still the dock */
-      shWinIcons.addEventListener('pointerleave', function(){ wiPeekRestore(); });
-      var sbEl2 = document.getElementById('shellBar');
-      if (sbEl2) sbEl2.addEventListener('pointerleave', function(){ wiPeekRestore(); });
-      /* pointerleave on the row does not always fire,
-         so the pointer is tracked directly too: any
-         move whose target is off the icon row ends the
-         peek, gaps on the row itself keep it */
-      document.addEventListener('pointermove', function(e){
-        if (!wiPeekBtn) return;
-        var t = e.target;
-        if (t && (t === shWinIcons || shWinIcons.contains(t))) return;
-        wiPeekRestore();
-      }, true);
     }
     /* right clicking a dock app icon brings up a liquid
        glass popup with close window, for that icon's
@@ -17921,32 +17874,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var wiCtxMaxBtn = document.getElementById('wiCtxMaxBtn');
     var wiCtxPinBtn = document.getElementById('wiCtxPinBtn');
     var wiCtxPin = null;
-    /* the window a right click pulled to the top for
-       the menu's lifetime: it stays on top while the
-       menu is being interacted with and drops back
-       when the menu closes */
-    var wiCtxPeekWin = null;
-    function wiCtxHide(){
-      if (wiCtx) wiCtx.classList.remove('show');
-      if (wiCtxPeekWin){
-        var pw = wiCtxPeekWin;
-        wiCtxPeekWin = null;
-        if (pw.__peekPrev){
-          var prev = pw.__peekPrev;
-          if (!pw.isConnected || pw.__closing || pw.classList.contains('win-closing')){ delete pw.__peekPrev; }
-          else peekFade(pw, 0.82, function(){
-            if (pw.__peekPrev === prev){
-              pw.style.zIndex = prev.z;
-              window.__frontWin = prev.front;
-              delete pw.__peekPrev;
-            }
-            pw.style.opacity = '';
-            refreshWinIcons();
-          });
-        }
-      }
-      wiCtxWin = null; wiCtxTab = null; wiCtxPin = null;
-    }
+    function wiCtxHide(){ if (wiCtx) wiCtx.classList.remove('show'); wiCtxWin = null; wiCtxTab = null; wiCtxPin = null; }
     function wiCloseWin(w){
       if (!w) return;
       if (w.__kill) { w.__kill(); return; }
@@ -17996,16 +17924,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         return;
       }
       var wb1 = document.getElementById('wiCtxWinBtn'); if (wb1) wb1.style.display = '';
-      if (wiCtxPeekWin && wiCtxPeekWin !== w) wiCtxHide();
       wiCtxWin = w;
       wiCtxTab = null;
       /* a right click on an icon whose window is not
-         in focus brings that window to the top for as
-         long as the menu is open */
-      if (w.isConnected && !w.__closing && !w.classList.contains('minimized') && !w.classList.contains('dock-min') && wiFrontOf(w) !== w && !w.__peekPrev){
-        if (wiPeekBtn) wiPeekRestore();
-        w.__peekPrev = { z: w.style.zIndex, front: window.__frontWin };
-        wiCtxPeekWin = w;
+         in focus makes that window the active one,
+         same as hovering it */
+      if (w.isConnected && !w.__closing && !w.classList.contains('minimized') && !w.classList.contains('dock-min') && wiFrontOf(w) !== w){
         raiseWin(w);
         peekFade(w, 1);
       }
@@ -18096,14 +18020,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
       if (wiCtxMaxBtn) wiCtxMaxBtn.addEventListener('click', function(){
         var w = wiCtxWin;
-        /* going full screen keeps the window on top:
-           the menu peek becomes permanent */
-        if (w && !w.classList.contains('full')){
-          if (wiCtxPeekWin === w) wiCtxPeekWin = null;
-          delete w.__peekPrev;
-          w.style.opacity = '';
-          w.classList.remove('peek-anim');
-        }
         wiCtxHide();
         if (!w) return;
         /* entering full screen makes it the active
@@ -18945,4 +18861,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1258 -->
+<!-- deploy retrigger 1119-1259 -->
