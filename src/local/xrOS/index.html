@@ -3320,7 +3320,7 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 /* the plus sits right of the search bar and slides right as
    window icons join the dock, always ending up on their right */
 #shPlusBtn{ position:absolute; left:421px; bottom:24px; z-index:2147483002; width:36px; height:36px; border-radius:0; border:0; background:none; color:#fff; font-size:21px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
-.sh-win-ic{ width:40px; min-width:0; height:40px; border-radius:0; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, transform .45s ease, visibility .3s; }
+.sh-win-ic{ width:40px; min-width:0; height:40px; border-radius:10px; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, transform .45s ease, visibility .3s, background .25s ease, box-shadow .25s ease; }
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.7); }
 .sh-win-ic img{ width:100%; height:100%; object-fit:contain; border-radius:6px; display:block; }
@@ -3329,6 +3329,9 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 .sh-win-ic{ position:relative; }
 .sh-win-ic .wi-dot{ position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:#53545c; opacity:0; transition:opacity .35s ease, background .35s ease; pointer-events:none; }
 .sh-win-ic.front .wi-dot{ background:#7c3aed; }
+/* the active window's icon wears a light highlight
+   so the front app reads at a glance */
+.sh-win-ic.front{ background:rgba(255,255,255,.15); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55), 0 0 12px rgba(255,255,255,.20); }
 .sh-win-ic.active .wi-dot{ opacity:1; }
 .sh-win-ic.min{ opacity:.5; }
 .sh-win-ic.unf{ opacity:.55; }
@@ -7806,7 +7809,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1273</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1274</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19190,4 +19193,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1273 -->
+<!-- deploy retrigger 1119-1274 -->
