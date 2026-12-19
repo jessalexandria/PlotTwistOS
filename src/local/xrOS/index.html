@@ -3574,6 +3574,11 @@ body.os-shell.win-full:not(.dock-up) .sh-nav, body.os-shell.xros-full-open:not(.
 body.os-shell.win-full:not(.dock-up) #shWinIcons, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shWinIcons, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; opacity:0; }
 body.os-shell.win-full:not(.dock-up) #shPlusBtn, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shPlusBtn, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shPlusBtn{ transform:translateY(calc(100% + 24px)) !important; opacity:0; }
 body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; }
+/* the dock app icons are always visible while xrOS
+   is open: the room keeps its dock, icons included,
+   whether or not the pointer has summoned it */
+body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shWinIcons,
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shWinIcons{ transform:translateY(0) !important; opacity:1 !important; visibility:visible !important; }
 /* the dock format switch fades: every element
    carries opacity in its transition, so moving
    between the xrOS dock and the plot twist dock
@@ -5518,7 +5523,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
 
     <div class="roms-tabs"></div><button class="roms-tab-add" title="new tab"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
     <button class="roms-invite" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2"/><path d="M12 17v3.5"/><path d="M8 20.5h8"/><g transform="translate(6.2 4.6) scale(.48)" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg>Invite to Join</button>
-    <div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
+    <div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
   </div>
   <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
 </div>
@@ -7801,7 +7806,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1270</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1272</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13589,12 +13594,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
            the pointer is on the wallet, the apps popup,
            the right click menu, the name popup or any
            dock popup, the dock stays up */
+        if (window.__dockTerritory) return;
         if (document.querySelector('#dockLayer:hover, #walletDrawer:hover, #walletNotch:hover, #walletHoverZone:hover, #appsPop:hover, #appsPinPop:hover, #wiCtxMenu:hover, #wiTabTip:hover')) return;
         if (document.body.classList.contains('wallet-open') || document.body.classList.contains('wallet-anim')) return;
         document.body.classList.remove('dock-up');
       }, 220);
     }
     function dockIn(){ clearTimeout(dockHideTimer); }
+    window.__dockTerritory = false;
+    document.addEventListener('mouseover', function(e){
+      var t = e.target;
+      var inT = !!(t && t.closest && t.closest('#dockLayer, #walletDrawer, #walletNotch, #walletHoverZone, #appsPop, #appsPinPop, #wiCtxMenu, #wiTabTip, #dockShadow'));
+      if (inT){ window.__dockTerritory = true; dockIn(); }
+      else if (window.__dockTerritory){ window.__dockTerritory = false; dockOut(); }
+    }, true);
     document.querySelectorAll('#shAvatar, .sh-searchwrap, .sh-nav, #shWinIcons, #shPlusBtn, #shJoinBar, #shellBar .sh-tray, #shellBar .sh-datetime, #shellBar #shSessBtn, #footerTrigger, #footerTriggerLine, #walletDrawer, #walletNotch, #walletHoverZone').forEach(function(el){
       el.addEventListener('mouseleave', dockOut);
       el.addEventListener('mouseenter', dockIn);
@@ -15002,7 +15015,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (!win.querySelector('.aw-mini-module')){
         var mm = document.createElement('div');
         mm.className = 'aw-mini-module';
-        mm.innerHTML = '<button class="aw-mini-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button><button class="aw-mini-close" title="close">&#10005;</button>';
+        mm.innerHTML = '<button class="aw-mini-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-mini-close" title="close">&#10005;</button>';
         win.appendChild(mm);
       }
       var miniMin = win.querySelector('.aw-mini-min');
@@ -16403,8 +16416,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        tier, the xrOS home window tops the frame tier
        (games raise it there) */
     var appWinZ = 200050, frameWinZ = 9501, romWinZ = 9401;
-    var SHRINK_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg>';
-    var EXPAND_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>';
+    var SHRINK_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>';
+    var EXPAND_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg>';
     /* the module's minimise shrinks the window a bit
        onto the desktop, it does not dock it: the same
        button, now a maximise icon, puts the window
@@ -16782,7 +16795,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.classList.add('has-bar');
         win.innerHTML = '' +
                     '<iframe title="app" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
-          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button>' +
+          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
         win.querySelector('iframe').setAttribute('src', def.u);
@@ -16938,7 +16951,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.classList.add('has-bar');
         win.innerHTML = '' +
                     '<div class="cw-body"></div>' +
-          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button>' +
+          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
         var cappic = win.querySelector('.aw-bar-appic img');
@@ -17529,13 +17542,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          stale: hand it to the highest window still
          open, or clear it when none are */
       var fw = window.__frontWin;
-      if (fw && (!fw.isConnected || !fw.classList.contains('open') || fw.__closing)){
+      if (fw && (!fw.isConnected || !fw.classList.contains('open') || fw.__closing || fw.classList.contains('minimized') || fw.classList.contains('dock-min'))){
+        /* a minimised front window hands the front to
+           the highest window still up, the same way a
+           closed one does: the front is never a window
+           that is sitting in the dock */
         var best = null, bestZ = -1;
         document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open, #cmdTerm.open, #xrosWindow.open').forEach(function(w){
+          if (w.classList.contains('minimized') || w.classList.contains('dock-min') || w.__closing) return;
           var z = parseInt(w.style.zIndex || '0', 10) || 0;
           if (z > bestZ){ bestZ = z; best = w; }
         });
         window.__frontWin = best;
+        if (window.__syncShellWinState) window.__syncShellWinState();
       }
       /* the search bar re-reads the live front window
          on every icon refresh, so a window finishing
@@ -17761,6 +17780,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.appendChild(img);
           b.addEventListener('click', function(ev){
             if (b.__suppressClick) return;
+            /* a click on an icon this hover just raised
+               is the raise's own click: the window came
+               to the front, it does not turn around and
+               minimise. minimising takes a click on an
+               icon whose window was already in front
+               when the hover began */
+            if (b.__hoverRaisedAt){ b.__hoverRaisedAt = 0; return; }
             if (window.__xrosAnimating) return;
             if (b.__win && b.__win.__dockAnim && window.__reverseDock(b.__win)) return;
             if (b.__win && b.__win.__animating) return;
@@ -17794,20 +17820,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
              is on the icon, no outline. mouse out puts
              the hierarchy back exactly as it was, unless
              a click made the raise permanent first */
-          b.addEventListener('pointerenter', function(){
-            if (b.__dragging) return;
-            if (window.__lastPtrMove && b.__bornAt && window.__lastPtrMove < b.__bornAt) return;
-            var w = b.__win;
-            if (!w || !w.isConnected || w.__closing) return;
-            if (w.classList.contains('minimized') || w.classList.contains('dock-min')) return;
-            if (wiFrontOf(w) === w) return;
-            /* hovering an icon makes its window the
-               active window, for good: it stays on top
-               when the pointer leaves, until something
-               else takes the front */
-            raiseWin(w);
-            peekFade(w, 1);
-          });
           /* drag an icon sideways to reorder the dock:
              past a few px the press becomes a drag, the
              icon follows the pointer, and dropping it
@@ -18128,7 +18140,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (!wiTip || !img) return;
       var b = img.closest ? img.closest('.sh-win-ic') : null;
       if (!b) return;
-      if (window.__lastPtrMove && b.__bornAt && window.__lastPtrMove < b.__bornAt) return;
       wiTipTxt.textContent = img.dataset.ttitle || b.title || '';
       if (wiTipImg.getAttribute('src') !== img.getAttribute('src')) wiTipImg.src = img.src;
       wiTip.classList.add('show');
@@ -18142,25 +18153,55 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     function wiTipHide(){ if (wiTip) wiTip.classList.remove('show'); }
     if (shWinIcons){
-      shWinIcons.addEventListener('pointerover', function(e){
-        var t = e.target;
-        if (!t || !t.classList) return;
-        /* every dock icon is a single icon now: hovering
-           its image names the app */
-        if (t.tagName === 'IMG' && t.closest && t.closest('.sh-win-ic')) wiTipShow(t);
-      });
+      shWinIcons.addEventListener('pointerdown', wiTipHide);
+      /* one driver for everything hover does on a dock
+         icon: it runs off pointer moves, so it cannot
+         be swallowed by an icon being re-rendered mid
+         hover, and a parked pointer never triggers it.
+         crossing onto an icon raises its window for
+         good and names it; leaving the row altogether
+         takes the name away */
+      var hoverIc = null;
+      var lastHoverRaiseAt = 0;
       shWinIcons.addEventListener('pointerout', function(e){
-        var t = e.target;
-        if (!t || !t.classList) return;
-        var b = t.closest && t.closest('.sh-win-ic');
-        if (!b) return;
-        /* moving within the icon (image to padding and
-           back) is not a mouse out: the name stays until
-           the pointer leaves the icon itself */
+        var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic') : null;
+        if (!b || b !== hoverIc) return;
         if (e.relatedTarget && b.contains(e.relatedTarget)) return;
+        b.__hoverRaisedAt = 0;
+        hoverIc = null;
         wiTipHide();
       });
-      shWinIcons.addEventListener('pointerdown', wiTipHide);
+      document.addEventListener('pointermove', function(e){
+        if (e.buttons) return;
+        var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic') : null;
+        if (b && shWinIcons.contains(b)){
+          if (b === hoverIc) return;
+          if (hoverIc) hoverIc.__hoverRaisedAt = 0;
+          hoverIc = b;
+          var w = b.__win;
+          b.__hoverRaisedAt = 0;
+          /* a raise re-lays the dock out (the front
+             window's name takes the search bar), which
+             can slide a different icon under the pointer
+             in the same breath: raises settle for a beat
+             before another icon may take the front, so
+             crossing the row never flip-flops windows */
+          if (w && w.isConnected && !w.__closing && !b.__dragging &&
+              !w.classList.contains('minimized') && !w.classList.contains('dock-min') &&
+              wiFrontOf(w) !== w && Date.now() - lastHoverRaiseAt >= 150){
+            raiseWin(w);
+            lastHoverRaiseAt = Date.now();
+            b.__hoverRaisedAt = Date.now();
+            peekFade(w, 1);
+          }
+          var im = b.querySelector('img');
+          if (im) wiTipShow(im);
+        } else if (hoverIc){
+          hoverIc.__hoverRaisedAt = 0;
+          hoverIc = null;
+          wiTipHide();
+        }
+      }, true);
     }
     /* right clicking a dock app icon brings up a liquid
        glass popup with close window, for that icon's
@@ -18407,7 +18448,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.style.width = gw2 + 'px'; win.style.height = Math.round(gw2 / 1.44) + 'px';
         win.innerHTML = '<iframe title="game" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
           '<button class="gw-back" title="back to xrOS home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>' +
-          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button>' +
+          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
         win.querySelector('iframe').setAttribute('src', url);
@@ -19173,4 +19214,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1270 -->
+<!-- deploy retrigger 1119-1272 -->
