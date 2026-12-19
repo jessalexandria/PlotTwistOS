@@ -7821,7 +7821,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1289</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1290</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17655,10 +17655,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         return;
       }
       var want = [];
-      /* media center is pinned: always there, a dot only
-         while its own pin-owned window is open. the app
-         sitting in a dashboard window does not count */
+      /* media center starts pinned and can be unpinned
+         like anything else (her word 2026-12-19): the
+         unpin is remembered, and the pin stays away until
+         it is pinned again from its open window. a dot
+         only while its own pin-owned window is open: the
+         app sitting in a dashboard window does not count */
       ['mediacenter'].forEach(function(key){
+        try { if (localStorage.getItem('totlMcPin') === 'off') return; } catch (e) {}
         var mw = document.querySelector('[data-pin-key="' + key + '"].open');
         var own = !!mw;
         want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
@@ -18404,7 +18408,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* a user pin with no window open still gets its
            menu, so it can be unpinned */
         var wk0 = b.dataset.wi || '';
-        if (wk0.indexOf('pin:') === 0 && wk0 !== 'pin:mediacenter'){
+        if (wk0.indexOf('pin:') === 0){
           wiCtxWin = null;
           wiCtxTab = null;
           if (wiCtxTabBtn) wiCtxTabBtn.style.display = 'none';
@@ -18461,8 +18465,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          media center pin is not offered, it just is */
       wiCtxPin = null;
       var wiKey = b.dataset.wi || '';
-      if (wiKey.indexOf('pin:') === 0 && wiKey !== 'pin:mediacenter'){
+      if (wiKey.indexOf('pin:') === 0){
         wiCtxPin = { mode: 'unpin', rec: { key: wiKey.slice(4) } };
+      } else if (w.dataset.pinKey === 'mediacenter'){
+        var mcOff = false;
+        try { mcOff = localStorage.getItem('totlMcPin') === 'off'; } catch (e) {}
+        if (mcOff) wiCtxPin = { mode: 'pin', rec: { key: 'mediacenter', kind: 'view' } };
       } else if (!w.dataset.pinKey){
         var pinRec = null;
         if (w.id === 'romsWindow' || w.classList.contains('roms-clone')){
@@ -18512,10 +18520,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!st || !st.rec) return;
         var pins = dockPins();
         if (st.mode === 'pin'){
-          if (!pins.some(function(p){ return p.key === st.rec.key; })) pins.push(st.rec);
+          if (st.rec.key === 'mediacenter'){ try { localStorage.removeItem('totlMcPin'); } catch (e) {} }
+          else if (!pins.some(function(p){ return p.key === st.rec.key; })) pins.push(st.rec);
           saveDockPins(pins);
           if (w && st.rec.kind === 'view') w.dataset.pinKey = st.rec.key;
         } else {
+          if (st.rec.key === 'mediacenter'){ try { localStorage.setItem('totlMcPin', 'off'); } catch (e) {} }
           saveDockPins(pins.filter(function(p){ return p.key !== st.rec.key; }));
           document.querySelectorAll('[data-pin-key]').forEach(function(x){
             if (x.dataset.pinKey === st.rec.key) delete x.dataset.pinKey;
@@ -19366,4 +19376,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1289 -->
+<!-- deploy retrigger 1119-1290 -->
