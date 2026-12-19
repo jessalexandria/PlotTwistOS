@@ -7821,7 +7821,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1288</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1289</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14100,10 +14100,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function restoreRoom(){
       var saved = xrosSaved;
       xrosSaved = null;
-      if (!saved) return;
       /* back to the exact saved geometry, window by
-         window: same size, same spot, same transform */
-      saved.geo.forEach(function(g){
+         window: same size, same spot, same transform.
+         when nothing was open as the room went up the
+         save is empty (clearRoom leaves it null), and
+         the restore still has work to do below */
+      if (saved) saved.geo.forEach(function(g){
         if (!g.el.isConnected) return;
         g.el.style.left = g.left;
         g.el.style.top = g.top;
@@ -14114,7 +14116,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       /* a window born inside the room has no saved
          geometry: it takes the normal spawn instead of
          staying mini in the corner */
-      var savedEls = saved.geo.map(function(g){ return g.el; });
+      var savedEls = saved ? saved.geo.map(function(g){ return g.el; }) : [];
       document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)').forEach(function(w){
         if (savedEls.indexOf(w) === -1 && window.__placeSpawn) window.__placeSpawn(w, true);
       });
@@ -19364,4 +19366,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1288 -->
+<!-- deploy retrigger 1119-1289 -->
