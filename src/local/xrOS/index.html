@@ -7804,7 +7804,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1267</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1268</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16800,7 +16800,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
                it had before maximising */
             win.__preFullGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
             win.classList.add('full');
-            winSolo(win);
+            
           } else {
             win.classList.remove('full');
             if (win.__preFullGeo){
@@ -16852,13 +16852,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         raiseWin(win);
         focusAppWin(win);
         dockGrow(win, fromBtn || wiKeys['win:' + id]);
-        winSolo(win);
+        
         syncShellWinState();
         return;
       }
       if (!fresh && !win.classList.contains('full') && !win.classList.contains('musicwin')) win.classList.add('full');
       win.classList.add('open');
-      winSolo(win);
+      
       raiseWin(win);
       focusAppWin(win);
       syncShellWinState();
@@ -16926,7 +16926,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
                it had before maximising */
             win.__preFullGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
             win.classList.add('full');
-            winSolo(win);
+            
           } else {
             win.classList.remove('full');
             if (win.__preFullGeo){
@@ -16968,7 +16968,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         requestAnimationFrame(function(){ requestAnimationFrame(function(){ win.style.opacity = '1'; }); });
       }
       win.classList.add('open');
-      winSolo(win);
+      
       win.classList.remove('dock-min');
       raiseWin(win);
       syncShellWinState();
@@ -17423,7 +17423,44 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }, 190);
       }); });
     }
-    function dockPins(){ try { var p = JSON.parse(localStorage.getItem('totlDockPins') || '[]'); return Array.isArray(p) ? p : []; } catch(e){ return []; } }
+    function pinNormUrl(u){
+      u = String(u || '').trim();
+      return u.replace(/\/+$/, '') || '/';
+    }
+    function dockPins(){
+      try {
+        var p = JSON.parse(localStorage.getItem('totlDockPins') || '[]');
+        if (!Array.isArray(p)) return [];
+        /* one pin per site: records are keyed by their
+           normalised url, so the same site pinned with
+           or without a trailing slash is one pin */
+        var seen = {}, out = [];
+        p.forEach(function(r){
+          if (r.kind === 'view') r.key = 'view:' + pinNormUrl(r.url || String(r.key || '').slice(5));
+          if (seen[r.key]) return;
+          seen[r.key] = 1;
+          out.push(r);
+        });
+        return out;
+      } catch(e){ return []; }
+    }
+    /* the open window showing a view pin's site, if
+       any: the pin owns that window's dock presence */
+    function pinViewWindow(p){
+      var w = document.querySelector('[data-pin-key="' + p.key + '"].open');
+      if (w) return w;
+      var wantU = pinNormUrl(p.url);
+      var found = null;
+      document.querySelectorAll('#romsWindow.open, .roms-clone.open').forEach(function(rw){
+        if (found || rw.__closing) return;
+        var js = rw.__joinState ? rw.__joinState() : null;
+        var av = js && js.list ? js.list[js.active || 0] : null;
+        if (!av) return;
+        var u = av.dash ? pinNormUrl(av.dash) : '/dashboard';
+        if (u === wantU) found = rw;
+      });
+      return found;
+    }
     function saveDockPins(p){ try { localStorage.setItem('totlDockPins', JSON.stringify(p)); } catch(e){} }
     function dockOrder(){ try { var o = JSON.parse(localStorage.getItem('totlDockOrder') || 'null'); return Array.isArray(o) ? o : null; } catch(e){ return null; } }
     function saveDockOrder(o){ try { localStorage.setItem('totlDockOrder', JSON.stringify(o)); } catch(e){} }
@@ -17501,9 +17538,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          dock, window or no window. clicking it with no
          window open opens the app, with a window it
          toggles that window like any dock icon */
+      var pinClaimed = {};
       dockPins().forEach(function(p){
         var w = null;
-        if (p.kind === 'view') w = document.querySelector('[data-pin-key="' + p.key + '"].open');
+        if (p.kind === 'view'){ w = pinViewWindow(p); if (w) pinClaimed[w.dataset.wiKey || w.id] = true; }
         else if (p.kind === 'win') w = document.getElementById('appwin-' + p.appKey);
         else if (p.kind === 'game') document.querySelectorAll('.appwin.gamewin').forEach(function(g){ if (!w && g.dataset.url === p.url) w = g; });
         if (w && (w.__closing || w.classList.contains('win-closing'))) w = null;
@@ -17513,7 +17551,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           min: !!(w && (w.classList.contains('minimized') || w.classList.contains('dock-min') || !!w.__shrinking)),
           fn: function(btn){
             var ww = null;
-            if (p.kind === 'view') ww = document.querySelector('[data-pin-key="' + p.key + '"].open');
+            if (p.kind === 'view') ww = pinViewWindow(p);
             else if (p.kind === 'win') ww = document.getElementById('appwin-' + p.appKey);
             else if (p.kind === 'game') document.querySelectorAll('.appwin.gamewin').forEach(function(g){ if (!ww && g.dataset.url === p.url) ww = g; });
             if (!ww || ww.__closing){
@@ -17537,6 +17575,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
       document.querySelectorAll('#romsWindow, .roms-clone').forEach(function(rw){
         if (!rw.classList.contains('open') || rw.__closing || rw.dataset.pinKey) return;
+        /* a window showing a pinned site rides on the
+           pin's icon, never a second icon of its own */
+        if (pinClaimed[rw.dataset.wiKey || rw.id]) return;
         var etabs = rw.__explorerTabs && rw.__explorerTabs.length ? rw.__explorerTabs : [{ icon: '/favicon.ico', title: 'Applications', active: true }];
         var eact = etabs.filter(function(t){ return t.active; })[0] || etabs[0];
         want.push({ key: rw.dataset.wiKey || 'roms', icon: eact.icon, title: eact.title, win: rw, explorer: true, tabs: etabs, min: rw.__joinMin !== undefined ? rw.__joinMin : (rw.classList.contains('minimized') || !!rw.__shrinking), fn: function(btn){
@@ -17579,7 +17620,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         want.push({ key: 'win:' + win.id, icon: icon, title: win.dataset.title || 'Window', win: win, min: win.classList.contains('dock-min') || !!win.__shrinking, fn: function(btn){
           if (win.classList.contains('dock-min')){
             win.__stackMin = false;
-            win.classList.remove('dock-min'); raiseWin(win); dockGrow(win, btn); winSolo(win);
+            win.classList.remove('dock-min'); raiseWin(win); dockGrow(win, btn); 
           } else if (wiFrontOf(win) !== win){
             raiseWin(win); focusAppWin(win);
           } else {
@@ -18000,7 +18041,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (!wiTip || !img) return;
       var b = img.closest ? img.closest('.sh-win-ic') : null;
       if (!b) return;
-      if (b.__tipMute) return;
       wiTipTxt.textContent = img.dataset.ttitle || b.title || '';
       if (wiTipImg.getAttribute('src') !== img.getAttribute('src')) wiTipImg.src = img.src;
       wiTip.classList.add('show');
@@ -18024,7 +18064,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       shWinIcons.addEventListener('pointerout', function(e){
         var t = e.target;
         if (!t || !t.classList) return;
-        if (t.tagName === 'IMG' && t.closest && t.closest('.sh-win-ic')) wiTipHide();
+        var b = t.closest && t.closest('.sh-win-ic');
+        if (!b) return;
+        /* moving within the icon (image to padding and
+           back) is not a mouse out: the name stays until
+           the pointer leaves the icon itself */
+        if (e.relatedTarget && b.contains(e.relatedTarget)) return;
+        wiTipHide();
       });
       shWinIcons.addEventListener('pointerdown', wiTipHide);
     }
@@ -18136,7 +18182,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (w.id === 'romsWindow' || w.classList.contains('roms-clone')){
           var js = w.__joinState ? w.__joinState() : null;
           var av = js && js.list ? js.list[js.active || 0] : null;
-          if (av && av.dash) pinRec = { key: 'view:' + av.dash, kind: 'view', url: av.dash, name: av.appName || av.name || 'App', icon: av.icon || '' };
+          if (av && av.dash) pinRec = { key: 'view:' + pinNormUrl(av.dash), kind: 'view', url: av.dash, name: av.appName || av.name || 'App', icon: av.icon || '' };
           else if (av) pinRec = { key: 'view:/dashboard/', kind: 'view', url: '/dashboard/', name: av.appName || av.name || 'Applications', icon: av.icon || '/favicon.ico' };
         } else if (w.classList.contains('gamewin')){
           if (w.dataset.url) pinRec = { key: 'game:' + w.dataset.url, kind: 'game', url: w.dataset.url, name: w.dataset.title || 'Game', icon: 'retroarch.png' };
@@ -18207,7 +18253,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           } else {
             w.__preFullGeo = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height };
             w.classList.add('full');
-            winSolo(w);
+            
           }
           syncShellWinState();
           refreshWinIcons();
@@ -18292,7 +18338,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
             win.classList.remove('dragging');
             if (!moved) { win.classList.add('full');
-      winSolo(win); winSolo(win); syncShellWinState(); }
+       syncShellWinState(); }
           }
           addEventListener('pointermove', mv);
           addEventListener('pointerup', up);
@@ -19031,4 +19077,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1267 -->
+<!-- deploy retrigger 1119-1268 -->
