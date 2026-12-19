@@ -7821,7 +7821,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1286</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1287</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18322,8 +18322,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var nav = document.querySelector('.sh-nav') || document.getElementById('shBackBtn');
           var left = nav ? nav.getBoundingClientRect().left : br.left;
           var right = shWinIcons ? shWinIcons.getBoundingClientRect().right : br.right;
-          var pb = document.getElementById('shPlusBtn');
-          if (pb && pb.offsetParent !== null) right = Math.max(right, pb.getBoundingClientRect().right);
           document.body.classList.toggle('dock-hl', e.clientX >= left && e.clientX <= right);
         })();
         if (e.buttons) return;
@@ -19366,4 +19364,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1286 -->
+<!-- deploy retrigger 1119-1287 -->
