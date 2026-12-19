@@ -3827,8 +3827,7 @@ body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
 #romsWindow.full, .roms-clone.full{ left:0 !important; top:0 !important; width:100vw !important; height:calc(100vh - 16px) !important; border-radius:24px !important; transform:none; border-color:transparent !important; box-shadow:none !important; outline:none !important; }
-.appwin.full.behind, #romsWindow.full.behind, .roms-clone.full.behind{ background:#000 !important; }
-.appwin.full.behind > *, #romsWindow.full.behind > *, .roms-clone.full.behind > *{ visibility:hidden !important; }
+.appwin.full.behind, #romsWindow.full.behind, .roms-clone.full.behind{ visibility:hidden !important; }
 #romsWindow.anim, .roms-clone.anim{ transition:left .6s ease, top .6s ease, width .6s ease, height .6s ease, transform .6s ease, scale .6s ease; }
 /* one curve and one clock for the whole xrOS move, so
    the window and xrOS read as a single fluid motion */
@@ -4058,9 +4057,7 @@ body.os-shell .sh-nav{ display:flex; }
 /* the mini's old top right liquid glass module is gone,
    and so is its floating x: the mini bar below carries
    invite, maximise and close now */
-.aw-mini-module{ display:none !important; }
 #romsWindow:not(.full) .aw-x, .roms-clone:not(.full) .aw-x{ opacity:0 !important; pointer-events:none !important; }
-.appwin:not(.full):not(.gamewin) .aw-module{ display:none; }
 .appwin.musicwin .aw-minibar{ display:none !important; }
 /* the mini's small bar: very small, translucent, at the
    very top of the window. the inner contents start at
@@ -5521,7 +5518,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
 
     <div class="roms-tabs"></div><button class="roms-tab-add" title="new tab"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
     <button class="roms-invite" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2"/><path d="M12 17v3.5"/><path d="M8 20.5h8"/><g transform="translate(6.2 4.6) scale(.48)" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg>Invite to Join</button>
-    <div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
+    <div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
   </div>
   <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
 </div>
@@ -7804,7 +7801,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1269</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1270</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14991,7 +14988,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (window.__walletSceneScale) window.__walletSceneScale();
         scheduleGlass();
       }
-      win.__setExplorerFull = setFull;
+      win.__setExplorerFull = function(on){ if (on && window.__winShrinkReset) window.__winShrinkReset(win); setFull(on); };
       var xBtn = win.querySelector('.aw-x');
       if (xBtn) xBtn.addEventListener('click', closeRoms);
       var modClose = win.querySelector('.aw-module .aw-close');
@@ -15002,8 +14999,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (inviteBtn){
         inviteBtn.addEventListener('click', function(){ if (window.__joinInvite) window.__joinInvite(win); });
       }
+      if (!win.querySelector('.aw-mini-module')){
+        var mm = document.createElement('div');
+        mm.className = 'aw-mini-module';
+        mm.innerHTML = '<button class="aw-mini-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button><button class="aw-mini-close" title="close">&#10005;</button>';
+        win.appendChild(mm);
+      }
       var miniMin = win.querySelector('.aw-mini-min');
-      if (miniMin) miniMin.addEventListener('click', function(){ setFull(true); });
+      if (miniMin) miniMin.addEventListener('click', function(){ if (window.__winShrinkToggle) window.__winShrinkToggle(win, miniMin); });
       var miniClose = win.querySelector('.aw-mini-close');
       if (miniClose) miniClose.addEventListener('click', closeRoms);
       /* the mini's small top bar carries the maximised
@@ -16400,6 +16403,37 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        tier, the xrOS home window tops the frame tier
        (games raise it there) */
     var appWinZ = 200050, frameWinZ = 9501, romWinZ = 9401;
+    var SHRINK_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg>';
+    var EXPAND_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>';
+    /* the module's minimise shrinks the window a bit
+       onto the desktop, it does not dock it: the same
+       button, now a maximise icon, puts the window
+       back at the exact size and place it had */
+    window.__winShrinkToggle = function(win, btn){
+      if (!win) return;
+      if (win.__shrunkGeo){
+        var g = win.__shrunkGeo; win.__shrunkGeo = null;
+        win.style.left = g.left; win.style.top = g.top; win.style.width = g.width; win.style.height = g.height;
+        if (btn){ btn.innerHTML = SHRINK_SVG; btn.title = 'minimize'; }
+      } else {
+        win.__shrunkGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
+        var r = win.getBoundingClientRect();
+        var nw = Math.max(480, Math.round(r.width * 0.66)), nh = Math.max(320, Math.round(r.height * 0.66));
+        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        var nl = Math.max(0, Math.min(Math.round(cx - nw / 2), innerWidth - nw));
+        var nt = Math.max(0, Math.min(Math.round(cy - nh / 2), innerHeight - 68 - nh));
+        win.style.left = nl + 'px'; win.style.top = nt + 'px'; win.style.width = nw + 'px'; win.style.height = nh + 'px';
+        if (btn){ btn.innerHTML = EXPAND_SVG; btn.title = 'maximize'; }
+      }
+      if (window.__syncShellWinState) window.__syncShellWinState();
+      if (window.__refreshWinIcons) window.__refreshWinIcons();
+    };
+    window.__winShrinkReset = function(win){
+      if (!win || !win.__shrunkGeo) return;
+      win.__shrunkGeo = null;
+      var b = win.querySelector('.aw-mini-min, .aw-module .aw-min');
+      if (b){ b.innerHTML = SHRINK_SVG; b.title = 'minimize'; }
+    };
     function raiseWin(el){
       if (!el) return;
       var wasFront = window.__frontWin;
@@ -16748,7 +16782,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.classList.add('has-bar');
         win.innerHTML = '' +
                     '<iframe title="app" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
-          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
+          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
         win.querySelector('iframe').setAttribute('src', def.u);
@@ -16796,7 +16830,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.__kill = killWin;
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
-        win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ win.classList.remove('full'); if (win.__preFullGeo){ win.style.left = win.__preFullGeo.left; win.style.top = win.__preFullGeo.top; win.style.width = win.__preFullGeo.width; win.style.height = win.__preFullGeo.height; } syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
+        win.querySelector('.aw-min').addEventListener('click', function(){ if (window.__winShrinkToggle) window.__winShrinkToggle(win, win.querySelector('.aw-min')); });
         /* the mini bar carries maximise and close, and
            it is the window's only drag handle */
         var barMax = win.querySelector('.aw-bar-max');
@@ -16904,7 +16938,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.classList.add('has-bar');
         win.innerHTML = '' +
                     '<div class="cw-body"></div>' +
-          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
+          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
         var cappic = win.querySelector('.aw-bar-appic img');
@@ -16922,7 +16956,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.__kill = killWin;
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
-        win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ win.classList.remove('full'); if (win.__preFullGeo){ win.style.left = win.__preFullGeo.left; win.style.top = win.__preFullGeo.top; win.style.width = win.__preFullGeo.width; win.style.height = win.__preFullGeo.height; } syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
+        win.querySelector('.aw-min').addEventListener('click', function(){ if (window.__winShrinkToggle) window.__winShrinkToggle(win, win.querySelector('.aw-min')); });
         /* the mini bar carries maximise and close, and
            it is the window's only drag handle */
         var barMax = win.querySelector('.aw-bar-max');
@@ -18373,7 +18407,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.style.width = gw2 + 'px'; win.style.height = Math.round(gw2 / 1.44) + 'px';
         win.innerHTML = '<iframe title="game" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>' +
           '<button class="gw-back" title="back to xrOS home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>' +
-          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button>' +
+          '<div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg></button>' +
           '<button class="aw-close" title="close">&#10005;</button></div>' +
           '<button class="aw-x" title="close">&times;</button>';
         win.querySelector('iframe').setAttribute('src', url);
@@ -18385,7 +18419,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.querySelector('.gw-back').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-close').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-x').addEventListener('click', function(){ gameQuitAsk(win); });
-        win.querySelector('.aw-min').addEventListener('click', function(){ if (win.classList.contains('full')){ window.__centerGameMini(win); win.classList.remove('full'); syncShellWinState(); } else if (window.__minimizeToDock) window.__minimizeToDock(win); });
+        win.querySelector('.aw-min').addEventListener('click', function(){ if (window.__winShrinkToggle) window.__winShrinkToggle(win, win.querySelector('.aw-min')); });
         win.addEventListener('pointerdown', function(e){
           if (e.target.closest('button') || win.classList.contains('full')) return;
           var r = win.getBoundingClientRect();
@@ -19139,4 +19173,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1269 -->
+<!-- deploy retrigger 1119-1270 -->
