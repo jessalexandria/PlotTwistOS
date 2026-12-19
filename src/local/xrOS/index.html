@@ -3121,6 +3121,8 @@ body.os-shell #shellBg{ display:none; border:16px solid #000; box-sizing:border-
    never darkened by it, while the dock controls stay
    in their layer above the windows. the shadow follows
    the bar through every dock state */
+#dockShield{ position:fixed; inset:0; display:none; pointer-events:none; background:transparent; }
+body:is(.win-full, .xros-full-open, .ps-launched):is(.dock-up):not(.wallet-open):not(.wallet-anim) #dockShield{ display:block; pointer-events:auto; }
 #dockShadow{ display:none; position:fixed; left:0; right:0; bottom:0; height:96px; z-index:9399; pointer-events:none;
   background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('partyBar.png') center bottom / 100% 96px no-repeat;
   transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
@@ -7811,7 +7813,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1276</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1277</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13598,20 +13600,37 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* every popup widget is dock territory: while
            the pointer is on the wallet, the apps popup,
            the right click menu, the name popup or any
-           dock popup, the dock stays up */
+           dock popup, the dock stays up. the territory
+           flag is the whole test: it is set by real
+           pointer movement over the shell's own
+           elements, and the shield guarantees the
+           pointer crosses a shell element on its way
+           out of the dock, frame or no frame */
         if (window.__dockTerritory) return;
-        if (document.querySelector('#dockLayer:hover, #walletDrawer:hover, #walletNotch:hover, #walletHoverZone:hover, #appsPop:hover, #appsPinPop:hover, #wiCtxMenu:hover, #wiTabTip:hover')) return;
         if (document.body.classList.contains('wallet-open') || document.body.classList.contains('wallet-anim')) return;
         document.body.classList.remove('dock-up');
       }, 220);
     }
     function dockIn(){ clearTimeout(dockHideTimer); }
     window.__dockTerritory = false;
+    document.addEventListener('mouseleave', function(){
+      if (window.__dockTerritory){ window.__dockTerritory = false; dockOut(); }
+    });
     document.addEventListener('mouseover', function(e){
       var t = e.target;
       var inT = !!(t && t.closest && t.closest('#dockLayer, #walletDrawer, #walletNotch, #walletHoverZone, #appsPop, #appsPinPop, #wiCtxMenu, #wiTabTip, #dockShadow'));
+      if (t && t.id === 'dockShield') inT = false;
       if (inT){ window.__dockTerritory = true; dockIn(); }
-      else if (window.__dockTerritory){ window.__dockTerritory = false; dockOut(); }
+      else if (window.__dockTerritory){
+        window.__dockTerritory = false;
+        /* touching the shield is the mouse out itself:
+           the dock hides on the spot, so a click that
+           follows lands on the page, never the shield */
+        if (t && t.id === 'dockShield'){
+          clearTimeout(dockHideTimer);
+          if (!document.body.classList.contains('wallet-open') && !document.body.classList.contains('wallet-anim')) document.body.classList.remove('dock-up');
+        } else dockOut();
+      }
     }, true);
     document.querySelectorAll('#shAvatar, .sh-searchwrap, .sh-nav, #shWinIcons, #shPlusBtn, #shJoinBar, #shellBar .sh-tray, #shellBar .sh-datetime, #shellBar #shSessBtn, #footerTrigger, #footerTriggerLine, #walletDrawer, #walletNotch, #walletHoverZone').forEach(function(el){
       el.addEventListener('mouseleave', dockOut);
@@ -16211,6 +16230,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     dockLayer.id = 'dockLayer';
     document.body.appendChild(dockLayer);
     window.__dockLayer = dockLayer;
+    var dockShield = document.createElement('div');
+    dockShield.id = 'dockShield';
+    dockLayer.appendChild(dockShield);
     ['shellBar', 'shDatePop', 'shSessPop', 'shVolPop', 'shAvatar', 'shQuitModule', 'shGameBack'].forEach(function(id){
       var el = document.getElementById(id);
       if (el) dockLayer.appendChild(el);
@@ -19237,4 +19259,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1276 -->
+<!-- deploy retrigger 1119-1277 -->
