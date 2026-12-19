@@ -3112,12 +3112,30 @@ body.os-shell #shellBg{ display:none; border:16px solid #000; box-sizing:border-
 /* the shell bar: profile, add, home, browser search, tiles */
 #shellBar{ display:none; position:absolute; left:0; right:0; bottom:0; height:96px; z-index:2147483001; pointer-events:none;
   box-sizing:border-box; align-items:center; gap:8px; padding:16px 0 4px 20px;
-  background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('partyBar.png') center bottom / 100% 96px no-repeat;
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#e8e8ea;
   transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
-/* the dock is the bottom shadow itself: partyBar.png as its backdrop,
-   transparent so the shadow is the bar. it is always visible now,
-   no sliding in or out and no bottom trigger. */
+/* the dock's shadow is its own layer under the windows:
+   the bar's old backdrop (partyBar.png under two black
+   gradients) paints on #dockShadow, below every window,
+   so a window whose bottom sits on the popup line is
+   never darkened by it, while the dock controls stay
+   in their layer above the windows. the shadow follows
+   the bar through every dock state */
+#dockShadow{ display:none; position:fixed; left:0; right:0; bottom:0; height:96px; z-index:9399; pointer-events:none;
+  background:linear-gradient(to top, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 60%), linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%), url('partyBar.png') center bottom / 100% 96px no-repeat;
+  transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
+body.os-shell #dockShadow{ display:block; }
+body.os-shell.win-full #dockShadow, body.os-shell.xros-full-open:not(.win-full) #dockShadow, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) #dockShadow{ transform:translateY(100%); }
+body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #dockShadow,
+body.os-shell.xros-full-open:not(.win-full) #dockShadow{ transform:translateY(0); }
+body.os-shell.win-full.dock-up #dockShadow, body.os-shell.xros-full-open.dock-up #dockShadow, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #dockShadow{ transform:translateY(0); }
+body.os-shell.ps-game:not(.ps-minimized) #dockShadow{ transform:translateY(100%); }
+body.os-shell.ps-game.dock-up #dockShadow, body.os-shell.ps-game.ps-game-mini #dockShadow{ transform:translateY(0); }
+html body.os-shell.ps-avatars #dockShadow{ transform:translateY(100%) !important; }
+body.ps-avatars #dockShadow, body.av-module-open #dockShadow, body:has(#avatarSelector.open) #dockShadow{ opacity:0 !important; visibility:hidden !important; }
+body.av-module-open #dockShadow{ display:none !important; }
+body:is(.wallet-open,.wallet-anim):is(.win-full,.ps-game):not(.dock-up) #dockShadow{ visibility:hidden !important; }
+body.wallet-open #dockShadow{ transform:translateX(calc(-1 * var(--wallet-push, 0px))); transition:transform var(--wallet-motion), opacity .3s ease, visibility .3s ease; }
 
 body.os-shell #shellBar{ transform:translateY(0); }
 /* the dock is a bit shorter now and everything in it
@@ -7784,7 +7802,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1265</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1266</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13892,20 +13910,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   /* the floor a window may not cross: the top of the
      dock. windows are moved and resized against it, so
      nothing ever slides in behind the dock */
-  /* the floor is the top of the dock's visible control
-     row (avatar, search, window icons, clock), not the
-     top of the bar's 96px backdrop box: the backdrop is
-     mostly transparent gradient above the controls, and
-     measuring to its top held windows some 30px higher
-     than the dock they can see */
+  /* the floor is the popup line: the bottom edge of
+     every dock popup widget, 10px above the top of
+     the dock row, the same value the popups place
+     themselves with. the window paints above the
+     dock's shadow layer, so sitting on this line
+     never puts the shadow over the window */
   window.__dockBottom = function(){
-    /* the top of the dock's backdrop box: the backdrop
-       is the dock's shadow, so a window bottom held at
-       this line sits above the dock and its shadow
-       both, never under either */
-    var sb = document.getElementById('shellBar');
-    var h = sb ? (sb.offsetHeight || 96) : 96;
-    return Math.round(innerHeight - h);
+    var dt = document.querySelector('.sh-datetime');
+    var top = dt ? dt.getBoundingClientRect().top : 0;
+    if (!(top > 0 && top < innerHeight)) return Math.round(innerHeight - 68);
+    return Math.round(top - 10);
   };
   window.__boundWindow = function(win, left, top, r, layout){
     r = r || win.getBoundingClientRect();
@@ -15054,9 +15069,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        the unmaximised geometry only: full screen takes
        the whole screen and sits behind the dock */
     function defaultWindowGeo(){
-      /* the bottom edge sits on the dock limit line:
-         the top of the dock's backdrop, above the dock
-         and its shadow */
+      /* the bottom edge sits on the popup line, the
+         bottom value of every dock popup widget */
       return {
         left: '16px',
         top: '16px',
@@ -16163,6 +16177,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
      everything inside it, the dock included. the layer slides
      with the wallet push just like the frame does */
   if (document.body.classList.contains('os-shell')){
+    var dockShadow = document.createElement('div');
+    dockShadow.id = 'dockShadow';
+    document.body.appendChild(dockShadow);
     var dockLayer = document.createElement('div');
     dockLayer.id = 'dockLayer';
     document.body.appendChild(dockLayer);
@@ -18999,4 +19016,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1265 -->
+<!-- deploy retrigger 1119-1266 -->
