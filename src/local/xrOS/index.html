@@ -7813,7 +7813,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1277</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1282</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13612,10 +13612,48 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }, 220);
     }
     function dockIn(){ clearTimeout(dockHideTimer); }
+    /* a popup floats above the dock with a gap of
+       window between it and the bar: crossing that
+       gap on the way to or from the popup is not a
+       mouse out. while any dock popup is open the
+       gap counts as dock ground, so the shield only
+       starts the normal countdown instead of hiding
+       on contact */
+    function openDockPop(){
+      var ids = ['shDatePop', 'shSessPop', 'shVolPop', 'appsPop', 'appsPinPop', 'wiCtxMenu', 'wiTabTip'];
+      for (var i = 0; i < ids.length; i++){
+        var el = document.getElementById(ids[i]);
+        if (!el) continue;
+        var cs = getComputedStyle(el);
+        if (cs.display !== 'none' && cs.visibility === 'visible' && parseFloat(cs.opacity) > 0.05) return el;
+      }
+      return null;
+    }
+    /* the bridge: the strip under an open popup,
+       from its bottom edge down to the bottom of
+       the screen, as wide as the popup. crossing
+       it between the dock and the popup is not a
+       mouse out; anywhere else on the window is */
+    function inPopBridge(e, pop){
+      if (!pop || !e) return false;
+      var r = pop.getBoundingClientRect();
+      return e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.bottom - 2 && e.clientY <= window.innerHeight;
+    }
+    function shieldOut(){
+      clearTimeout(dockHideTimer);
+      if (!document.body.classList.contains('wallet-open') && !document.body.classList.contains('wallet-anim')) document.body.classList.remove('dock-up');
+    }
     window.__dockTerritory = false;
     document.addEventListener('mouseleave', function(){
       if (window.__dockTerritory){ window.__dockTerritory = false; dockOut(); }
     });
+    document.addEventListener('pointermove', function(e){
+      if (!e.target || e.target.id !== 'dockShield') return;
+      var pop1 = openDockPop();
+      if (!pop1) return;
+      if (inPopBridge(e, pop1)){ window.__dockTerritory = true; dockIn(); }
+      else if (window.__dockTerritory){ window.__dockTerritory = false; shieldOut(); }
+    }, true);
     document.addEventListener('mouseover', function(e){
       var t = e.target;
       var inT = !!(t && t.closest && t.closest('#dockLayer, #walletDrawer, #walletNotch, #walletHoverZone, #appsPop, #appsPinPop, #wiCtxMenu, #wiTabTip, #dockShadow'));
@@ -13627,8 +13665,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
            the dock hides on the spot, so a click that
            follows lands on the page, never the shield */
         if (t && t.id === 'dockShield'){
-          clearTimeout(dockHideTimer);
-          if (!document.body.classList.contains('wallet-open') && !document.body.classList.contains('wallet-anim')) document.body.classList.remove('dock-up');
+          var pop0 = openDockPop();
+          if (pop0 && inPopBridge(e, pop0)){ window.__dockTerritory = true; dockIn(); }
+          else shieldOut();
         } else dockOut();
       }
     }, true);
@@ -16284,6 +16323,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     return !!t.closest('#shAvatar, .sh-searchwrap, #shWinIcons, #shPlusBtn, .sh-tray, .sh-datetime, #shDatePop, #shSessPop, #shVolPop, #appsPop, #shQuitModule, #shGameBack');
   }
   document.addEventListener('mousemove', function(e){
+    /* in a full screen window or the open room the
+       dock's territory rules own showing and hiding
+       (the game frame keeps this handler: it is the
+       one state the territory system does not run) */
+    if ((document.body.classList.contains('win-full') || document.body.classList.contains('xros-full-open')) && !document.body.classList.contains('ps-game')){
+      /* the bottom strip still summons the dock here;
+         hiding is the territory system's alone */
+      if (e.clientY >= innerHeight - 64) document.body.classList.add('dock-up');
+      return;
+    }
     if (!gtActive()){
       if (document.body.classList.contains('dock-up') && e.clientY < innerHeight - 64 && !onDockControl(e)
         && !document.body.classList.contains('wallet-open') && !document.body.classList.contains('wallet-anim'))
@@ -16444,7 +16493,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        (games raise it there) */
     var appWinZ = 200050, frameWinZ = 9501, romWinZ = 9401;
     var SHRINK_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>';
-    var EXPAND_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 9-7-7"/><path d="M9 4v5H4"/><path d="m15 15 7 7"/><path d="M15 20v-5h5"/></svg>';
+    var EXPAND_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>';
     /* the module's minimise shrinks the window a bit
        onto the desktop, it does not dock it: the same
        button, now a maximise icon, puts the window
@@ -19259,4 +19308,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1277 -->
+<!-- deploy retrigger 1119-1282 -->
