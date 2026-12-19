@@ -7818,7 +7818,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1284</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1285</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17911,15 +17911,47 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.addEventListener('pointerdown', function(e){
             if (e.button !== 0) return;
             var sx = e.clientX, pid = e.pointerId, dragging = false;
+            var sibs = null, homeIdx = 0, pitch = 56, targetIdx = 0;
+            function slotIndex(x){
+              var idx = homeIdx;
+              var half = pitch / 2;
+              var d = x - sx;
+              if (d > 0) idx = homeIdx + Math.floor((d + half) / pitch);
+              else if (d < 0) idx = homeIdx - Math.floor((-d + half) / pitch);
+              return Math.max(0, Math.min(sibs.length, idx));
+            }
+            function paint(){
+              sibs.forEach(function(o, i){
+                var shift = 0;
+                if (homeIdx < targetIdx && i >= homeIdx && i < targetIdx) shift = -pitch;
+                else if (targetIdx < homeIdx && i >= targetIdx && i < homeIdx) shift = pitch;
+                o.style.transform = shift ? 'translateX(' + shift + 'px)' : '';
+              });
+            }
             function mv(ev){
               if (!dragging && Math.abs(ev.clientX - sx) > 7){
                 dragging = true;
                 b.__dragging = true;
                 try { b.setPointerCapture(pid); } catch (err){}
+                sibs = Array.prototype.filter.call(shWinIcons.children, function(x){
+                  return x !== b && x.classList && x.classList.contains('sh-win-ic') && !x.__wiDead;
+                });
+                homeIdx = sibs.filter(function(o){ return o.getBoundingClientRect().left < b.getBoundingClientRect().left; }).length;
+                var br = b.getBoundingClientRect();
+                var nb = sibs[homeIdx] || sibs[homeIdx - 1];
+                if (nb){ var nr = nb.getBoundingClientRect(); pitch = Math.abs(nr.left - br.left) || (br.width + 8); }
+                else pitch = br.width + 8;
+                targetIdx = homeIdx;
                 b.style.zIndex = '6';
                 b.style.transition = 'none';
+                sibs.forEach(function(o){ o.style.transition = 'transform .25s ease'; });
+                if (window.__peekRestore) window.__peekRestore();
               }
-              if (dragging) b.style.transform = 'translateX(' + (ev.clientX - sx) + 'px)';
+              if (dragging){
+                b.style.transform = 'translateX(' + (ev.clientX - sx) + 'px)';
+                var ti = slotIndex(ev.clientX);
+                if (ti !== targetIdx){ targetIdx = ti; paint(); }
+              }
             }
             function up(ev){
               b.removeEventListener('pointermove', mv);
@@ -17929,19 +17961,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
               b.__dragging = false;
               b.__suppressClick = true;
               setTimeout(function(){ b.__suppressClick = false; }, 80);
+              var keys = sibs.map(function(o){ return o.dataset.wi; });
+              keys.splice(targetIdx, 0, b.dataset.wi);
+              /* land everyone in the new order in the same
+                 frame the shifts clear, so nothing jumps:
+                 the siblings are already standing where the
+                 new layout puts them */
+              var byKey = {}; wiKeys && Object.keys(wiKeys).forEach(function(k){ byKey[k] = wiKeys[k]; });
+              keys.forEach(function(k){ if (byKey[k]) shWinIcons.appendChild(byKey[k]); });
+              void shWinIcons.offsetWidth;
               b.style.zIndex = '';
-              b.style.transition = '';
+              b.style.transition = 'transform .18s ease';
               b.style.transform = '';
-              var others = Array.prototype.filter.call(shWinIcons.children, function(x){
-                return x !== b && x.classList && x.classList.contains('sh-win-ic') && !x.__wiDead;
-              });
-              var idx = 0;
-              others.forEach(function(o){
-                var r = o.getBoundingClientRect();
-                if (r.left + r.width / 2 < ev.clientX) idx++;
-              });
-              var keys = others.map(function(o){ return o.dataset.wi; });
-              keys.splice(idx, 0, b.dataset.wi);
+              sibs.forEach(function(o){ o.style.transition = ''; o.style.transform = ''; });
+              setTimeout(function(){ b.style.transition = ''; }, 200);
               saveDockOrder(keys);
               refreshWinIcons();
             }
@@ -19313,4 +19346,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1284 -->
+<!-- deploy retrigger 1119-1285 -->
