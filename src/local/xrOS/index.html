@@ -3538,20 +3538,19 @@ body.os-shell.xros-full-open :is(.appwin:not(.full) .aw-module, #romsWindow.open
 /* a fullscreen app window behaves like a fullscreen game for the
    dock: it slides down, the bottom trigger summons it back, and
    join stays disabled while xrOS is open behind the app */
-body.os-shell.win-full #shellBar, body.os-shell.xros-full-open #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #shellBar{ transform:translateY(100%) !important; }
-body.os-shell.win-full.dock-up #shellBar, body.os-shell.xros-full-open.dock-up #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shellBar{ transform:translateY(0) !important; }
+body.os-shell.xros-full-open #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #shellBar{ transform:translateY(100%) !important; }
+body.os-shell.xros-full-open.dock-up #shellBar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shellBar{ transform:translateY(0) !important; }
 /* the dock hiding is a slide and the search bar rides it,
    same .45s ease as the bar and the icons, no fade. xrOS
    opening and closing is the fade above and touches only
    opacity, so the two never leak into each other: a hidden
    dock under xrOS stays slid down while it fades */
-body:where(.os-shell.win-full:not(.dock-up), .os-shell.ps-game:not(.ps-minimized):not(.ps-game-mini):not(.dock-up)) .sh-searchwrap{ transform:translateY(calc(100% + 22px)) !important; pointer-events:none; }
-body.os-shell.win-full #shAvatar, body.os-shell.xros-full-open #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #shAvatar{ transform:translateY(calc(100% + 20px)); }
-body.os-shell.win-full.dock-up #shAvatar, body.os-shell.xros-full-open.dock-up #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shAvatar{ transform:translateY(0); }
-body.os-shell.win-full:not(.dock-up) .sh-nav, body.os-shell.xros-full-open:not(.dock-up) .sh-nav, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up) .sh-nav{ transform:translateY(calc(100% + 22px)) !important; }
-body.os-shell.win-full:not(.dock-up) #shJoinBar{ transform:translateY(calc(100% + 23px)) !important; }
-body.os-shell.win-full:not(.dock-up) #shWinIcons, body.os-shell.xros-full-open:not(.dock-up) #shWinIcons, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; }
-body.os-shell.win-full:not(.dock-up) #shPlusBtn, body.os-shell.xros-full-open:not(.dock-up) #shPlusBtn, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up) #shPlusBtn{ transform:translateY(calc(100% + 24px)) !important; }
+body:where(.os-shell.ps-game:not(.ps-minimized):not(.ps-game-mini):not(.dock-up)) .sh-searchwrap{ transform:translateY(calc(100% + 22px)) !important; pointer-events:none; }
+body.os-shell.xros-full-open #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #shAvatar{ transform:translateY(calc(100% + 20px)); }
+body.os-shell.xros-full-open.dock-up #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shAvatar{ transform:translateY(0); }
+body.os-shell.xros-full-open:not(.dock-up) .sh-nav, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up) .sh-nav{ transform:translateY(calc(100% + 22px)) !important; }
+body.os-shell.xros-full-open:not(.dock-up) #shWinIcons, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; }
+body.os-shell.xros-full-open:not(.dock-up) #shPlusBtn, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up) #shPlusBtn{ transform:translateY(calc(100% + 24px)) !important; }
 body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; }
 body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shPlusBtn{ transform:translateY(calc(100% + 24px)) !important; }
 #shWinIcons{ transition:opacity .3s ease, visibility .3s, transform .45s ease, left .6s cubic-bezier(.45,.05,.25,1); }
@@ -7780,7 +7779,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1253</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1254</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14975,19 +14974,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var templateInst = null;
     /* the one default window geometry: a window opens
        fully stretched, 16px of padding at the top, left
-       and right edges, and its bottom at the same bottom
-       the dock popup widgets sit at: 10px above the top
-       of the dock row, the clock's top edge, which is
-       how the clock, sessions and wallet popups place
-       themselves */
+       and right edges, and its bottom at the top of the
+       dock, the same line resize and drag already clamp
+       to (__dockBottom, the top of the dock's control
+       row where its shadow ends), so the dock shadow
+       never covers the bottom of the window. this is
+       the unmaximised geometry only: full screen takes
+       the whole screen and sits behind the dock */
     function defaultWindowGeo(){
-      var dt = document.querySelector('.sh-datetime');
-      var popBottom = dt ? Math.round(innerHeight - dt.getBoundingClientRect().top + 10) : 68;
+      var dockTop = window.__dockBottom ? window.__dockBottom() : innerHeight - 58;
       return {
         left: '16px',
         top: '16px',
         width: (innerWidth - 32) + 'px',
-        height: (innerHeight - 16 - popBottom) + 'px'
+        height: Math.round(dockTop - 16) + 'px'
       };
     }
     function placeSpawn(el){
@@ -17954,6 +17954,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var w = wiCtxWin;
         wiCtxHide();
         if (!w) return;
+        /* entering full screen makes it the active
+           window, even if it was not in focus */
+        var entering = !w.classList.contains('full');
+        if (entering) raiseWin(w);
         if (w.__setExplorerFull){ w.__setExplorerFull(!w.classList.contains('full')); refreshWinIcons(); return; }
         if (w.classList.contains('appwin')){
           if (w.classList.contains('full')){
@@ -18783,4 +18787,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1253 -->
+<!-- deploy retrigger 1119-1254 -->
