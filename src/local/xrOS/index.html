@@ -7821,7 +7821,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1290</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1291</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18055,22 +18055,29 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       want.forEach(function(e){ wanted[e.key] = true; });
       wiOrderArr = wiOrderArr.filter(function(k){ return wanted[k]; });
       want.forEach(function(e){ if (wiOrderArr.indexOf(e.key) === -1) wiOrderArr.push(e.key); });
-      /* pinned icons lead the row, in the order they
-         already sit in */
-      var pinLead = wiOrderArr.filter(function(k){ return k.indexOf('pin:') === 0; });
-      var restLead = wiOrderArr.filter(function(k){ return k.indexOf('pin:') !== 0; });
-      wiOrderArr = pinLead.concat(restLead);
-      /* once the user has dragged icons into their own
-         order, that order wins over every default */
+      /* the row's shape is structural, not a preference:
+         pinned icons lead, window icons follow in the
+         order their windows opened, and a window that
+         opens goes to the right of the window icons
+         already there. always. the saved drag order only
+         ever sorts icons within their own kind, pins
+         among pins and windows among windows: applied
+         across the whole row it let a window key saved
+         next to a since-unpinned pin jump the queue and
+         land left of the pins (her report 2026-12-19) */
       var storedOrder = dockOrder();
-      if (storedOrder && storedOrder.length){
-        wiOrderArr.sort(function(a, b){
+      function wiSortStored(arr){
+        if (!storedOrder || !storedOrder.length) return arr;
+        return arr.slice().sort(function(a, b){
           var ia = storedOrder.indexOf(a), ib = storedOrder.indexOf(b);
           if (ia === -1) ia = 9999;
           if (ib === -1) ib = 9999;
           return ia - ib;
         });
       }
+      var pinLead = wiSortStored(wiOrderArr.filter(function(k){ return k.indexOf('pin:') === 0; }));
+      var restLead = wiSortStored(wiOrderArr.filter(function(k){ return k.indexOf('pin:') !== 0; }));
+      wiOrderArr = pinLead.concat(restLead);
       /* only the relative order of the live icons matters,
          and a fading icon keeps its slot while it collapses
          so its neighbours glide in behind it */
@@ -19376,4 +19383,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1290 -->
+<!-- deploy retrigger 1119-1291 -->
