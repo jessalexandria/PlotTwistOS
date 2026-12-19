@@ -949,7 +949,7 @@ body.ps-avatars #shAvatar, body.ps-avatars #shJoinBar, body.ps-avatars #shDate, 
     --cbg:rgba(12,12,12,.76); --cfg:#d4d4d4; --cprompt:#6abe30; --ccmd:#dcdcaa; --cerr:#f48771; --ctitle:rgba(31,31,31,.92);
     width:min(720px, 92vw); height:min(480px, calc(100vh - 2.5vw - 102px)); z-index:9400; display:none;
     background:var(--cbg); border:1px solid rgba(255,255,255,.32); border-radius:12px;
-    box-shadow:0 40px 110px rgba(0,0,0,.72); flex-direction:column; overflow:hidden;
+    box-shadow:0 40px 110px rgba(0,0,0,calc(.72 * var(--wsk, 1))); flex-direction:column; overflow:hidden;
     font-family:ui-monospace,'SF Mono','Cascadia Mono','Consolas','Courier New',monospace; }
   #cmdTerm.th-matrix{ --cbg:rgba(0,0,0,.76); --cfg:#33ff66; --cprompt:#33ff66; --ccmd:#a8ffc0; --cerr:#ff5555; --ctitle:rgba(6,18,6,.92); }
   #cmdTerm.th-amber{ --cbg:rgba(12,8,0,.76); --cfg:#ffb000; --cprompt:#ffb000; --ccmd:#ffd34d; --cerr:#ff6b4a; --ctitle:rgba(23,16,2,.92); }
@@ -3464,14 +3464,14 @@ body.os-shell.xros-full-open #romsWindow.open:not(.full) .aw-x,
 body.os-shell.xros-full-open .roms-clone.open:not(.full) .aw-x{ scale:calc(1 / var(--xros-scale, .72)); transform-origin:top right; }
 /* one window per app, opened from the apps popup or the apps window */
 .appwin{ position:fixed; z-index:200050; border-radius:24px; overflow:hidden; background:#000; scale:1;
-  transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), scale .6s ease, border-radius .6s ease; }
+  transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), scale .6s ease, border-radius .6s ease, box-shadow .6s ease; }
 .appwin.dragging{ transition:none; }
 /* while the screen itself is resizing, windows track
    it instantly instead of trailing their .38s
    transition behind it */
 body.win-resizing .appwin{ transition:none !important; }
 .appwin{
-  border:1px solid rgba(255,255,255,.15); box-shadow:0 30px 80px rgba(0,0,0,.55); display:none; flex-direction:column;
+  border:1px solid rgba(255,255,255,.15); box-shadow:0 30px 80px rgba(0,0,0,calc(.55 * var(--wsk, 1))); display:none; flex-direction:column;
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; }
 .appwin.open{ display:flex; }
 .appwin{ -webkit-user-select:none; user-select:none; }
@@ -3771,17 +3771,17 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
   transform:translate(-50%,-50%); width:min(1180px, 94vw); height:min(720px, calc(100vh - 2.5vw - 102px));
   border-radius:16px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #17171a, #0e0e10);
-  border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
+  border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,calc(.72 * var(--wsk, 1)));
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
 #uniWindow.open{ display:flex; }
 #uniWindow.minimized{ display:none; }
 #uniWindow.full{ left:1.25vw; top:1.25vw; width:97.5vw; height:calc(100vh - 2.5vw - 82px); transform:none; }
 html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82px); }
 #uniWindow.mini{ width:520px; height:340px; }
-#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:20vw; top:calc(50vh - 19.5vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease;
+#romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:20vw; top:calc(50vh - 19.5vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease, box-shadow .6s ease;
   transform:none; width:60vw; height:calc(60vw * 0.65);
   border-radius:24px; overflow:hidden; flex-direction:column;
-  border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,.72);
+  border:1px solid rgba(255,255,255,.13); box-shadow:0 40px 110px rgba(0,0,0,calc(.72 * var(--wsk, 1)));
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
 /* the window's gradient no longer paints the whole
    box: it starts below the top bar, so the bar's
@@ -7779,7 +7779,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1255</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1256</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17251,6 +17251,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function saveDockOrder(o){ try { localStorage.setItem('totlDockOrder', JSON.stringify(o)); } catch(e){} }
     function refreshWinIcons(){
       if (!shWinIcons) return;
+      /* window shadows share one budget: every window
+         displayed gets an equal share of the full
+         shadow, 1 window full strength, 2 windows half
+         each, 3 a third each, and so on */
+      var shownWins = 0;
+      document.querySelectorAll('#romsWindow.open, .roms-clone.open, .appwin.open, #cmdTerm.open, #uniWindow.open').forEach(function(w){
+        if (w.__closing || w.classList.contains('win-closing')) return;
+        if (w.classList.contains('minimized') || w.classList.contains('dock-min')) return;
+        shownWins++;
+      });
+      document.documentElement.style.setProperty('--wsk', String(1 / Math.max(1, shownWins)));
       /* a refresh skipped mid press is owed, not dropped:
          a close landing during a dock press used to leave
          its icon stuck in its last state, dimmed included */
@@ -18806,4 +18817,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1255 -->
+<!-- deploy retrigger 1119-1256 -->
