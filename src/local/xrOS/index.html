@@ -7821,7 +7821,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1292</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1293</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13663,10 +13663,23 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     });
     document.addEventListener('pointermove', function(e){
       if (!e.target || e.target.id !== 'dockShield') return;
+      /* the shield is the window itself for pointer
+         purposes: resting or moving on it away from the
+         dock is a mouse out, full stop. the old handler
+         only acted on the crossing event and only while
+         the territory flag happened to be set, so a
+         pointer that reached the shield without crossing
+         a live control (the bar backdrop takes no events)
+         never hid the dock at all. a position test cannot
+         miss: over the shield and not in an open popup's
+         bridge and not in the bottom summon band means
+         out. moving onto a popup or a control changes the
+         target off the shield, so those never reach here */
+      if (e.clientY >= window.innerHeight - 64) return;
       var pop1 = openDockPop();
-      if (!pop1) return;
-      if (inPopBridge(e, pop1)){ window.__dockTerritory = true; dockIn(); }
-      else if (window.__dockTerritory){ window.__dockTerritory = false; shieldOut(); }
+      if (pop1 && inPopBridge(e, pop1)){ window.__dockTerritory = true; dockIn(); return; }
+      window.__dockTerritory = false;
+      shieldOut();
     }, true);
     document.addEventListener('mouseover', function(e){
       var t = e.target;
@@ -16307,6 +16320,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     dockLayer.addEventListener('mouseout', function(e){
       var t = e.relatedTarget;
       if (t && (t === dockLayer || dockLayer.contains(t))) return;
+      /* the right click menu, the name popup and the
+         apps popups live outside the dock layer, and
+         moving onto any of them is moving deeper into
+         the dock, never out of it: no popup widget is
+         a mouse out, in any state (her word, repeated
+         2026-12-19) */
+      if (t && t.closest && t.closest('#wiCtxMenu, #wiTabTip, #appsPop, #appsPinPop, #walletDrawer, #walletNotch, #walletHoverZone')) return;
       document.body.classList.remove('dock-up');
     });
   }
@@ -17927,7 +17947,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.addEventListener('pointerdown', function(e){
             if (e.button !== 0) return;
             var sx = e.clientX, pid = e.pointerId, dragging = false;
-            var sibs = null, homeIdx = 0, pitch = 56, targetIdx = 0;
+            var sibs = null, homeIdx = 0, pitch = 56, targetIdx = 0, dxCur = 0;
             function slotIndex(x){
               var idx = homeIdx;
               var half = pitch / 2;
@@ -17966,7 +17986,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
                 if (window.__peekRestore) window.__peekRestore();
               }
               if (dragging){
-                b.style.transform = 'translateX(' + (ev.clientX - sx) + 'px)';
+                dxCur = ev.clientX - sx;
+                b.style.transform = 'translateX(' + dxCur + 'px)';
                 var ti = slotIndex(ev.clientX);
                 if (ti !== targetIdx){ targetIdx = ti; paint(); }
               }
@@ -17982,18 +18003,32 @@ document.getElementById('xrBtn').addEventListener('click', function(){
               setTimeout(function(){ b.__suppressClick = false; }, 80);
               var keys = sibs.map(function(o){ return o.dataset.wi; });
               keys.splice(targetIdx, 0, b.dataset.wi);
-              /* land everyone in the new order in the same
-                 frame the shifts clear, so nothing jumps:
-                 the siblings are already standing where the
-                 new layout puts them */
+              /* land from where the icon visually is. the
+                 reorder moves its layout slot by whole
+                 pitches while its drag transform is still
+                 applied, so clearing the transform in the
+                 same frame teleported it by that many
+                 pitches and then slid it home: the glitch
+                 on release. hold its visual spot across the
+                 reorder, then settle the real gap */
+              var visL = b.offsetLeft + dxCur;
               var byKey = {}; wiKeys && Object.keys(wiKeys).forEach(function(k){ byKey[k] = wiKeys[k]; });
               keys.forEach(function(k){ if (byKey[k]) shWinIcons.appendChild(byKey[k]); });
               void shWinIcons.offsetWidth;
               b.style.zIndex = '';
-              b.style.transition = 'transform .18s ease';
-              b.style.transform = '';
+              var need = visL - b.offsetLeft;
+              if (need){
+                b.style.transition = 'none';
+                b.style.transform = 'translateX(' + need + 'px)';
+                void b.offsetWidth;
+                b.style.transition = 'transform .18s ease';
+                b.style.transform = '';
+                setTimeout(function(){ b.style.transition = ''; }, 200);
+              } else {
+                b.style.transition = '';
+                b.style.transform = '';
+              }
               sibs.forEach(function(o){ o.style.transition = ''; o.style.transform = ''; });
-              setTimeout(function(){ b.style.transition = ''; }, 200);
               saveDockOrder(keys);
               refreshWinIcons();
             }
@@ -18070,29 +18105,23 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       want.forEach(function(e){ wanted[e.key] = true; });
       wiOrderArr = wiOrderArr.filter(function(k){ return wanted[k]; });
       want.forEach(function(e){ if (wiOrderArr.indexOf(e.key) === -1) wiOrderArr.push(e.key); });
-      /* the row's shape is structural, not a preference:
-         pinned icons lead, window icons follow in the
-         order their windows opened, and a window that
-         opens goes to the right of the window icons
-         already there. always. the saved drag order only
-         ever sorts icons within their own kind, pins
-         among pins and windows among windows: applied
-         across the whole row it let a window key saved
-         next to a since-unpinned pin jump the queue and
-         land left of the pins (her report 2026-12-19) */
+      /* the row is one list. pinning only means the
+         icon stays when its window closes; it carries
+         no position privilege. the saved order sorts
+         the whole row, pins and windows together, in
+         whatever order she left them (her word
+         2026-12-19). keys with no saved place keep
+         their natural order at the end, so a window
+         that opens appends on the right. always */
       var storedOrder = dockOrder();
-      function wiSortStored(arr){
-        if (!storedOrder || !storedOrder.length) return arr;
-        return arr.slice().sort(function(a, b){
+      if (storedOrder && storedOrder.length){
+        wiOrderArr = wiOrderArr.slice().sort(function(a, b){
           var ia = storedOrder.indexOf(a), ib = storedOrder.indexOf(b);
           if (ia === -1) ia = 9999;
           if (ib === -1) ib = 9999;
           return ia - ib;
         });
       }
-      var pinLead = wiSortStored(wiOrderArr.filter(function(k){ return k.indexOf('pin:') === 0; }));
-      var restLead = wiSortStored(wiOrderArr.filter(function(k){ return k.indexOf('pin:') !== 0; }));
-      wiOrderArr = pinLead.concat(restLead);
       /* only the relative order of the live icons matters,
          and a fading icon keeps its slot while it collapses
          so its neighbours glide in behind it */
@@ -18358,6 +18387,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var right = shWinIcons ? shWinIcons.getBoundingClientRect().right : br.right;
           document.body.classList.toggle('dock-hl', e.clientX >= left && e.clientX <= right);
         })();
+        /* a window's iframe swallows pointermove whole, so
+           the driver above never hears the pointer leave
+           the bar for the window and the wash stuck on.
+           mouseover still fires on whatever the pointer
+           enters: anything that is not the bar itself
+           kills the highlight on the spot */
+        if (!window.__hlKill){
+          window.__hlKill = true;
+          document.addEventListener('mouseover', function(e){
+            var bar2 = document.getElementById('shellBar');
+            if (!bar2 || !e.target || !bar2.contains(e.target)) document.body.classList.remove('dock-hl');
+          }, true);
+          document.addEventListener('mouseout', function(e){
+            if (!e.relatedTarget) document.body.classList.remove('dock-hl');
+          }, true);
+        }
         if (e.buttons) return;
         var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic') : null;
         if (b && shWinIcons.contains(b)){
