@@ -3513,7 +3513,7 @@ body.wallet-open .appwin.full, body.wallet-anim .appwin.full{ transition:opacity
 body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * var(--wallet-push, 0px)) 0; }
 /* maximised windows keep the 16px margin; the room frame
    itself runs full bleed */
-.appwin.full{ left:0 !important; top:0 !important; width:100vw !important; height:calc(100vh - 16px) !important; border-radius:24px !important; }
+.appwin.full{ left:0 !important; top:0 !important; width:100vw !important; height:calc(100vh - 16px) !important; border-radius:24px !important; border-color:transparent !important; box-shadow:none !important; outline:none !important; }
 /* window order is the user's: opening or closing xrOS never
    re-stacks anything. the shared browser and live tv stay over
    xrOS by their normal app tier, and the file explorer stays
@@ -3826,7 +3826,9 @@ body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before
 /* maximised exactly like an app window: the 16px black
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
-#romsWindow.full, .roms-clone.full{ left:0 !important; top:0 !important; width:100vw !important; height:calc(100vh - 16px) !important; border-radius:24px !important; transform:none; }
+#romsWindow.full, .roms-clone.full{ left:0 !important; top:0 !important; width:100vw !important; height:calc(100vh - 16px) !important; border-radius:24px !important; transform:none; border-color:transparent !important; box-shadow:none !important; outline:none !important; }
+.appwin.full.behind, #romsWindow.full.behind, .roms-clone.full.behind{ background:#000 !important; }
+.appwin.full.behind > *, #romsWindow.full.behind > *, .roms-clone.full.behind > *{ visibility:hidden !important; }
 #romsWindow.anim, .roms-clone.anim{ transition:left .6s ease, top .6s ease, width .6s ease, height .6s ease, transform .6s ease, scale .6s ease; }
 /* one curve and one clock for the whole xrOS move, so
    the window and xrOS read as a single fluid motion */
@@ -7802,7 +7804,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1266</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1267</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17008,6 +17010,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var fw = window.__frontWin;
       var frontFull = !!(fw && fw.classList && fw.classList.contains('open') && fw.classList.contains('full') && !fw.classList.contains('dock-min') && !fw.classList.contains('minimized'));
       document.body.classList.toggle('win-full', frontFull);
+      /* the dock and its shadow sit above the full
+         screen window (only the full one: non-full
+         windows stay above the shadow), so while a
+         full window is in front the shadow layer
+         rides one step over it */
+      var dsh = document.getElementById('dockShadow');
+      if (dsh) dsh.style.zIndex = frontFull ? String((parseInt(fw.style.zIndex || '0', 10) || 200050) + 1) : '';
+      /* a full screen window that is not the front
+         window goes black behind whatever is in
+         front: only black shows around it */
+      document.querySelectorAll('.appwin.full, #romsWindow.full, .roms-clone.full').forEach(function(w){
+        w.classList.toggle('behind', w !== window.__frontWin);
+      });
       var homeOpen = document.body.classList.contains('ps-launched') && !document.body.classList.contains('ps-minimized') && !document.body.classList.contains('ps-home-mini');
       var appMax = anyFull || document.body.classList.contains('xros-full-open');
       document.body.classList.toggle('join-lock', !!(appMax && homeOpen));
@@ -19016,4 +19031,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1266 -->
+<!-- deploy retrigger 1119-1267 -->
