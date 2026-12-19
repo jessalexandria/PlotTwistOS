@@ -7830,7 +7830,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1295</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1296</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19023,7 +19023,38 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var pc = s.pcs[id];
       if (!pc) return;
       delete s.pcs[id];
+      if (pc.__dcT){ clearTimeout(pc.__dcT); pc.__dcT = null; }
       try { pc.close(); } catch (e) {}
+    }
+    /* a peer that drops to disconnected and stays there
+       is a zombie: the far side has restarted or gone,
+       its packets keep arriving at a transport whose
+       keys no longer match, and chromium logs a failed
+       srtp unprotect for every single one, thousands of
+       them. give it a few seconds to recover, then close
+       it for good */
+    function armZombieKill(pc, kill){
+      pc.onconnectionstatechange = function(){
+        if (pc.connectionState === 'connected' || pc.connectionState === 'completed'){
+          if (pc.__dcT){ clearTimeout(pc.__dcT); pc.__dcT = null; }
+        } else if (pc.connectionState === 'disconnected'){
+          if (!pc.__dcT) pc.__dcT = setTimeout(function(){ pc.__dcT = null; kill(); }, 6000);
+        } else if (pc.connectionState === 'failed' || pc.connectionState === 'closed'){
+          if (pc.__dcT){ clearTimeout(pc.__dcT); pc.__dcT = null; }
+          kill();
+        }
+      };
+    }
+    /* every transport the session owns, closed: used
+       when the session ends and when the signaling
+       socket dies, because without signaling nothing
+       can renegotiate and a live transport pointed at
+       a restarted peer is exactly the zombie above */
+    function killMedia(){
+      Object.keys(s.pcs).forEach(closePeer);
+      if (s.gpc){ try { s.gpc.close(); } catch (e) {} s.gpc = null; }
+      if (s.stream){ s.stream.getTracks().forEach(function(t){ t.stop(); }); s.stream = null; }
+      s.trackPromise = null;
     }
     function hostTrack(){
       if (s.trackPromise) return s.trackPromise;
@@ -19059,9 +19090,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         pc.onicecandidate = function(ev){
           if (ev.candidate) send({ t: 'rtc', to: id, kind: 'ice', data: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate });
         };
-        pc.onconnectionstatechange = function(){
-          if (pc.connectionState === 'failed' || pc.connectionState === 'closed') closePeer(id);
-        };
+        armZombieKill(pc, function(){ closePeer(id); });
         pc.createOffer().then(function(offer){ return pc.setLocalDescription(offer); }).then(function(){
           send({ t: 'rtc', to: id, kind: 'offer', data: pc.localDescription });
         }).catch(function(){ closePeer(id); });
@@ -19115,9 +19144,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       pc.ontrack = function(ev){
         streamLive(ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]));
       };
-      pc.onconnectionstatechange = function(){
-        if (pc.connectionState === 'failed' || pc.connectionState === 'closed') streamDead();
-      };
+      armZombieKill(pc, function(){ streamDead(); });
       return pc;
     }
     function handleRtc(m){
@@ -19131,6 +19158,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         return;
       }
       if (m.kind === 'offer' && m.data){
+        /* a second offer always means the host built a
+           fresh peer connection with fresh keys: our host
+           never renegotiates an existing one. answering it
+           on our old connection mixes the two sessions'
+           keys, and every packet after that fails srtp
+           unprotect on one side or the other, forever.
+           an established guest connection is replaced,
+           never reused */
+        if (s.gpc && (s.gpcFrom !== m.from || s.gpc.remoteDescription)){
+          try { s.gpc.close(); } catch (e) {}
+          s.gpc = null;
+          s.iceQ = [];
+        }
         var g = guestPeer(m.from);
         g.setRemoteDescription(m.data).then(function(){
           (s.iceQ || []).forEach(function(c){ g.addIceCandidate(c).catch(function(){}); });
@@ -19329,7 +19369,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (window.__refreshWinIcons) window.__refreshWinIcons();
       }
     };
-    ws.onclose = function(){ if (s.pop) s.pop.querySelector('.pt-join-note').textContent = 'connection closed'; };
+    ws.onclose = function(){
+      if (s.pop) s.pop.querySelector('.pt-join-note').textContent = 'connection closed';
+      /* signaling is gone: no offer, answer or bye can
+         ever reach these transports again, so they close
+         now instead of sitting half alive while the far
+         side restarts without them */
+      killMedia();
+      s.streaming = false;
+      win.__joinStreaming = false;
+      win.classList.remove('pt-join-live');
+      if (video){ video.remove(); video = null; }
+    };
 
     /* our own mouse over the shell: tabs, bar, folders.
        trusted input only, so a remote click we dispatch
@@ -19437,11 +19488,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     s.paintPop = paintPop;
     s.end = function(){
+      /* tell everyone before the socket goes: a side
+         that is never told keeps its transport open
+         against a peer that no longer exists */
+      try {
+        Object.keys(s.pcs).forEach(function(id){ send({ t: 'rtc', to: id, kind: 'bye' }); });
+        if (s.gpcFrom) send({ t: 'rtc', to: s.gpcFrom, kind: 'bye' });
+      } catch (e) {}
       try { ws.close(); } catch (e) {}
-      Object.keys(s.pcs).forEach(closePeer);
-      if (s.gpc){ try { s.gpc.close(); } catch (e) {} s.gpc = null; }
-      if (s.stream){ s.stream.getTracks().forEach(function(t){ t.stop(); }); s.stream = null; }
-      s.trackPromise = null;
+      killMedia();
       s.streaming = false;
       win.__joinStreaming = false;
       win.classList.remove('pt-join-live');
