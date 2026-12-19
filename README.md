@@ -1,4 +1,4 @@
-# Plot Twist OS
+# PlotTwistOS
 
 
 ### Installing Plot Twist
