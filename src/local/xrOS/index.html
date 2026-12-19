@@ -3325,7 +3325,7 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 .sh-win-ic{ width:40px; min-width:0; height:40px; border-radius:10px; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, transform .45s ease, visibility .3s, background .25s ease, box-shadow .25s ease; }
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.7); }
-.sh-win-ic img{ width:100%; height:100%; object-fit:contain; border-radius:6px; display:block; }
+.sh-win-ic img{ width:100%; height:100%; object-fit:contain; border-radius:6px; display:block; -webkit-user-drag:none; }
 .sh-win-ic img.wi-xfade{ position:absolute; top:5px; left:5px; width:30px; height:30px; object-fit:contain; border-radius:6px; transition:opacity .22s ease; pointer-events:none; }
 .sh-win-ic svg{ width:100%; height:100%; display:block; }
 .sh-win-ic{ position:relative; }
@@ -7821,7 +7821,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1291</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1292</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -10144,6 +10144,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     (window.__siteAudioEls || []).forEach(function(el){ try { el.volume = v / 100; el.muted = v === 0; } catch(e){} });
     window.totlSetSiteMuted(v === 0);
   };
+  /* resting layout geometry: offsetTop chains ignore
+     transforms, so a value read mid dock slide equals
+     the value at rest. every dock popup bottom is
+     computed from these, never from a live rect */
+  window.__restTop = function(el){ var t = 0; while (el){ t += el.offsetTop || 0; el = el.offsetParent; } return t; };
+  window.__restBottom = function(el){ if (!el) return window.innerHeight; return window.__restTop(el) + (el.offsetHeight || 0); };
   function hoverPop(trigger, pop, onShow, bottomRef, pinRight, keepOwnBottom, showDelay, keepOpen, vetoShow, noHardHide){
     if (!trigger || !pop) return;
     var hideT = null;
@@ -10169,8 +10175,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (left < margin) left = margin;
       pop.style.left = left + 'px';
       if (!keepOwnBottom){
-        var refTop = (bottomRef || trigger).getBoundingClientRect().top;
-        pop.style.bottom = (f.bottom - refTop + 10) + 'px';
+        var refTop = window.__restTop(bottomRef || trigger);
+        pop.style.bottom = (window.__restBottom(fr) - refTop + 10) + 'px';
       }
     }
     /* the hide is checked against the pointer's real position, not
@@ -16628,7 +16634,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           appsPop.style.width = pw + 'px';
           appsPop.style.height = ph + 'px';
           appsPop.style.left = (f.width - 16 - pw) + 'px';
-          appsPop.style.bottom = ((window.innerHeight - f.bottom) + 16) + 'px';
+          appsPop.style.bottom = ((window.innerHeight - window.__restBottom(fr)) + 16) + 'px';
           if (snap) appsPop.style.transform = 'translateX(' + (pw + 24) + 'px)';
         }
         if (snap) { void appsPop.offsetWidth; appsPop.style.transition = ''; appsPop.style.transform = ''; }
@@ -16650,7 +16656,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (snap) appsPop.style.transition = 'none';
       var f = fr.getBoundingClientRect();
       var dt = document.querySelector('.sh-datetime');
-      var refTop = (dt || ringBtn).getBoundingClientRect().top;
+      var refTop = window.__restTop(dt || ringBtn);
       /* the widget is 85% of the screen height, down to
          10px above the datetime; the width follows from
          the height at the iphone ratio, right edge 16px
@@ -16661,7 +16667,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       appsPop.style.width = pw + 'px';
       appsPop.style.height = ph + 'px';
       appsPop.style.left = (f.width - 16 - pw) + 'px';
-      appsPop.style.bottom = (f.bottom - refTop + 10) + 'px';
+      appsPop.style.bottom = (window.__restBottom(fr) - refTop + 10) + 'px';
       if (snap) { void appsPop.offsetWidth; appsPop.style.transition = ''; }
       appsPop.style.boxShadow = 'none';
       appsPop.classList.add('show');
@@ -17865,6 +17871,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.className = 'sh-win-ic';
           b.dataset.wi = e.key;
           var img = document.createElement('img');
+          img.draggable = false;
           img.src = wiIconSrc(e.icon); img.alt = '';
           img.dataset.shownSrc = wiIconSrc(e.icon);
           b.appendChild(img);
@@ -17938,9 +17945,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
               });
             }
             function mv(ev){
+              if (ev.pointerId !== undefined && ev.pointerId !== pid) return;
               if (!dragging && Math.abs(ev.clientX - sx) > 7){
                 dragging = true;
                 b.__dragging = true;
+                if (ev.preventDefault) ev.preventDefault();
                 try { b.setPointerCapture(pid); } catch (err){}
                 sibs = Array.prototype.filter.call(shWinIcons.children, function(x){
                   return x !== b && x.classList && x.classList.contains('sh-win-ic') && !x.__wiDead;
@@ -17963,9 +17972,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
               }
             }
             function up(ev){
-              b.removeEventListener('pointermove', mv);
-              b.removeEventListener('pointerup', up);
-              b.removeEventListener('pointercancel', up);
+              if (ev.pointerId !== undefined && ev.pointerId !== pid) return;
+              document.removeEventListener('pointermove', mv, true);
+              document.removeEventListener('pointerup', up, true);
+              document.removeEventListener('pointercancel', up, true);
               if (!dragging) return;
               b.__dragging = false;
               b.__suppressClick = true;
@@ -17987,9 +17997,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
               saveDockOrder(keys);
               refreshWinIcons();
             }
-            b.addEventListener('pointermove', mv);
-            b.addEventListener('pointerup', up);
-            b.addEventListener('pointercancel', up);
+            /* the move and up listeners live on the document,
+               not the icon: a real press can lose the icon's
+               own event flow (native image drag, a capture
+               quirk in electron, an icon re-render mid press)
+               and the drag must survive all of it */
+            document.addEventListener('pointermove', mv, true);
+            document.addEventListener('pointerup', up, true);
+            document.addEventListener('pointercancel', up, true);
           });
           var dot = document.createElement('span');
           dot.className = 'wi-dot';
@@ -18267,7 +18282,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     function wiPopBottom(){
       var dt = document.querySelector('.sh-datetime');
       if (!dt) return '68px';
-      return Math.round(innerHeight - dt.getBoundingClientRect().top + 10) + 'px';
+      /* the resting layout top, summed from offsetTop so
+         the dock's slide transform can never leak into
+         the value: a popup named mid animation used to
+         keep the mid flight bottom for good */
+      var top = 0, el = dt;
+      while (el){ top += el.offsetTop || 0; el = el.offsetParent; }
+      return Math.round(innerHeight - top + 10) + 'px';
     }
     function wiTipShow(img){
       if (!wiTip || !img) return;

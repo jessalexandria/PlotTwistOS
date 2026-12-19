@@ -55,7 +55,7 @@
 <body>
 <div class="wash"></div>
 <main>
-  <div class="widget"><h1 id="greeting">Hello</h1><div class="date"><b id="bigtime"></b><span id="bigdate"></span></div></div>
+  <div class="widget"><h1 id="greeting">Hello</h1></div>
   <div id="rows"></div>
 </main>
 <script>
@@ -64,10 +64,9 @@
     ['Applications', '', [
       ['Shared Browser', '/apps/social-browser/', '/img/appIcon1.png', '#3d4bdb', '#171d63'],
       ['Media Center', 'https://totl.us/apps/media-center/', '/img/appIcon2.png', '#7b2ff2', '#33105f'],
-      ['Console', '/console/', I + 'console.png', '#1c1c22', '#08080c'],
       ['Mini Games', 'https://totl.us/apps/mini-games', '/img/appIcon3.png', '#0d9b76', '#064a3c'],
-      ['Music Player', 'https://totl.us/apps/music-player', I + 'media.png', '#d63d8c', '#5c1238'],
-      ['Live TV', 'https://totl.us/apps/live-tv/guide/?v=9', I + 'tv.png', '#1477c9', '#0a3559']
+      ['Dev Tools', 'https://totl.us/xrOS/', '/img/appIcon4.png', '#44546a', '#141a22'],
+      ['Console', '/console/', I + 'console.png', '#1c1c22', '#08080c']
     ]],
     ['Social', '', [
       ['Instagram', 'https://www.instagram.com/', I + 'instagram.png', '#c13584', '#5d1a63'],
@@ -118,10 +117,6 @@
     var n = new Date(), h = n.getHours();
     document.getElementById('greeting').textContent =
       h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-    var time = String(h).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
-    var d = n.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-    document.getElementById('bigtime').textContent = time;
-    document.getElementById('bigdate').textContent = d;
   }
   tick(); setInterval(tick, 20000);
   /* one 1440x900 picture, scaled whole to whatever
