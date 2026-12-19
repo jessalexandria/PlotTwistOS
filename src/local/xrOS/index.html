@@ -7806,7 +7806,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1272</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1273</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17780,13 +17780,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           b.appendChild(img);
           b.addEventListener('click', function(ev){
             if (b.__suppressClick) return;
-            /* a click on an icon this hover just raised
-               is the raise's own click: the window came
-               to the front, it does not turn around and
-               minimise. minimising takes a click on an
-               icon whose window was already in front
-               when the hover began */
-            if (b.__hoverRaisedAt){ b.__hoverRaisedAt = 0; return; }
             if (window.__xrosAnimating) return;
             if (b.__win && b.__win.__dockAnim && window.__reverseDock(b.__win)) return;
             if (b.__win && b.__win.__animating) return;
@@ -18162,12 +18155,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          good and names it; leaving the row altogether
          takes the name away */
       var hoverIc = null;
-      var lastHoverRaiseAt = 0;
       shWinIcons.addEventListener('pointerout', function(e){
         var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic') : null;
         if (!b || b !== hoverIc) return;
         if (e.relatedTarget && b.contains(e.relatedTarget)) return;
-        b.__hoverRaisedAt = 0;
         hoverIc = null;
         wiTipHide();
       });
@@ -18176,28 +18167,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var b = e.target && e.target.closest ? e.target.closest('.sh-win-ic') : null;
         if (b && shWinIcons.contains(b)){
           if (b === hoverIc) return;
-          if (hoverIc) hoverIc.__hoverRaisedAt = 0;
           hoverIc = b;
-          var w = b.__win;
-          b.__hoverRaisedAt = 0;
-          /* a raise re-lays the dock out (the front
-             window's name takes the search bar), which
-             can slide a different icon under the pointer
-             in the same breath: raises settle for a beat
-             before another icon may take the front, so
-             crossing the row never flip-flops windows */
-          if (w && w.isConnected && !w.__closing && !b.__dragging &&
-              !w.classList.contains('minimized') && !w.classList.contains('dock-min') &&
-              wiFrontOf(w) !== w && Date.now() - lastHoverRaiseAt >= 150){
-            raiseWin(w);
-            lastHoverRaiseAt = Date.now();
-            b.__hoverRaisedAt = Date.now();
-            peekFade(w, 1);
-          }
+          /* hovering only names the app: the window
+             becomes the active one when its icon is
+             clicked, never from the hover alone */
           var im = b.querySelector('img');
           if (im) wiTipShow(im);
         } else if (hoverIc){
-          hoverIc.__hoverRaisedAt = 0;
           hoverIc = null;
           wiTipHide();
         }
@@ -19214,4 +19190,4 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 
 <!-- deploy retrigger -->
 
-<!-- deploy retrigger 1119-1272 -->
+<!-- deploy retrigger 1119-1273 -->
