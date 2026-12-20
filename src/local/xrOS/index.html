@@ -574,7 +574,7 @@ body.ps-avatars #shAvatar, body.ps-avatars #shJoinBar, body.ps-avatars #shDate, 
      middle 50% of the right edge: the upper and lower quarters are
      dead zones that never open it. the visible notch (top 42.5%,
      height 10%) already sits inside that middle band, unchanged. */
-  #walletHoverZone{ position:fixed; top:12.5vh; right:0; width:1.25vw; height:75vh; z-index:10002; }
+  #walletHoverZone{ position:fixed; top:25vh; right:0; width:1.25vw; height:50vh; z-index:10002; }
   /* visible side tab, matches totl.us/xrOS #walletNotch exactly */
   #walletNotch{ position:fixed; width:15px; height:10%; top:42.5%; right:16px; z-index:10003;
     background-color:rgba(0,0,0); border:0; border-radius:15px 0px 0px 15px;
@@ -3533,6 +3533,8 @@ body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * 
    16px band around it is pure black, no border or
    outline on the window itself (her word 2026-12-19) */
 body.os-shell.win-full{ background-color:#000 !important; background-image:none !important; }
+#fullBlackout{ display:none; position:fixed; inset:0; background:#000; pointer-events:none; }
+body.os-shell.win-full #fullBlackout{ display:block; }
 /* window order is the user's: opening or closing xrOS never
    re-stacks anything. the shared browser and live tv stay over
    xrOS by their normal app tier, and the file explorer stays
@@ -3670,7 +3672,7 @@ body.os-shell.xros-full-open #walletNotch,
 body.os-shell.win-full #walletNotch{ transform:translateX(0); visibility:visible; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #walletHoverZone,
 body.os-shell.xros-full-open #walletHoverZone,
-body.os-shell.win-full #walletHoverZone{ display:block !important; position:fixed; right:0; top:8vh; width:24px; height:84vh; z-index:2147482900; }
+body.os-shell.win-full #walletHoverZone{ display:block !important; position:fixed; right:0; top:25vh; width:24px; height:50vh; z-index:2147482900; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) #walletDrawer,
 body.os-shell.xros-full-open #walletDrawer,
 body.os-shell.win-full #walletDrawer{ display:block !important; position:fixed; top:0; right:0; width:calc(100vh * .4621); height:100vh; z-index:2147482901; }
@@ -3861,6 +3863,11 @@ body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before
    it so shrinking back lands on the same spot */
 #romsWindow.full, .roms-clone.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 32px) !important; border-radius:24px !important; transform:none; border-color:transparent !important; box-shadow:none !important; outline:none !important; }
 .appwin.full.behind, #romsWindow.full.behind, .roms-clone.full.behind{ visibility:hidden !important; }
+/* while a full screen window is in front, every other
+   window is covered: nothing of them shows in the
+   black band around it, and nothing appears on top
+   of it (her word 2026-12-19) */
+.appwin.covered, #romsWindow.covered, .roms-clone.covered{ visibility:hidden !important; }
 #romsWindow.anim, .roms-clone.anim{ transition:left .6s ease, top .6s ease, width .6s ease, height .6s ease, transform .6s ease, scale .6s ease; }
 /* one curve and one clock for the whole xrOS move, so
    the window and xrOS read as a single fluid motion */
@@ -7126,17 +7133,16 @@ function walletSceneScale(){
        exact transform, from the window frame's corner,
        so every dock control stays in the window and
        shrinks and grows with the rest of it */
-    explorers.forEach(function(w){
+    /* every window takes the same transform through
+       the same screen origin, so the whole desktop
+       picture scales as one piece: a window behind
+       the front one adjusts in the exact same way
+       and stays exactly behind it, never sliding out
+       from its edges (her word 2026-12-19) */
+    explorers.concat(others).forEach(function(w){
       w.dataset.walletScaled = '1';
-      w.style.transformOrigin = '0 0';
+      w.style.transformOrigin = (-w.offsetLeft) + 'px ' + (-w.offsetTop) + 'px';
       w.style.transform = tf;
-    });
-    /* the floating windows shrink in place by the same
-       factor, toward their own top left corner */
-    others.forEach(function(w){
-      w.dataset.walletScaled = '1';
-      w.style.transformOrigin = '0 0';
-      w.style.transform = 'scale(' + sc + ')';
     });
     if (dl) dl.style.transform = tf;
   } else {
@@ -7859,7 +7865,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1297</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1298</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16344,6 +16350,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var dockShadow = document.createElement('div');
     dockShadow.id = 'dockShadow';
     document.body.appendChild(dockShadow);
+    /* the black frame a full screen window floats in:
+       shown only while one is in front, stacked just
+       under it, so the 16px band around the window is
+       pure black whatever the desktop paints */
+    var fullBlackout = document.createElement('div');
+    fullBlackout.id = 'fullBlackout';
+    document.body.appendChild(fullBlackout);
     var dockLayer = document.createElement('div');
     dockLayer.id = 'dockLayer';
     document.body.appendChild(dockLayer);
@@ -17251,6 +17264,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       document.querySelectorAll('.appwin.full, #romsWindow.full, .roms-clone.full').forEach(function(w){
         w.classList.toggle('behind', w !== window.__frontWin);
       });
+      /* and while a full window is in front, every
+         other window is covered outright: their
+         outlines never show in the band around it,
+         and switching away to one of them puts it on
+         the desktop with this one hidden behind,
+         never the small one pasted over the full one */
+      document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open').forEach(function(w){
+        w.classList.toggle('covered', frontFull && w !== fw);
+      });
+      var fbo = document.getElementById('fullBlackout');
+      if (fbo) fbo.style.zIndex = frontFull ? String((parseInt(fw.style.zIndex || '0', 10) || 200050) - 1) : '';
       var homeOpen = document.body.classList.contains('ps-launched') && !document.body.classList.contains('ps-minimized') && !document.body.classList.contains('ps-home-mini');
       var appMax = anyFull || document.body.classList.contains('xros-full-open');
       document.body.classList.toggle('join-lock', !!(appMax && homeOpen));
