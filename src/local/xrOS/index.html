@@ -5517,7 +5517,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
   <div id="shWinIcons"></div>
   <div id="wiTabTip"><img alt=""><span></span></div>
-  <div id="wiCtxMenu"><button type="button" id="wiCtxMaxBtn" style="display:none">Enter Full Screen</button><button type="button" id="wiCtxInviteBtn" style="display:none">Invite to Join</button><button type="button" id="wiCtxTabBtn" style="display:none">Close Tab</button><button type="button" id="wiCtxWinBtn">Close Window</button><button type="button" id="wiCtxPinBtn" style="display:none">Pin to Dock</button></div>
+  <div id="wiCtxMenu"><button type="button" id="wiCtxInviteBtn" style="display:none">Invite to Join</button><button type="button" id="wiCtxMaxBtn" style="display:none">Enter Full Screen</button><button type="button" id="wiCtxPinBtn" style="display:none">Pin from Dock</button><button type="button" id="wiCtxWinBtn">Close Window</button></div>
   <button id="shPlusBtn" type="button" title="open file explorer"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
   <button id="shJoinBar">Join Server</button>
   <div id="shellDeskIcons"></div>
@@ -7865,7 +7865,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1298</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1299</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18702,7 +18702,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       if (wiCtxPinBtn){
         wiCtxPinBtn.style.display = wiCtxPin ? '' : 'none';
-        wiCtxPinBtn.textContent = wiCtxPin && wiCtxPin.mode === 'unpin' ? 'Unpin from Dock' : 'Pin to Dock';
+        wiCtxPinBtn.textContent = wiCtxPin && wiCtxPin.mode === 'unpin' ? 'Unpin from Dock' : 'Pin from Dock';
       }
       wiCtx.classList.add('show');
       var r = b.getBoundingClientRect();
