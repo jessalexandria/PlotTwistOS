@@ -3529,6 +3529,10 @@ body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * 
 /* maximised windows keep the 16px margin; the room frame
    itself runs full bleed */
 .appwin.full{ left:16px !important; top:16px !important; width:calc(100vw - 32px) !important; height:calc(100vh - 32px) !important; border-radius:24px !important; border-color:transparent !important; box-shadow:none !important; outline:none !important; }
+/* a full screen window floats in a black frame: the
+   16px band around it is pure black, no border or
+   outline on the window itself (her word 2026-12-19) */
+body.os-shell.win-full{ background-color:#000 !important; background-image:none !important; }
 /* window order is the user's: opening or closing xrOS never
    re-stacks anything. the shared browser and live tv stay over
    xrOS by their normal app tier, and the file explorer stays
@@ -5506,7 +5510,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
   <div id="shWinIcons"></div>
   <div id="wiTabTip"><img alt=""><span></span></div>
-  <div id="wiCtxMenu"><button type="button" id="wiCtxInviteBtn" style="display:none">Invite to Join</button><button type="button" id="wiCtxMaxBtn" style="display:none">Enter Full Screen</button><button type="button" id="wiCtxPinBtn" style="display:none">Pin to Dock</button><button type="button" id="wiCtxTabBtn" style="display:none">Close Tab</button><button type="button" id="wiCtxWinBtn">Close Window</button></div>
+  <div id="wiCtxMenu"><button type="button" id="wiCtxMaxBtn" style="display:none">Enter Full Screen</button><button type="button" id="wiCtxInviteBtn" style="display:none">Invite to Join</button><button type="button" id="wiCtxTabBtn" style="display:none">Close Tab</button><button type="button" id="wiCtxWinBtn">Close Window</button><button type="button" id="wiCtxPinBtn" style="display:none">Pin to Dock</button></div>
   <button id="shPlusBtn" type="button" title="open file explorer"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
   <button id="shJoinBar">Join Server</button>
   <div id="shellDeskIcons"></div>
@@ -7074,7 +7078,25 @@ function walletSceneScale(){
     else if (w.dataset.walletScaled){ delete w.dataset.walletScaled; w.style.transform = 'none'; w.style.transformOrigin = ''; }
   });
   var dl = document.getElementById('dockLayer');
-  if (!psl && !fulls.length && !explorers.length){ if (dl) dl.style.transform = ''; return; }
+  /* every other open window shrinks with the drawer
+     too, not just the full one in front: a window left
+     at full size behind the active one shows around
+     its edges while the wallet is out (her word
+     2026-12-19). on the way out the scale comes off
+     everything that took it */
+  var others = [];
+  document.querySelectorAll('.appwin.open:not(.full):not(.dock-min):not(.minimized), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)').forEach(function(w){
+    if (explorers.indexOf(w) === -1) others.push(w);
+  });
+  if (!b.contains('wallet-open')){
+    document.querySelectorAll('[data-wallet-scaled]').forEach(function(w){
+      if (w.classList.contains('full')) return;
+      delete w.dataset.walletScaled;
+      w.style.transform = '';
+      w.style.transformOrigin = '';
+    });
+  }
+  if (!psl && !fulls.length && !explorers.length && !others.length){ if (dl) dl.style.transform = ''; return; }
   var fr = psl ? document.getElementById('psXrosFrame') : null;
   if (fr) fr.style.transition = '';
   var screens = [];
@@ -7108,6 +7130,13 @@ function walletSceneScale(){
       w.dataset.walletScaled = '1';
       w.style.transformOrigin = '0 0';
       w.style.transform = tf;
+    });
+    /* the floating windows shrink in place by the same
+       factor, toward their own top left corner */
+    others.forEach(function(w){
+      w.dataset.walletScaled = '1';
+      w.style.transformOrigin = '0 0';
+      w.style.transform = 'scale(' + sc + ')';
     });
     if (dl) dl.style.transform = tf;
   } else {
@@ -7830,7 +7859,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1296</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1297</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
