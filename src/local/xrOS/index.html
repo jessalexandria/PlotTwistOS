@@ -3308,18 +3308,6 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
   font-family:inherit; font-size:14px; font-weight:300; }
 .sh-searchwrap input::placeholder{ color:rgba(255,255,255,.22); }
 .sh-searchwrap input.sh-addr{ color:rgba(255,255,255,.6); }
-/* the resting address is a breadcrumb trail, one
-   clickable segment per part of the path (her word
-   2026-12-21): totl.us / apps / social-browser, each
-   segment navigating the active window to that
-   level. clicking the trail's empty space switches
-   to the plain input for typing */
-#shCrumbs{ position:absolute; left:14px; right:48px; top:0; bottom:0; display:none; align-items:center; overflow:hidden; white-space:nowrap; font-family:inherit; font-size:14px; font-weight:300; color:rgba(255,255,255,.6); }
-#shCrumbs.on{ display:flex; }
-#shCrumbs .sh-crumb{ background:none; border:0; padding:2px 4px; font:inherit; color:inherit; cursor:pointer; border-radius:5px; flex:none; }
-#shCrumbs .sh-crumb:hover{ color:#fff; background:rgba(255,255,255,.12); }
-#shCrumbs .sh-crumb-sep{ opacity:.45; flex:none; }
-.sh-searchwrap.crumbs-on #shSearch{ opacity:0 !important; pointer-events:none; }
 .sh-searchwrap #shRefreshBtn{ position:absolute; right:7px; top:50%; transform:translateY(-50%); width:28px; height:28px; }
 .sh-searchwrap #shRefreshBtn svg{ width:16px; height:16px; }
 /* the refresh icon never changes colour: same white at the same
@@ -5532,7 +5520,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   <button class="sh-avatar" id="shAvatar" title="switch profile"><span class="sh-avatar-face"></span><span class="sh-avatar-pc"></span></button>
   <div id="shQuitModule"><div class="sh-qm-card"><div class="sh-qm-title">Are you sure you want to quit?</div><div class="sh-qm-sub">Your game session will end.</div><div class="sh-qm-row"><button id="shQuitYes" type="button">Quit</button><button id="shQuitNo" type="button">Keep playing</button></div></div></div>
   <div class="sh-nav" id="shNav"><button id="shBackBtn" class="sh-nav-btn" title="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><button id="shFwdBtn" class="sh-nav-btn" title="forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button></div>
-  <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><div id="shCrumbs"></div><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
+  <div class="sh-searchwrap"><input id="shSearch" type="text" placeholder="Search…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" name="sh-search"><button id="shRefreshBtn" class="sh-nav-btn" title="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button></div>
   <div id="shWinIcons"></div>
   <div id="wiTabTip"><img alt=""><span></span></div>
   <div id="wiCtxMenu"><button type="button" id="wiCtxInviteBtn" style="display:none">Invite to Join</button><button type="button" id="wiCtxMaxBtn" style="display:none">Enter Full Screen</button><button type="button" id="wiCtxPinBtn" style="display:none">Pin to Task Bar</button><button type="button" id="wiCtxWinBtn">Close Window</button></div>
@@ -7883,7 +7871,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1307</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1308</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -10482,7 +10470,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       } else {
         if (r.full) w.classList.add('full');
         if (r.min && window.__minimizeToDock) window.__minimizeToDock(w);
-        if (window.__syncModGlyph) window.__syncModGlyph(w);
       }
       if (window.__raiseWin) window.__raiseWin(w);
     });
@@ -13878,67 +13865,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     s = s.replace(/^www\./i, '');
     return s;
   };
-  /* one breadcrumb segment per part of the address:
-     the host, then each path part, every segment
-     carrying the address of its own level so a click
-     navigates there. works for any site: the scheme
-     and www come off the labels the same way the
-     plain address is cleaned, and the app's own
-     plot-twist addresses breadcrumb as totl.us
-     while their clicks keep the local scheme */
-  window.__crumbSegs = function(raw){
-    if (!raw) return [];
-    var s = String(raw);
-    var navBase = null, path = '', tail = '';
-    var m = s.match(/^plot-twist:\/\/totl(\/.*)?$/i);
-    if (m){ navBase = 'plot-twist://totl'; path = m[1] || '/'; }
-    else if (/^https?:\/\//i.test(s)){
-      try { var u = new URL(s); navBase = u.origin; path = u.pathname; tail = u.search + u.hash; }
-      catch (e) { return []; }
-    }
-    else if (s.charAt(0) === '/'){ navBase = ''; path = s; }
-    else return [];
-    var hostLabel = window.__prettyAddr(navBase ? navBase + '/' : 'https://totl.us/');
-    var segs = [{ label: hostLabel, url: navBase ? navBase + '/' : '/' }];
-    var parts = path.split('/').filter(function(p){ return p !== ''; });
-    var acc = navBase;
-    parts.forEach(function(p, i){
-      acc += '/' + p;
-      var label = p;
-      try { label = decodeURIComponent(p); } catch (e) {}
-      segs.push({ label: label, url: acc + (i === parts.length - 1 ? tail : '') });
-    });
-    return segs;
-  };
-  window.__renderCrumbs = function(raw){
-    var wrap = document.querySelector('.sh-searchwrap');
-    var box = document.getElementById('shCrumbs');
-    if (!wrap || !box) return;
-    var segs = window.__crumbSegs(raw);
-    if (!segs.length){
-      wrap.classList.remove('crumbs-on');
-      box.classList.remove('on');
-      box.innerHTML = '';
-      return;
-    }
-    box.innerHTML = '';
-    segs.forEach(function(seg, i){
-      if (i > 0){
-        var sep = document.createElement('span');
-        sep.className = 'sh-crumb-sep';
-        sep.textContent = ' / ';
-        box.appendChild(sep);
-      }
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'sh-crumb';
-      b.textContent = seg.label;
-      b.dataset.url = seg.url;
-      box.appendChild(b);
-    });
-    wrap.classList.add('crumbs-on');
-    box.classList.add('on');
-  };
   window.shShowTitle = function(){
     var inp = document.getElementById('shSearch');
     if (!inp) return;
@@ -13946,7 +13872,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var w = window.shCurWin();
     var t = w ? (w.a || '') : '';
     var shown = window.__prettyAddr(t);
-    if (window.__renderCrumbs) window.__renderCrumbs(t);
     if (inp.__shownT === t) return;
     inp.__shownT = t;
     /* the text fades out, swaps, and fades back in,
@@ -14112,10 +14037,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
   });
   if (shSearch) shSearch.addEventListener('focus', function(){
-    var wrap0 = document.querySelector('.sh-searchwrap');
-    if (wrap0) wrap0.classList.remove('crumbs-on');
-    var box0 = document.getElementById('shCrumbs');
-    if (box0) box0.classList.remove('on');
     var d = window.shCurrentDisplay ? window.shCurrentDisplay() : '';
     if (d) { shSearch.value = d; shSearch.placeholder = ''; try { shSearch.select(); } catch(e){} return; }
     var a = window.shCurrentAddress ? window.shCurrentAddress() : '';
@@ -14124,20 +14045,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   });
   if (shSearch) shSearch.addEventListener('blur', function(){
     if (window.shShowTitle) window.shShowTitle();
-  });
-  var shCrumbsEl = document.getElementById('shCrumbs');
-  if (shCrumbsEl) shCrumbsEl.addEventListener('click', function(e){
-    var b = e.target.closest ? e.target.closest('.sh-crumb') : null;
-    if (b && b.dataset.url){
-      /* a segment navigates the active window to
-         that level of the address */
-      e.stopPropagation();
-      if (window.__openUrlFromSearch) window.__openUrlFromSearch(b.dataset.url);
-      return;
-    }
-    /* the trail's empty space is the bar itself:
-       switch to the plain input for typing */
-    if (shSearch) shSearch.focus();
   });
   var uniClose = document.getElementById('uniClose');
   if (uniClose) uniClose.addEventListener('click', closeUni);
@@ -15175,7 +15082,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         activeInst = inst;
         if (win.classList.contains('minimized')) {
           win.classList.remove('minimized');
-          syncModBtn();
           if (!isCurrent()) pushTitle();
           return;
         }
@@ -15200,7 +15106,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           pendingTab = null;
         }
         pushTitle();
-        syncModBtn();
         if (window.shSyncNav) window.shSyncNav();
         load();
       }
@@ -15323,24 +15228,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (on && !win.classList.contains('full')){
           /* the exact mini it is leaving, in explicit pixels:
              never whatever inline or stylesheet geometry the
-             full class happens to uncover later. a window
-             parked as a mini in the room has no honest
-             geometry of its own to go back to (its rect is
-             the scaled park picture), so it takes the
-             normal centred spawn on the way out instead
-             of the park's numbers */
-          var roomUp = document.body.classList.contains('xros-full-open') ||
-            (document.body.classList.contains('ps-launched') && !document.body.classList.contains('ps-minimized') && !document.body.classList.contains('ps-home-mini'));
-          if (roomUp){
-            miniGeo = defaultWindowGeo();
-          } else {
-            var r = win.getBoundingClientRect();
-            win.style.width = win.offsetWidth + 'px';
-            win.style.height = win.offsetHeight + 'px';
-            win.style.transform = 'none';
-            window.__boundWindow(win, r.left, r.top, r);
-            miniGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
-          }
+             full class happens to uncover later */
+          var r = win.getBoundingClientRect();
+          win.style.width = win.offsetWidth + 'px';
+          win.style.height = win.offsetHeight + 'px';
+          win.style.transform = 'none';
+          window.__boundWindow(win, r.left, r.top, r);
+          miniGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
         }
         if (!on && win.classList.contains('full')){
           if (!miniGeo){
@@ -15392,15 +15286,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       var miniMin = win.querySelector('.aw-mini-min');
       if (miniMin) miniMin.addEventListener('click', function(){ if (window.__winShrinkToggle) window.__winShrinkToggle(win, miniMin); });
-      /* every window's module starts life agreeing
-         with its size (her rule, asked for eight
-         times): a clone is copied from the template
-         as it stands, glyph and all, so a template
-         left big handed its small clone the minimise
-         icon. sync from the window's own state at
-         wiring time, and again at every open */
-      syncModBtn();
-      win.__syncModBtn = syncModBtn;
       var miniClose = win.querySelector('.aw-mini-close');
       if (miniClose) miniClose.addEventListener('click', closeRoms);
       /* the mini's small top bar carries the maximised
@@ -15536,7 +15421,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var el = template.cloneNode(true);
         el.removeAttribute('id');
         el.classList.add('roms-clone');
-        el.classList.remove('open'); el.classList.remove('minimized'); el.classList.remove('full'); el.classList.remove('max');
+        el.classList.remove('open'); el.classList.remove('minimized'); el.classList.remove('full');
         var lst = el.querySelector('.roms-list'); if (lst) lst.innerHTML = '';
         el.querySelectorAll('.roms-dash').forEach(function(cd){ cd.remove(); });
         el.classList.remove('mc-home', 'win-closing');
@@ -16905,18 +16790,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          reset only clears stale geometry state now */
       if (win) win.__shrunkGeo = null;
     };
-    /* one rule for every app and game window's module
-       button, from the window's own state: small
-       window, maximize icon; big window, minimize
-       icon. never the other way round */
-    window.__syncModGlyph = function(win){
-      if (!win) return;
-      var btn = win.querySelector('.aw-module .aw-min');
-      if (!btn) return;
-      var big = win.classList.contains('full') || win.classList.contains('max');
-      btn.innerHTML = big ? SHRINK_SVG : EXPAND_SVG;
-      btn.title = big ? 'minimize' : 'maximize';
-    };
     function raiseWin(el){
       if (!el) return;
       var wasFront = window.__frontWin;
@@ -17434,17 +17307,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         syncShellWinState();
         return;
       }
-      if (!fresh && !win.classList.contains('full') && !win.classList.contains('musicwin')){
-        /* a reopened app comes up full, but its way
-           back down is captured first, and its module
-           agrees with its size: without the capture
-           exit full screen had nothing honest to
-           return to, and the button kept whatever
-           glyph it was built with */
-        if (!win.__preFullGeo) win.__preFullGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
-        win.classList.add('full');
-        if (window.__syncModGlyph) window.__syncModGlyph(win);
-      }
+      if (!fresh && !win.classList.contains('full') && !win.classList.contains('musicwin')) win.classList.add('full');
       win.classList.add('open');
       
       raiseWin(win);
@@ -18391,17 +18254,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
              saves the new order. a drag never clicks */
           b.addEventListener('pointerdown', function(e){
             if (e.button !== 0) return;
-            /* the row is frozen from the press itself,
-               not from when the drag arms: a rebuild
-               landing in the press window replaced the
-               pressed button before the drag even
-               started, and the rest of the drag then
-               ran on a detached element while the row
-               sat in the saved order, the random spazz
-               she kept hitting past the pin */
-            window.__wiDrag = true;
-            clearTimeout(window.__wiDragT);
-            window.__wiDragT = setTimeout(function(){ window.__wiDrag = false; }, 4000);
             var sx = e.clientX, pid = e.pointerId, dragging = false;
             var sibs = null, homeIdx = 0, pitch = 56, targetIdx = 0, dxCur = 0;
             /* the target slot has hysteresis: it only
@@ -18460,7 +18312,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
               document.removeEventListener('pointermove', mv, true);
               document.removeEventListener('pointerup', up, true);
               document.removeEventListener('pointercancel', up, true);
-              clearTimeout(window.__wiDragT);
               if (!dragging){ window.__wiDrag = false; return; }
               b.__dragging = false;
               b.__suppressClick = true;
@@ -18501,7 +18352,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
                  animation, the spazz on release */
               wiOrderArr = keys.slice();
               saveDockOrder(keys);
-              clearTimeout(window.__wiDragT);
               window.__wiDrag = false;
               refreshWinIcons();
             }
@@ -19066,9 +18916,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          now: invite to join, and minimise or maximise
          depending on which the window needs. a window
          put away in the dock offers neither */
-      var roomUp = document.body.classList.contains('xros-full-open') ||
-        (document.body.classList.contains('ps-launched') && !document.body.classList.contains('ps-minimized') && !document.body.classList.contains('ps-home-mini'));
-      var putAway = w.classList.contains('minimized') || w.classList.contains('dock-min') || (roomUp && !w.classList.contains('full'));
+      var putAway = w.classList.contains('minimized') || w.classList.contains('dock-min');
       if (wiCtxInviteBtn) wiCtxInviteBtn.style.display = (!putAway && window.__joinInvite && w.__setExplorerFull) ? '' : 'none';
       if (wiCtxMaxBtn){
         var canFull = !putAway && (w.__setExplorerFull || w.classList.contains('appwin'));
@@ -19167,9 +19015,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           } else {
             w.__preFullGeo = { left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height };
             w.classList.add('full');
-
+            
           }
-          if (window.__syncModGlyph) window.__syncModGlyph(w);
           syncShellWinState();
           refreshWinIcons();
         }
