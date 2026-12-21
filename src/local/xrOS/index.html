@@ -7889,7 +7889,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1338</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1339</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19547,6 +19547,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        sync for that guest, nothing is said about it */
     var RTC_CONF = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
     s.pcs = {};
+    s.pcPending = {};
     s.streaming = false;
     function closePeer(id){
       var pc = s.pcs[id];
@@ -19610,8 +19611,16 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       return s.trackPromise;
     }
     function startPeer(id){
-      if (!host || !id || s.pcs[id]) return;
+      if (!host || !id || s.pcs[id] || s.pcPending[id]) return;
+      /* the slot is reserved before the async capture
+         starts: hello and join can both ask for the same
+         guest while getDisplayMedia is still pending, and
+         two peer connections built for one guest cross
+         their keys, after which every packet between
+         them fails srtp unprotect forever */
+      s.pcPending[id] = true;
       hostTrack().then(function(track){
+        delete s.pcPending[id];
         if (!track || win.__join !== s || s.pcs[id]) return;
         var pc = new RTCPeerConnection(RTC_CONF);
         s.pcs[id] = pc;
@@ -19674,7 +19683,38 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         streamLive(ev.streams && ev.streams[0] ? ev.streams[0] : new MediaStream([ev.track]));
       };
       armZombieKill(pc, function(){ streamDead(); });
+      armSrtpWatchdog(pc);
       return pc;
+    }
+    /* the failure the zombie kill cannot see: the host
+       transport was rebuilt with fresh keys while this
+       one stayed connected, so packets keep arriving
+       (the pair's byte count climbs) and none of them
+       decrypt (inbound rtp never moves). two samples of
+       that in a row and the connection is torn down and
+       the host told bye, which closes its side too */
+    function armSrtpWatchdog(pc){
+      var last = null, bad = 0;
+      var iv = setInterval(function(){
+        if (s.gpc !== pc || pc.connectionState === 'closed'){ clearInterval(iv); return; }
+        if (pc.connectionState !== 'connected' && pc.connectionState !== 'completed') return;
+        pc.getStats(null).then(function(stats){
+          var bytes = 0, pkts = 0;
+          stats.forEach(function(r){
+            if (r.type === 'candidate-pair' && (r.state === 'succeeded' || r.nominated)) bytes = Math.max(bytes, r.bytesReceived || 0);
+            if (r.type === 'inbound-rtp') pkts += (r.packetsReceived || 0);
+          });
+          if (last){
+            if (bytes - last.bytes > 16384 && pkts === last.pkts) bad++; else bad = 0;
+            if (bad >= 2){
+              clearInterval(iv);
+              try { send({ t: 'rtc', to: s.gpcFrom, kind: 'bye', data: null }); } catch (e) {}
+              streamDead();
+            }
+          }
+          last = { bytes: bytes, pkts: pkts };
+        }).catch(function(){});
+      }, 4000);
     }
     function handleRtc(m){
       if (!m || typeof m.from !== 'string') return;
@@ -19682,7 +19722,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (m.kind === 'bye'){ closePeer(m.from); return; }
         var pc = s.pcs[m.from];
         if (!pc) return;
-        if (m.kind === 'answer' && m.data) pc.setRemoteDescription(m.data).catch(function(){});
+        if (m.kind === 'answer' && m.data){
+          /* an answer for a connection that already
+             negotiated belongs to some other transport
+             the guest answered instead: rebuild ours
+             fresh so the pair shares one set of keys */
+          if (pc.signalingState === 'stable'){ closePeer(m.from); startPeer(m.from); return; }
+          pc.setRemoteDescription(m.data).catch(function(){});
+        }
         else if (m.kind === 'ice' && m.data) pc.addIceCandidate(m.data).catch(function(){});
         return;
       }
