@@ -3551,6 +3551,7 @@ body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * 
 body.os-shell.win-full{ background-color:#000 !important; background-image:none !important; }
 #fullBlackout{ position:fixed; inset:0; background:#000; pointer-events:none; opacity:0; visibility:hidden; transition:opacity .6s ease, visibility 0s .6s; }
 body.os-shell.win-full #fullBlackout{ opacity:1; visibility:visible; transition:opacity .6s ease; }
+body.os-shell.win-max #fullBlackout{ opacity:1; visibility:visible; transition:opacity .6s ease; }
 /* window order is the user's: opening or closing xrOS never
    re-stacks anything. the shared browser and live tv stay over
    xrOS by their normal app tier, and the file explorer stays
@@ -7883,7 +7884,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1326</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1327</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17640,6 +17641,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var fw = window.__frontWin;
       var frontFull = !!(fw && fw.classList && fw.classList.contains('open') && fw.classList.contains('full') && !fw.classList.contains('dock-min') && !fw.classList.contains('minimized'));
       document.body.classList.toggle('win-full', frontFull);
+      /* a maximised window gets the same treatment as a
+         full one for the desktop behind it: the background
+         fades to black (her word 2026-12-21) */
+      var frontMax = !!(fw && fw.classList && fw.classList.contains('open') && fw.classList.contains('max') && !fw.classList.contains('minimized'));
+      document.body.classList.toggle('win-max', frontMax);
       /* the wallet widget belongs to the ring, and the
          ring is inert in a full screen window: if the
          widget is up when one takes the front, it goes */
@@ -17670,7 +17676,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         w.classList.toggle('covered', frontFull && w !== fw);
       });
       var fbo = document.getElementById('fullBlackout');
-      if (fbo) fbo.style.zIndex = frontFull ? String((parseInt(fw.style.zIndex || '0', 10) || 200050) - 1) : '';
+      if (fbo) fbo.style.zIndex = (frontFull || frontMax) ? String((parseInt(fw.style.zIndex || '0', 10) || 200050) - 1) : '';
       var homeOpen = document.body.classList.contains('ps-launched') && !document.body.classList.contains('ps-minimized') && !document.body.classList.contains('ps-home-mini');
       var appMax = anyFull || document.body.classList.contains('xros-full-open');
       document.body.classList.toggle('join-lock', !!(appMax && homeOpen));
