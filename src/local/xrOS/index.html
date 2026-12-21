@@ -5560,7 +5560,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
 
     <div class="roms-tabs"></div><button class="roms-tab-add" title="new tab"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
     <button class="roms-invite" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2"/><path d="M12 17v3.5"/><path d="M8 20.5h8"/><g transform="translate(6.2 4.6) scale(.48)" stroke-width="2.4"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g></svg>Invite to Join</button>
-    <div class="aw-module"><button class="aw-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
+    <div class="aw-module"><button class="aw-min" title="maximize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></button><button class="aw-close" title="close">&#10005;</button></div>
   </div>
   <div class="roms-body"><aside class="roms-side"><div class="roms-side-head">PC</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="">Applications</button><button type="button" class="roms-side-item" data-path="Desktop">Desktop</button><button type="button" class="roms-side-item" data-path="Documents">Documents</button><button type="button" class="roms-side-item" data-path="Downloads">Downloads</button></div><div class="roms-side-head">Browser</div><div class="roms-side-list"><button type="button" class="roms-side-item" data-path="Bookmarks">Bookmarks</button><button type="button" class="roms-side-item" data-path="Shared">Shared</button></div></aside><div class="roms-main"><iframe class="roms-dash" title="dashboard" allow="autoplay; fullscreen; gamepad; encrypted-media; picture-in-picture" allowfullscreen></iframe><div class="roms-list" id="romsList"></div></div></div>
 </div>
@@ -7867,7 +7867,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1300</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1301</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -15132,6 +15132,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           win.style.width = miniGeo.width; win.style.height = miniGeo.height;
         }
         win.classList.toggle('full', !!on);
+        /* the module button follows the window: it
+           begins as maximize on a small window and
+           flips to minimize once the window is full
+           size (her word 2026-12-21) */
+        var modBtn = win.querySelector('.aw-module .aw-min');
+        if (modBtn){
+          modBtn.title = on ? 'minimize' : 'maximize';
+          modBtn.innerHTML = on
+            ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>'
+            : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>';
+        }
         if (flipFrom){
           /* shrink as one picture on the compositor, never
              a layout resize reflowing the page inside on
@@ -15157,7 +15168,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var modClose = win.querySelector('.aw-module .aw-close');
       if (modClose) modClose.addEventListener('click', closeRoms);
       var modMin = win.querySelector('.aw-module .aw-min');
-      if (modMin) modMin.addEventListener('click', function(){ setFull(false); });
+      if (modMin) modMin.addEventListener('click', function(){ setFull(!win.classList.contains('full')); });
       var inviteBtn = win.querySelector('.roms-invite');
       if (inviteBtn){
         inviteBtn.addEventListener('click', function(){ if (window.__joinInvite) window.__joinInvite(win); });
@@ -15204,9 +15215,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
            the release itself land on the bar, inside or
            outside the window alike */
         try { minibar.setPointerCapture(e.pointerId); } catch (err) {}
+        /* no dead zone: the drag starts on the first
+           move and the window follows the pointer 1:1
+           with its transitions off (her word
+           2026-12-21) */
+        moved = true;
+        win.classList.add('dragging');
         function mv(ev){
-          if (!moved && Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) > 4) { moved = true; win.classList.add('dragging'); }
-          if (!moved) return;
           window.__boundWindow(win, ev.clientX - dx, ev.clientY - dy, r);
         }
         function up(){
@@ -15236,14 +15251,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        geometry a window used to spawn with is gone */
     function defaultWindowGeo(){
       /* the small format: new windows open small, in
-         the top left (her word 2026-12-20). growing to
+         the centre of the screen (her word
+         2026-12-20, centred 2026-12-21). growing to
          the big format is the module's job, not the
          spawn's */
       var w = Math.min(680, innerWidth - 32);
       var h = Math.min(460, Math.max(200, Math.round(window.__dockBottom() - 32)));
       return {
-        left: '16px',
-        top: '16px',
+        left: Math.max(16, Math.round((innerWidth - w) / 2)) + 'px',
+        top: Math.max(16, Math.round((innerHeight - h) / 2)) + 'px',
         width: w + 'px',
         height: h + 'px'
       };
@@ -15254,7 +15270,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          one would land, the new one opens a little
          further right and a little further down, and
          keeps stepping until its corner is clear */
-      var left = parseInt(g.left, 10), top = parseInt(g.top, 10);
+      var baseL = parseInt(g.left, 10), baseT = parseInt(g.top, 10);
+      var left = baseL, top = baseT;
       var wpx = parseInt(g.width, 10), hpx = parseInt(g.height, 10);
       for (var step = 0; step < 12; step++){
         var clash = false;
@@ -15263,7 +15280,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         });
         if (!clash) break;
         left += 36; top += 36;
-        if (left + wpx > innerWidth - 16 || top + hpx > (window.__dockBottom ? window.__dockBottom() : innerHeight - 16)){ left = 16; top = 16; break; }
+        if (left + wpx > innerWidth - 16 || top + hpx > (window.__dockBottom ? window.__dockBottom() : innerHeight - 16)){ left = baseL; top = baseT; break; }
       }
       g.left = left + 'px'; g.top = top + 'px';
       el.style.transform = 'none';
@@ -16970,6 +16987,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var dx = e.clientX - r.left, dy = e.clientY - r.top;
           e.preventDefault();
           e.stopPropagation();
+          /* the dragging class kills the geometry
+             transitions for the whole drag: without it
+             every move eases over .6s and the window
+             trails behind the pointer instead of
+             following it (her word 2026-12-21) */
+          win.classList.add('dragging');
           try { td.setPointerCapture(e.pointerId); } catch (err) {}
           var ifr = win.querySelector('iframe');
           var ifrPe = ifr ? ifr.style.pointerEvents : '';
@@ -16979,6 +17002,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             td.removeEventListener('pointermove', mv);
             td.removeEventListener('pointerup', up);
             td.removeEventListener('pointercancel', up);
+            win.classList.remove('dragging');
             if (ifr) ifr.style.pointerEvents = ifrPe;
           }
           td.addEventListener('pointermove', mv);
@@ -18247,12 +18271,29 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          that opens appends on the right. always */
       var storedOrder = dockOrder();
       if (storedOrder && storedOrder.length){
-        wiOrderArr = wiOrderArr.slice().sort(function(a, b){
-          var ia = storedOrder.indexOf(a), ib = storedOrder.indexOf(b);
-          if (ia === -1) ia = 9999;
-          if (ib === -1) ib = 9999;
-          return ia - ib;
+        /* the saved order is a spine, not a sort: keys
+           it knows keep the places she left them in,
+           and a key it does not know slots in by the
+           row's natural order, before the first saved
+           key that naturally follows it, else at the
+           right end. the old sort sent every unknown
+           key to the end at 9999, so a window whose
+           key was saved once jumped left of a pin
+           made later. new window icons always land
+           on the right (her word 2026-12-21) */
+        var spine = storedOrder.filter(function(k){ return wanted[k]; });
+        var wantIdx = {};
+        want.forEach(function(e, i){ wantIdx[e.key] = i; });
+        var fresh = wiOrderArr.filter(function(k){ return spine.indexOf(k) === -1; });
+        fresh.sort(function(a, b){ return (wantIdx[a] || 0) - (wantIdx[b] || 0); });
+        fresh.forEach(function(k){
+          var at = spine.length;
+          for (var i = 0; i < spine.length; i++){
+            if ((wantIdx[spine[i]] || 0) > (wantIdx[k] || 0)){ at = i; break; }
+          }
+          spine.splice(at, 0, k);
         });
+        wiOrderArr = spine;
       }
       /* only the relative order of the live icons matters,
          and a fading icon keeps its slot while it collapses
