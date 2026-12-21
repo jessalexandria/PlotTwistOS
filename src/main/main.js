@@ -322,6 +322,22 @@ function allowAppsInExplorer() {
         });
         callback({ responseHeaders: headers });
     });
+    /* the meta sites also gate on the browser name:
+       whatsapp web turns any user agent containing
+       Electron away with an unsupported browser page,
+       headers stripped or not. for meta hosts only,
+       present as plain chrome, client hints included */
+    electron.session.defaultSession.webRequest.onBeforeSendHeaders(function (details, callback) {
+        var host = '';
+        try { host = new URL(details.url).hostname; } catch (e) {}
+        if (!/(^|\.)(facebook\.com|instagram\.com|whatsapp\.com)$/.test(host)) { callback({}); return; }
+        var h = Object.assign({}, details.requestHeaders);
+        h['User-Agent'] = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+        h['sec-ch-ua'] = '"Google Chrome";v="131", "Chromium";v="131", "Not_A Brand";v="24"';
+        h['sec-ch-ua-mobile'] = '?0';
+        h['sec-ch-ua-platform'] = '"macOS"';
+        callback({ requestHeaders: h });
+    });
 }
 
 /* a link that asks for a new window opens inside the
