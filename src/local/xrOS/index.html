@@ -7889,7 +7889,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1331</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1332</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -10244,7 +10244,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       pop.style.left = left + 'px';
       if (!keepOwnBottom){
         var refTop = window.__restTop(bottomRef || trigger);
-        pop.style.bottom = (window.__restBottom(fr) - refTop + 10) + 'px';
+        pop.style.bottom = (window.__restBottom(fr) - refTop + 16) + 'px';
       }
     }
     /* the hide is checked against the pointer's real position, not
@@ -14195,7 +14195,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        read off the clock's live rect, and the clock now sits
        7px lower for the dock centring, which must not drag
        the floor down with it */
-    return Math.round(innerHeight - 68);
+    return Math.round(innerHeight - 74);
   };
   window.__boundWindow = function(win, left, top, r, layout){
     r = r || win.getBoundingClientRect();
@@ -18819,7 +18819,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var w = pinPop.offsetWidth || Math.min(430, innerWidth * .94);
       var cx = r.left + r.width / 2;
       pinPop.style.left = Math.max(16, Math.min(cx - w / 2, innerWidth - w - 16)) + 'px';
-      pinPop.style.bottom = '68px';
+      pinPop.style.bottom = '74px';
       pinPopHideCancel();
       pinPop.classList.add('show');
       postOpenApps();
@@ -19100,7 +19100,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var mw0 = wiCtx.offsetWidth;
           wiCtx.style.left = Math.max(8, Math.min(r0.left + r0.width / 2 - mw0 / 2, innerWidth - mw0 - 8)) + 'px';
           wiCtx.style.top = 'auto';
-          wiCtx.style.bottom = wiPopBottom();
+          wiCtx.style.bottom = (parseInt(wiPopBottom(), 10) + 6) + 'px';
           return;
         }
         wiCtxHide();
@@ -19183,7 +19183,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       /* the right click popup always sits at the same
          bottom as the other dock popup widgets */
       wiCtx.style.top = 'auto';
-      wiCtx.style.bottom = wiPopBottom();
+      wiCtx.style.bottom = (parseInt(wiPopBottom(), 10) + 6) + 'px';
     }, true);
     if (wiCtx){
       var wiCtxBtn = document.getElementById('wiCtxWinBtn') || wiCtx.querySelector('button');
