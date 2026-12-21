@@ -3163,7 +3163,7 @@ body.os-shell #footerTrigger{ position:fixed; bottom:0; left:0; width:100%; heig
 body.os-shell #footerTriggerLine{ width:64px; height:3px; left:50%; margin-left:-32px; bottom:3.25vh; background:rgba(255,255,255,.9) !important; }
 html body.os-shell.ps-avatars #shellBar{ transform:translateY(100%) !important; }
 /* windows style date and time on the far right of the dock */
-.sh-datetime{ display:flex; flex-direction:column; align-items:flex-end; justify-content:center; line-height:1.25; flex:none; padding:0 6px; margin-right:20px; margin-left:2px; }
+.sh-datetime{ display:flex; flex-direction:column; align-items:flex-end; justify-content:center; line-height:1.25; flex:none; padding:0 6px; margin-right:10px; margin-left:2px; }
 .sh-datetime #shTime{ font-size:15px; font-weight:600; color:#fff; }
 .sh-datetime #shDate{ font-size:12px; color:rgba(255,255,255,.75); }
 #shVolPop, #shDatePop, #shSessPop{ position:absolute; z-index:2147483647; display:block; visibility:hidden; opacity:0; pointer-events:none; transition:opacity .38s ease, visibility 0s linear .38s; background:rgba(20,20,30,.6); border:1px solid rgba(255,255,255,.13); border-radius:16px; backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:inset 0 1px 0 rgba(255,255,255,.12); color:#fff; padding:14px 16px; }
@@ -3335,10 +3335,10 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 #romsWindow .roms-head, .roms-clone .roms-head{ display:flex; align-items:center; position:relative; z-index:1; padding:10px 14px 8px 12px; }
 #romsWindow .sh-nav-btn, .roms-clone .sh-nav-btn{ width:36px; height:24px; margin-left:0; display:grid; place-items:center; background:none; border:0; color:#fff; cursor:pointer; padding:0; }
 #romsWindow .sh-nav-btn svg, .roms-clone .sh-nav-btn svg{ width:24px; height:24px; }
-#shWinIcons{ position:absolute; left:429px; bottom:18px; z-index:2147483002; display:flex; align-items:center; gap:8px; transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
+#shWinIcons{ position:absolute; left:433px; bottom:18px; z-index:2147483002; display:flex; align-items:center; gap:8px; transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
 /* the plus sits right of the search bar and slides right as
    window icons join the dock, always ending up on their right */
-#shPlusBtn{ position:absolute; left:412px; bottom:22px; z-index:2147483002; width:32px; height:32px; border-radius:0; border:0; background:none; color:#fff; font-size:19px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
+#shPlusBtn{ position:absolute; left:416px; bottom:24px; z-index:2147483002; width:28px; height:28px; border-radius:0; border:0; background:none; color:#fff; font-size:17px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
 .sh-win-ic{ width:40px; min-width:0; height:40px; border-radius:10px; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, transform .45s ease, visibility .3s, background .25s ease, box-shadow .25s ease; }
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.7); }
@@ -7889,7 +7889,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1333</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1334</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -10244,7 +10244,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       pop.style.left = left + 'px';
       if (!keepOwnBottom){
         var refTop = window.__restTop(bottomRef || trigger);
-        pop.style.bottom = (window.__restBottom(fr) - refTop + 16) + 'px';
+        pop.style.bottom = (window.__restBottom(fr) - refTop + 10) + 'px';
       }
     }
     /* the hide is checked against the pointer's real position, not
@@ -14195,7 +14195,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        read off the clock's live rect, and the clock now sits
        7px lower for the dock centring, which must not drag
        the floor down with it */
-    return Math.round(innerHeight - 74);
+    return Math.round(innerHeight - 68);
   };
   window.__boundWindow = function(win, left, top, r, layout){
     r = r || win.getBoundingClientRect();
@@ -18690,7 +18690,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* the plus keeps the same 8px gap on its left
            that the dock icons keep between each other */
         pb.style.right = 'auto';
-        var pbLeft = (liveBtns.length ? (438 + Math.round(wiRowWidth() * .96)) : 412) + wiHoverExtra;
+        var pbLeft = (liveBtns.length ? (442 + Math.round(wiRowWidth() * .96)) : 416) + wiHoverExtra;
         if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
@@ -18819,7 +18819,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var w = pinPop.offsetWidth || Math.min(430, innerWidth * .94);
       var cx = r.left + r.width / 2;
       pinPop.style.left = Math.max(16, Math.min(cx - w / 2, innerWidth - w - 16)) + 'px';
-      pinPop.style.bottom = '74px';
+      pinPop.style.bottom = '68px';
       pinPopHideCancel();
       pinPop.classList.add('show');
       postOpenApps();
@@ -19100,7 +19100,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var mw0 = wiCtx.offsetWidth;
           wiCtx.style.left = Math.max(8, Math.min(r0.left + r0.width / 2 - mw0 / 2, innerWidth - mw0 - 8)) + 'px';
           wiCtx.style.top = 'auto';
-          wiCtx.style.bottom = (parseInt(wiPopBottom(), 10) + 6) + 'px';
+          wiCtx.style.bottom = wiPopBottom();
           return;
         }
         wiCtxHide();
@@ -19183,7 +19183,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       /* the right click popup always sits at the same
          bottom as the other dock popup widgets */
       wiCtx.style.top = 'auto';
-      wiCtx.style.bottom = (parseInt(wiPopBottom(), 10) + 6) + 'px';
+      wiCtx.style.bottom = wiPopBottom();
     }, true);
     if (wiCtx){
       var wiCtxBtn = document.getElementById('wiCtxWinBtn') || wiCtx.querySelector('button');
