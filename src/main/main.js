@@ -324,8 +324,33 @@ function allowAppsInExplorer() {
     });
 }
 
+/* a link that asks for a new window opens inside the
+   shell's active window instead (her word 2026-12-21):
+   the popup is denied and the url is handed to the
+   shell document, which opens it in the front window.
+   contents with no shell in them keep the old
+   behaviour, a plain window of their own */
+function routePopupsInside() {
+    electron.app.on('web-contents-created', function (event, contents) {
+        contents.setWindowOpenHandler(function (details) {
+            var u = details.url;
+            if (!u || !/^https?:\/\//i.test(u)) return { action: 'deny' };
+            contents.executeJavaScript('window.__openExplorerTab ? (window.__openExplorerTab(' + JSON.stringify(u) + ', "", ""), true) : false')
+                .then(function (handled) {
+                    if (!handled) {
+                        var w = new BrowserWindow({ width: 1200, height: 800 });
+                        w.loadURL(u);
+                    }
+                })
+                .catch(function () {});
+            return { action: 'deny' };
+        });
+    });
+}
+
 app.on('ready', function () {
     allowAppsInExplorer()
+    routePopupsInside()
     registerLocalSite()
     buildAppMenu()
     createWindow()

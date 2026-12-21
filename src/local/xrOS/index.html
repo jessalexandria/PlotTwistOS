@@ -3362,9 +3362,11 @@ body.rz-on{ user-select:none !important; -webkit-user-select:none !important; }
 .aw-rz-s{ left:32px; right:32px; bottom:0; width:auto; height:10px; }
 .aw-rz-e{ top:32px; bottom:32px; right:0; width:10px; height:auto; }
 .aw-rz-w{ top:32px; bottom:32px; left:0; width:10px; height:auto; }
-.appwin.full .aw-rz, #romsWindow.full .aw-rz, .roms-clone.full .aw-rz{ display:none; }
+.appwin.full .aw-rz, #romsWindow.full .aw-rz, .roms-clone.full .aw-rz,
+.appwin.max .aw-rz, #romsWindow.max .aw-rz, .roms-clone.max .aw-rz{ display:none; }
 .aw-topdrag{ position:absolute; left:40px; right:120px; top:0; height:12px; z-index:5; cursor:grab; }
-.appwin.full .aw-topdrag, #romsWindow.full .aw-topdrag, .roms-clone.full .aw-topdrag{ display:none; }
+.appwin.full .aw-topdrag, #romsWindow.full .aw-topdrag, .roms-clone.full .aw-topdrag,
+.appwin.max .aw-topdrag, #romsWindow.max .aw-topdrag, .roms-clone.max .aw-topdrag{ display:none; }
 body.os-shell.ps-minimized .sh-nav{ opacity:1; visibility:visible; }
 body.ps-avatars:not(.profile-done) .sh-nav{ display:none !important; }
 .sh-nav-btn{ width:38px; height:38px; flex:none; cursor:pointer; display:grid; place-items:center; padding:0; color:#fff; background:none; border:0; }
@@ -3859,7 +3861,7 @@ body.xros-full-open #romsWindow::before, body.xros-full-open .roms-clone::before
    sits on the desktop, just hidden behind it; it comes back as it
    was when xrOS minimizes */
 #romsWindow.minimized, .roms-clone.minimized{ display:none; }
-#romsWindow.win-closing, .roms-clone.win-closing{ opacity:0 !important; pointer-events:none !important; transition:opacity .45s ease !important; }
+#romsWindow.win-closing, .roms-clone.win-closing{ opacity:0 !important; pointer-events:none !important; transition:opacity .26s ease-out !important; }
 /* maximised exactly like an app window: the 16px black
    margin all round, the mini geometry left inline under
    it so shrinking back lands on the same spot */
@@ -4180,9 +4182,11 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
    (arrows pointing in) */
 .aw-minibar .aw-bar-max .ic-in{ display:none; }
 #romsWindow.full .aw-bar-max .ic-in, .roms-clone.full .aw-bar-max .ic-in,
-.appwin.full .aw-bar-max .ic-in{ display:block; }
+.appwin.full .aw-bar-max .ic-in, #romsWindow.max .aw-bar-max .ic-in,
+.roms-clone.max .aw-bar-max .ic-in, .appwin.max .aw-bar-max .ic-in{ display:block; }
 #romsWindow.full .aw-bar-max .ic-out, .roms-clone.full .aw-bar-max .ic-out,
-.appwin.full .aw-bar-max .ic-out{ display:none; }
+.appwin.full .aw-bar-max .ic-out, #romsWindow.max .aw-bar-max .ic-out,
+.roms-clone.max .aw-bar-max .ic-out, .appwin.max .aw-bar-max .ic-out{ display:none; }
 /* the bar's left side is the window's tabs: compact
    icons in the mini, and in full they open out into
    real tabs, title beside the favicon, a speaker
@@ -7867,7 +7871,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1303</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1304</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -9302,7 +9306,7 @@ window.showAvatarDetail = function(item){
     'ab-instagram': 'https://www.instagram.com',
     'ab-facebook': 'https://www.facebook.com',
     'ab-messenger': 'https://www.messenger.com',
-    'ab-whatsapp': 'https://www.whatsapp.com',
+    'ab-whatsapp': 'https://web.whatsapp.com',
     'ab-x': 'https://x.com',
     'ab-snapchat': 'https://www.snapchat.com',
     'ab-spotify': 'https://open.spotify.com',
@@ -9345,17 +9349,17 @@ window.showAvatarDetail = function(item){
       var url = appUrls[btn.id];
       if (url) {
         // Local apps open inside the app viewer with a back button.
-        // External apps open in a new tab.
+        // External apps open inside the active window,
+        // never a new tab (her word 2026-12-21): the old
+        // synthetic target _blank click was eaten by
+        // popup blockers and by the app alike, which is
+        // why the meta apps looked like they never load
         if (url.indexOf('http') !== 0) {
           openAppViewer(url);
-        } else {
-          var a = document.createElement('a');
-          a.href = url;
-          a.target = '_blank';
-          a.rel = 'noopener';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
+        } else if (window.__openExplorerTab) {
+          var nm = btn.getAttribute('data-name') || btn.title || btn.textContent.trim() || url;
+          var ic = btn.querySelector('img') ? btn.querySelector('img').getAttribute('src') : '';
+          window.__openExplorerTab(url, nm, ic || '');
         }
       }
     }
@@ -13845,12 +13849,29 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var w = window.shCurWin();
     return w ? (w.d || '') : '';
   };
+  /* the bar shows the site's true address, cleaned
+     the way she asked (2026-12-21): the app's own
+     plot-twist scheme becomes the real totl.us
+     address, and the scheme and www come off the
+     front of web urls. display only: the raw
+     address is what change detection and the enter
+     handler keep working with */
+  window.__prettyAddr = function(t){
+    if (!t) return t;
+    var s = String(t);
+    s = s.replace(/^plot-twist:\/\/totl\//i, 'totl.us/');
+    s = s.replace(/^plot-twist:\/\/totl$/i, 'totl.us');
+    s = s.replace(/^https?:\/\//i, '');
+    s = s.replace(/^www\./i, '');
+    return s;
+  };
   window.shShowTitle = function(){
     var inp = document.getElementById('shSearch');
     if (!inp) return;
     if (document.activeElement === inp) return; /* never clobber typing */
     var w = window.shCurWin();
     var t = w ? (w.a || '') : '';
+    var shown = window.__prettyAddr(t);
     if (inp.__shownT === t) return;
     inp.__shownT = t;
     /* the text fades out, swaps, and fades back in,
@@ -13859,7 +13880,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     inp.style.opacity = '0';
     inp.__fadeT = setTimeout(function(){
       inp.__fadeT = null;
-      inp.value = t;
+      inp.value = shown;
       inp.placeholder = t ? '' : 'Search…';
       inp.classList.toggle('sh-addr', !!t);
       inp.style.opacity = '';
@@ -13999,7 +14020,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var v = shSearch.value.trim();
       var a = window.shCurrentAddress ? window.shCurrentAddress() : '';
       var d = window.shCurrentDisplay ? window.shCurrentDisplay() : '';
-      if (v && (v === a || v === d)) { shSearch.blur(); return; }
+      var pa = window.__prettyAddr ? window.__prettyAddr(a) : a;
+      if (v && (v === a || v === d || v === pa)) { shSearch.blur(); return; }
       /* a url goes to a tab, in the open window or a new
          one. words stay a search */
       var url = /^https?:\/\//i.test(v) ? v
@@ -14018,7 +14040,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var d = window.shCurrentDisplay ? window.shCurrentDisplay() : '';
     if (d) { shSearch.value = d; shSearch.placeholder = ''; try { shSearch.select(); } catch(e){} return; }
     var a = window.shCurrentAddress ? window.shCurrentAddress() : '';
-    if (a) { shSearch.value = a; shSearch.placeholder = ''; try { shSearch.select(); } catch(e){} }
+    if (a) { shSearch.value = window.__prettyAddr ? window.__prettyAddr(a) : a; shSearch.placeholder = ''; try { shSearch.select(); } catch(e){} }
     else { shSearch.value = ''; shSearch.placeholder = 'Search...'; }
   });
   if (shSearch) shSearch.addEventListener('blur', function(){
@@ -14322,7 +14344,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         f.setAttribute('allow', dashAllow);
         f.setAttribute('allowfullscreen', '');
         tabFrames[id] = f;
-        f.addEventListener('load', function(){ wireDash(f); });
+        f.addEventListener('load', function(){ wireDash(f); wireLinks(f); });
         mainEl.insertBefore(f, listEl);
         return f;
       }
@@ -14330,6 +14352,48 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!f) return;
         f.__ptSrc = url;
         f.src = url;
+      }
+      /* hyperlinks navigate inside the window they
+         were clicked in (her word 2026-12-21): on
+         pages the shell can reach (its own sites), a
+         link that asks for a new tab or the top page
+         is rerouted into this window's frame instead,
+         and window.open lands here too. pages from
+         other origins keep the browser's own rules;
+         the app routes their popups back in at the
+         electron layer */
+      function wireLinks(f){
+        var d, w;
+        try { d = f.contentDocument; w = f.contentWindow; } catch (e) { return; }
+        if (!d || !w) return;
+        try {
+          if (!w.__ptOpenPatched){
+            w.__ptOpenPatched = true;
+            w.open = function(u){ if (u) f.src = u; return null; };
+          }
+        } catch (e) {}
+        /* the window's address follows the page: a
+           link click that navigated the frame on its
+           own tells the tab where it ended up, so the
+           search bar shows the page actually on
+           screen, not the one that was opened first */
+        var tid = f.dataset.tabId;
+        try {
+          var real = w.location.href;
+          if (real && real !== 'about:blank' && tid !== undefined && tid !== null && tid !== '') updateTab(tid, { dash: real });
+        } catch (e) {}
+        if (window.shShowTitle) window.shShowTitle();
+        if (d.__ptLinks) return;
+        d.__ptLinks = true;
+        d.addEventListener('click', function(e){
+          var a = e.target && e.target.closest ? e.target.closest('a') : null;
+          if (!a || !a.href) return;
+          var tg = (a.getAttribute('target') || '').toLowerCase();
+          if (tg === '_blank' || tg === '_top' || tg === '_parent'){
+            e.preventDefault();
+            f.src = a.href;
+          }
+        }, true);
       }
       function sameUrl(a, b){
         if (!a || !b) return a === b;
@@ -15054,7 +15118,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         document.body.classList.add('dock-up');
         if (window.__refreshWinIcons) window.__refreshWinIcons();
         popAllTitles();
-        setTimeout(function(){ closeRomsNow(); }, 460);
+        setTimeout(function(){ closeRomsNow(); }, 280);
       }
       function closeRomsNow(){
         win.__closing = false;
@@ -15065,9 +15129,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         delete win.__joinMin;
         delete win.__joinFront;
         miniGeo = null;
+        maxGeo = null;
         win.classList.remove('open');
         win.classList.remove('minimized');
         win.classList.remove('full');
+        win.classList.remove('max');
         win.style.left = ''; win.style.top = ''; win.style.transform = '';
         win.style.width = ''; win.style.height = '';
         popAllTitles();
@@ -15107,6 +15173,55 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          full class, and either close closes it entirely.
          it stays out of the one app window pool, so
          opening an explorer never puts an app away */
+      var maxGeo = null;
+      var MOD_MIN_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>';
+      var MOD_MAX_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>';
+      function syncModBtn(){
+        var big = win.classList.contains('full') || win.classList.contains('max');
+        win.querySelectorAll('.aw-module .aw-min, .aw-mini-min').forEach(function(modBtn){
+          modBtn.title = big ? 'minimize' : 'maximize';
+          modBtn.innerHTML = big ? MOD_MIN_SVG : MOD_MAX_SVG;
+        });
+        var bm = win.querySelector('.aw-bar-max');
+        if (bm) bm.title = big ? 'minimize' : 'maximize';
+      }
+      /* the big format is not full screen (her word
+         2026-12-21, after two rounds of the button
+         entering full screen instead): 16px at the
+         top, left and right, the bottom on the top of
+         the dock where the popup widgets end, the
+         dock stays up and there is no black band. the
+         module button and the bar button toggle this;
+         full screen stays on the right click menu */
+      function setMax(on){
+        if (on && !win.classList.contains('max') && !win.classList.contains('full')){
+          var r = win.getBoundingClientRect();
+          win.style.width = win.offsetWidth + 'px';
+          win.style.height = win.offsetHeight + 'px';
+          win.style.transform = 'none';
+          window.__boundWindow(win, r.left, r.top, r);
+          maxGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
+          win.style.left = '16px';
+          win.style.top = '16px';
+          win.style.width = (innerWidth - 32) + 'px';
+          win.style.height = Math.max(200, Math.round((window.__dockBottom ? window.__dockBottom() : innerHeight - 68) - 16)) + 'px';
+        }
+        if (!on && win.classList.contains('max')){
+          if (!maxGeo) maxGeo = defaultWindowGeo();
+          win.style.left = maxGeo.left; win.style.top = maxGeo.top;
+          win.style.width = maxGeo.width; win.style.height = maxGeo.height;
+        }
+        win.classList.toggle('max', !!on);
+        syncModBtn();
+        if (window.__syncShellWinState) window.__syncShellWinState();
+        if (window.__walletSceneScale) window.__walletSceneScale();
+        scheduleGlass();
+      }
+      win.__setExplorerMax = function(on){ setMax(on); };
+      win.__toggleMaxBtn = function(){
+        if (win.classList.contains('full')) setFull(false);
+        else setMax(!win.classList.contains('max'));
+      };
       function setFull(on){
         var flipFrom = (!on && win.classList.contains('full') && !document.body.classList.contains('xros-fluid')) ? win.getBoundingClientRect() : null;
         if (flipFrom) win.style.transition = 'none';
@@ -15132,16 +15247,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           win.style.width = miniGeo.width; win.style.height = miniGeo.height;
         }
         win.classList.toggle('full', !!on);
-        /* the module button follows the window: it
-           begins as maximize on a small window and
-           flips to minimize once the window is full
-           size (her word 2026-12-21) */
-        win.querySelectorAll('.aw-module .aw-min, .aw-mini-min').forEach(function(modBtn){
-          modBtn.title = on ? 'minimize' : 'maximize';
-          modBtn.innerHTML = on
-            ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>'
-            : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>';
-        });
+        syncModBtn();
         if (flipFrom){
           /* shrink as one picture on the compositor, never
              a layout resize reflowing the page inside on
@@ -15167,7 +15273,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var modClose = win.querySelector('.aw-module .aw-close');
       if (modClose) modClose.addEventListener('click', closeRoms);
       var modMin = win.querySelector('.aw-module .aw-min');
-      if (modMin) modMin.addEventListener('click', function(){ setFull(!win.classList.contains('full')); });
+      if (modMin) modMin.addEventListener('click', function(){ win.__toggleMaxBtn(); });
       var inviteBtn = win.querySelector('.roms-invite');
       if (inviteBtn){
         inviteBtn.addEventListener('click', function(){ if (window.__joinInvite) window.__joinInvite(win); });
@@ -15193,16 +15299,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         barInvite.addEventListener('click', function(){ if (window.__joinInvite) window.__joinInvite(win); });
       }
       var barMax = win.querySelector('.aw-bar-max');
-      if (barMax) barMax.addEventListener('click', function(){
-        var on = !win.classList.contains('full');
-        barMax.title = on ? 'minimize' : 'maximize';
-        setFull(on);
-      });
+      if (barMax) barMax.addEventListener('click', function(){ win.__toggleMaxBtn(); });
       var barClose = win.querySelector('.aw-bar-close');
       if (barClose) barClose.addEventListener('click', closeRoms);
       var minibar = win.querySelector('.aw-minibar');
       if (minibar) minibar.addEventListener('pointerdown', function(e){
-        if (e.button !== 0 || win.classList.contains('full')) return;
+        if (e.button !== 0 || win.classList.contains('full') || win.classList.contains('max')) return;
         if (e.target.closest && e.target.closest('button')) return;
         var r = win.getBoundingClientRect();
         var dx = e.clientX - r.left, dy = e.clientY - r.top;
@@ -15273,14 +15375,24 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var baseL = parseInt(g.left, 10), baseT = parseInt(g.top, 10);
       var left = baseL, top = baseT;
       var wpx = parseInt(g.width, 10), hpx = parseInt(g.height, 10);
-      for (var step = 0; step < 12; step++){
+      var wrapN = 0;
+      for (var step = 0; step < 24; step++){
         var clash = false;
         document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open').forEach(function(o){
           if (o !== el && Math.abs(o.offsetLeft - left) < 10 && Math.abs(o.offsetTop - top) < 10) clash = true;
         });
         if (!clash) break;
         left += 24; top += 24;
-        if (left + wpx > innerWidth - 16 || top + hpx > (window.__dockBottom ? window.__dockBottom() : innerHeight - 16)){ left = baseL; top = baseT; break; }
+        if (left + wpx > innerWidth - 16 || top + hpx > (window.__dockBottom ? window.__dockBottom() : innerHeight - 16)){
+          /* the column ran out at the dock: start over
+             at the top, one step further right than
+             the last column started (her word
+             2026-12-21) */
+          wrapN++;
+          left = baseL + wrapN * 48;
+          top = baseT;
+          if (left + wpx > innerWidth - 16){ left = baseL; top = baseT; break; }
+        }
       }
       g.left = left + 'px'; g.top = top + 'px';
       el.style.transform = 'none';
@@ -16633,15 +16745,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        back at the exact size and place it had */
     window.__winShrinkToggle = function(win, btn){
       if (!win) return;
-      /* the module button is a size toggle, never a
-         shrink: it begins as maximize on a small
-         window, maximize grows the window to the full
-         size big version and the button becomes
-         minimize, minimize returns the window to its
-         small geometry (her word 2026-12-21). the old
-         body shrank the window to two thirds and only
-         then offered maximize, exactly backwards */
-      if (win.__setExplorerFull){ win.__setExplorerFull(!win.classList.contains('full')); }
+      /* the module button toggles the big format,
+         never full screen and never a shrink (her
+         word 2026-12-21): a small window carries the
+         maximize icon, maximize grows it to 16px at
+         the top, left and right with its bottom on
+         the top of the dock, and the button becomes
+         minimize; minimize returns it to its exact
+         small geometry. explorer windows run their
+         own toggle; app and game windows take the
+         same geometry inline here */
+      if (win.__toggleMaxBtn){ win.__toggleMaxBtn(); }
       else if (win.classList.contains('full')){
         win.classList.remove('full');
         if (win.__preFullGeo){
@@ -16650,9 +16764,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           win.__preFullGeo = null;
         }
         if (btn){ btn.innerHTML = EXPAND_SVG; btn.title = 'maximize'; }
+      }
+      else if (win.classList.contains('max')){
+        win.classList.remove('max');
+        if (win.__preMaxGeo){
+          win.style.left = win.__preMaxGeo.left; win.style.top = win.__preMaxGeo.top;
+          win.style.width = win.__preMaxGeo.width; win.style.height = win.__preMaxGeo.height;
+          win.__preMaxGeo = null;
+        }
+        if (btn){ btn.innerHTML = EXPAND_SVG; btn.title = 'maximize'; }
       } else {
-        win.__preFullGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
-        win.classList.add('full');
+        win.__preMaxGeo = { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height };
+        win.classList.add('max');
+        win.style.left = '16px';
+        win.style.top = '16px';
+        win.style.width = (innerWidth - 32) + 'px';
+        win.style.height = Math.max(200, Math.round((window.__dockBottom ? window.__dockBottom() : innerHeight - 68) - 16)) + 'px';
         if (btn){ btn.innerHTML = SHRINK_SVG; btn.title = 'minimize'; }
       }
       if (window.__syncShellWinState) window.__syncShellWinState();
@@ -16900,7 +17027,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (!win || win.__cornerResize || win.classList.contains('musicwin')) return;
       win.__cornerResize = true;
       function startResize(corner, e, handle){
-        if (win.classList.contains('full') || win.classList.contains('dock-min') || win.classList.contains('minimized') || win.classList.contains('musicwin')) return;
+        if (win.classList.contains('full') || win.classList.contains('max') || win.classList.contains('dock-min') || win.classList.contains('minimized') || win.classList.contains('musicwin')) return;
         var r = win.getBoundingClientRect();
         if (!r.width || !r.height) return;
         e.stopPropagation();
@@ -17107,7 +17234,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             addEventListener('pointerup', up);
           });
         }
-        function killWin(){ if (win.__closing) return; win.__closing = true; win.querySelectorAll('iframe, webview').forEach(function(f){ f.removeAttribute('src'); }); win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); refreshWinIcons(); stackPop(); }, 460); }
+        function killWin(){ if (win.__closing) return; win.__closing = true; win.querySelectorAll('iframe, webview').forEach(function(f){ f.removeAttribute('src'); }); win.style.transition = 'opacity .26s ease-out'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(def.t); setTimeout(function(){ win.remove(); syncShellWinState(); refreshWinIcons(); stackPop(); }, 280); }
         win.__kill = killWin;
         win.querySelector('.aw-close').addEventListener('click', killWin);
         win.querySelector('.aw-x').addEventListener('click', killWin);
@@ -17263,7 +17390,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var barClose = win.querySelector('.aw-bar-close');
         if (barClose) barClose.addEventListener('click', killWin);
         win.addEventListener('pointerdown', function(e){
-          if (e.target.closest('button') || win.classList.contains('full')) return;
+          if (e.target.closest('button') || win.classList.contains('full') || win.classList.contains('max')) return;
           if (!e.target.closest || !e.target.closest('.aw-minibar')) return;
           var r = win.getBoundingClientRect();
           var dx = e.clientX - r.left, dy = e.clientY - r.top;
@@ -18122,13 +18249,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             if (e.button !== 0) return;
             var sx = e.clientX, pid = e.pointerId, dragging = false;
             var sibs = null, homeIdx = 0, pitch = 56, targetIdx = 0, dxCur = 0;
-            function slotIndex(x){
-              var idx = homeIdx;
-              var half = pitch / 2;
-              var d = x - sx;
-              if (d > 0) idx = homeIdx + Math.floor((d + half) / pitch);
-              else if (d < 0) idx = homeIdx - Math.floor((-d + half) / pitch);
-              return Math.max(0, Math.min(sibs.length, idx));
+            /* the target slot has hysteresis: it only
+               changes once the pointer is a clear 6px
+               past the midpoint between slots. the old
+               maths flipped the slot on any boundary
+               crossing, so a real mouse jittering at
+               the midpoint slid the neighbours a full
+               pitch back and forth, the spazz she sees
+               dragging past a pin */
+            function slotIndex(){
+              var off = targetIdx - homeIdx;
+              while (homeIdx + off < sibs.length && dxCur > (off + 0.5) * pitch + 6) off++;
+              while (homeIdx + off > 0 && dxCur < (off - 0.5) * pitch - 6) off--;
+              return homeIdx + off;
             }
             function paint(){
               sibs.forEach(function(o, i){
@@ -18162,7 +18295,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
               if (dragging){
                 dxCur = ev.clientX - sx;
                 b.style.transform = 'translateX(' + dxCur + 'px)';
-                var ti = slotIndex(ev.clientX);
+                var ti = slotIndex();
                 if (ti !== targetIdx){ targetIdx = ti; paint(); }
               }
             }
@@ -18941,14 +19074,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (window.__psPostScene) window.__psPostScene({ totlScenePause: 1 });
         win.dataset.title = title || 'Game';
         win.dataset.url = url;
-        function killWin(){ if (win.__closing) return; win.__closing = true; win.querySelectorAll('iframe, webview').forEach(function(f){ f.removeAttribute('src'); }); win.style.transition = 'opacity .45s ease'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(win.dataset.title); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); if (!document.querySelector('.appwin.gamewin') && window.__psPostScene) window.__psPostScene({ totlScenePause: 0 }); }, 460); }
+        function killWin(){ if (win.__closing) return; win.__closing = true; win.querySelectorAll('iframe, webview').forEach(function(f){ f.removeAttribute('src'); }); win.style.transition = 'opacity .26s ease-out'; win.style.opacity = '0'; document.body.classList.add('dock-up'); if (window.__refreshWinIcons) window.__refreshWinIcons(); win.style.pointerEvents = 'none'; if (window.shPopTitle) window.shPopTitle(win.dataset.title); setTimeout(function(){ win.remove(); syncShellWinState(); stackPop(); if (!document.querySelector('.appwin.gamewin') && window.__psPostScene) window.__psPostScene({ totlScenePause: 0 }); }, 280); }
         win.__kill = killWin;
         win.querySelector('.gw-back').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-close').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-x').addEventListener('click', function(){ gameQuitAsk(win); });
         win.querySelector('.aw-min').addEventListener('click', function(){ if (window.__winShrinkToggle) window.__winShrinkToggle(win, win.querySelector('.aw-min')); });
         win.addEventListener('pointerdown', function(e){
-          if (e.target.closest('button') || win.classList.contains('full')) return;
+          if (e.target.closest('button') || win.classList.contains('full') || win.classList.contains('max')) return;
           var r = win.getBoundingClientRect();
           var dx = e.clientX - r.left, dy = e.clientY - r.top;
           /* drag from the first pixel with transitions
