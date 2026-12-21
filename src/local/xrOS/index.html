@@ -4270,7 +4270,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
 #romsWindow:not(.full), .roms-clone:not(.full){ cursor:default; }
 .appwin:not(.full){ cursor:default; }
 /* mini windows resize from their corners only */
-.aw-rz-n, .aw-rz-s, .aw-rz-e, .aw-rz-w{ display:none !important; }
+.aw-rz-n{ display:none !important; }
 /* hovering a stacked tab icon names the tab: favicon and
    full name in a small liquid glass popup over the dock */
 #wiTabTip{ position:fixed; z-index:2147483647; display:flex; align-items:center; gap:8px;
@@ -7867,7 +7867,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1302</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1303</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -16931,7 +16931,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             var nl = L, nt = T, nr = R, nb = B;
             if (corner === 'e') nr = Math.max(L + 240, Math.min(innerWidth - 16, ev.clientX));
             else if (corner === 'w') nl = Math.max(16, Math.min(R - 240, ev.clientX));
-            else if (corner === 's') nb = Math.max(T + 150, Math.min(innerHeight - 16, ev.clientY));
+            else if (corner === 's') nb = Math.max(T + 150, Math.min(window.__dockBottom ? window.__dockBottom() : innerHeight - 16, ev.clientY));
             else nt = Math.max(16, Math.min(B - 150, ev.clientY));
             win.style.width = ((nr - nl) / winScale) + 'px';
             win.style.height = ((nb - nt) / winScale) + 'px';
@@ -16969,9 +16969,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         addEventListener('pointerup', up);
         addEventListener('pointercancel', up);
       }
-      /* corners only: a mini window resizes from its
-         corners, never from its edges */
+      /* corners size freely on both axes. the left,
+         right and bottom edges resize too, each on
+         its own axis only: left and right change the
+         width, bottom changes the height (her word
+         2026-12-21). the top edge is the drag strip,
+         never a resize handle */
       [['nw', 'nwse-resize'], ['ne', 'nesw-resize'], ['sw', 'nesw-resize'], ['se', 'nwse-resize']].forEach(function(cfg){
+        var h = document.createElement('div');
+        h.className = 'aw-rz aw-rz-' + cfg[0];
+        h.style.cursor = cfg[1];
+        h.addEventListener('pointerdown', function(e){ if (e.button === 0) startResize(cfg[0], e, h); });
+        win.appendChild(h);
+      });
+      [['e', 'ew-resize'], ['w', 'ew-resize'], ['s', 'ns-resize']].forEach(function(cfg){
         var h = document.createElement('div');
         h.className = 'aw-rz aw-rz-' + cfg[0];
         h.style.cursor = cfg[1];
@@ -18192,6 +18203,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
                 b.style.transform = '';
               }
               sibs.forEach(function(o){ o.style.transition = ''; o.style.transform = ''; });
+              /* the live order array takes the dropped
+                 order too, not just storage: the refresh
+                 below rebuilds the row from it, and when
+                 it still held the pre drag order the
+                 icons snapped back over the landing
+                 animation, the spazz on release */
+              wiOrderArr = keys.slice();
               saveDockOrder(keys);
               refreshWinIcons();
             }
