@@ -7871,7 +7871,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1304</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1305</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -15281,7 +15281,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (!win.querySelector('.aw-mini-module')){
         var mm = document.createElement('div');
         mm.className = 'aw-mini-module';
-        mm.innerHTML = '<button class="aw-mini-min" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button class="aw-mini-close" title="close">&#10005;</button>';
+        mm.innerHTML = '<button class="aw-mini-min" title="maximize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg></button><button class="aw-mini-close" title="close">&#10005;</button>';
         win.appendChild(mm);
       }
       var miniMin = win.querySelector('.aw-mini-min');
@@ -17950,6 +17950,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     };
     function refreshWinIcons(){
       if (!shWinIcons) return;
+      /* never rebuild the row mid icon drag: a rebuild
+         replaces the dragged button under the pointer
+         and the whole row snaps back to the saved
+         order while the drag is still live, the spazz
+         she kept seeing past the pin. the drop runs
+         its own refresh the moment the drag ends */
+      if (window.__wiDrag) return;
       window.__syncWinShadow();
       /* a closed front window leaves the front slot
          stale: hand it to the highest window still
@@ -18276,6 +18283,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
               if (!dragging && Math.abs(ev.clientX - sx) > 7){
                 dragging = true;
                 b.__dragging = true;
+                window.__wiDrag = true;
                 if (ev.preventDefault) ev.preventDefault();
                 try { b.setPointerCapture(pid); } catch (err){}
                 sibs = Array.prototype.filter.call(shWinIcons.children, function(x){
@@ -18304,7 +18312,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
               document.removeEventListener('pointermove', mv, true);
               document.removeEventListener('pointerup', up, true);
               document.removeEventListener('pointercancel', up, true);
-              if (!dragging) return;
+              if (!dragging){ window.__wiDrag = false; return; }
               b.__dragging = false;
               b.__suppressClick = true;
               setTimeout(function(){ b.__suppressClick = false; }, 80);
@@ -18344,6 +18352,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
                  animation, the spazz on release */
               wiOrderArr = keys.slice();
               saveDockOrder(keys);
+              window.__wiDrag = false;
               refreshWinIcons();
             }
             /* the move and up listeners live on the document,
