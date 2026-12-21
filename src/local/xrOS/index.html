@@ -3363,6 +3363,8 @@ body.rz-on{ user-select:none !important; -webkit-user-select:none !important; }
 .aw-rz-e{ top:32px; bottom:32px; right:0; width:10px; height:auto; }
 .aw-rz-w{ top:32px; bottom:32px; left:0; width:10px; height:auto; }
 .appwin.full .aw-rz, #romsWindow.full .aw-rz, .roms-clone.full .aw-rz{ display:none; }
+.aw-topdrag{ position:absolute; left:40px; right:120px; top:0; height:12px; z-index:5; cursor:grab; }
+.appwin.full .aw-topdrag, #romsWindow.full .aw-topdrag, .roms-clone.full .aw-topdrag{ display:none; }
 body.os-shell.ps-minimized .sh-nav{ opacity:1; visibility:visible; }
 body.ps-avatars:not(.profile-done) .sh-nav{ display:none !important; }
 .sh-nav-btn{ width:38px; height:38px; flex:none; cursor:pointer; display:grid; place-items:center; padding:0; color:#fff; background:none; border:0; }
@@ -3506,7 +3508,7 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini) .aw-module, body
    transition behind it */
 body.win-resizing .appwin{ transition:none !important; }
 .appwin{
-  border:1px solid #3d3d45; box-shadow:0 30px 80px rgba(0,0,0,calc(.55 * var(--wsk, 1))); display:none; flex-direction:column;
+  border:1px solid #2a2a30; box-shadow:0 30px 80px rgba(0,0,0,calc(.55 * var(--wsk, 1))); display:none; flex-direction:column;
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; }
 .appwin.open{ display:flex; }
 .appwin{ -webkit-user-select:none; user-select:none; }
@@ -3533,8 +3535,8 @@ body.wallet-open #romsWindow, body.wallet-open .roms-clone{ translate:calc(-1 * 
    16px band around it is pure black, no border or
    outline on the window itself (her word 2026-12-19) */
 body.os-shell.win-full{ background-color:#000 !important; background-image:none !important; }
-#fullBlackout{ display:none; position:fixed; inset:0; background:#000; pointer-events:none; }
-body.os-shell.win-full #fullBlackout{ display:block; }
+#fullBlackout{ position:fixed; inset:0; background:#000; pointer-events:none; opacity:0; visibility:hidden; transition:opacity .6s ease, visibility 0s .6s; }
+body.os-shell.win-full #fullBlackout{ opacity:1; visibility:visible; transition:opacity .6s ease; }
 /* window order is the user's: opening or closing xrOS never
    re-stacks anything. the shared browser and live tv stay over
    xrOS by their normal app tier, and the file explorer stays
@@ -3829,7 +3831,7 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
   transform:translate(-50%,-50%); width:min(1180px, 94vw); height:min(720px, calc(100vh - 2.5vw - 102px));
   border-radius:16px; overflow:hidden; flex-direction:column;
   background:linear-gradient(160deg, #17171a, #0e0e10);
-  border:1px solid #3d3d45; box-shadow:0 40px 110px rgba(0,0,0,calc(.72 * var(--wsk, 1)));
+  border:1px solid #2a2a30; box-shadow:0 40px 110px rgba(0,0,0,calc(.72 * var(--wsk, 1)));
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
 #uniWindow.open{ display:flex; }
 #uniWindow.minimized{ display:none; }
@@ -3839,7 +3841,7 @@ html.is-zinc #uniWindow.full{ left:0; top:0; width:100vw; height:calc(100vh - 82
 #romsWindow, .roms-clone{ display:none; position:fixed; z-index:200050; left:20vw; top:calc(50vh - 19.5vw); scale:1; transition:opacity .6s ease, left .6s ease, top .6s ease, width .6s ease, height .6s ease, translate var(--wallet-motion), transform .6s ease, scale .6s ease, border-radius .6s ease, box-shadow .6s ease;
   transform:none; width:60vw; height:calc(60vw * 0.65);
   border-radius:24px; overflow:hidden; flex-direction:column;
-  border:1px solid #3d3d45; box-shadow:0 40px 110px rgba(0,0,0,calc(.72 * var(--wsk, 1)));
+  border:1px solid #2a2a30; box-shadow:0 40px 110px rgba(0,0,0,calc(.72 * var(--wsk, 1)));
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; color:#eee; }
 /* the window's gradient no longer paints the whole
    box: it starts below the top bar, so the bar's
@@ -7865,7 +7867,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1299</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1300</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -15228,27 +15230,42 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       return inst;
     }
     var templateInst = null;
-    /* the one default window geometry: a window opens
-       fully stretched, 16px of padding at the top, left
-       and right edges, and its bottom at the top of the
-       dock, the same line resize and drag already clamp
-       to (__dockBottom, the top of the dock's control
-       row where its shadow ends), so the dock shadow
-       never covers the bottom of the window. this is
-       the unmaximised geometry only: full screen takes
-       the whole screen and sits behind the dock */
+    /* the one default window geometry: the small
+       format below. full screen takes the whole
+       screen and sits behind the dock; the stretched
+       geometry a window used to spawn with is gone */
     function defaultWindowGeo(){
-      /* the bottom edge sits on the popup line, the
-         bottom value of every dock popup widget */
+      /* the small format: new windows open small, in
+         the top left (her word 2026-12-20). growing to
+         the big format is the module's job, not the
+         spawn's */
+      var w = Math.min(680, innerWidth - 32);
+      var h = Math.min(460, Math.max(200, Math.round(window.__dockBottom() - 32)));
       return {
         left: '16px',
         top: '16px',
-        width: (innerWidth - 32) + 'px',
-        height: Math.round(window.__dockBottom() - 16) + 'px'
+        width: w + 'px',
+        height: h + 'px'
       };
     }
     function placeSpawn(el, forceNormal){
       var g = defaultWindowGeo();
+      /* cascade: if a window already sits where this
+         one would land, the new one opens a little
+         further right and a little further down, and
+         keeps stepping until its corner is clear */
+      var left = parseInt(g.left, 10), top = parseInt(g.top, 10);
+      var wpx = parseInt(g.width, 10), hpx = parseInt(g.height, 10);
+      for (var step = 0; step < 12; step++){
+        var clash = false;
+        document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open').forEach(function(o){
+          if (o !== el && Math.abs(o.offsetLeft - left) < 10 && Math.abs(o.offsetTop - top) < 10) clash = true;
+        });
+        if (!clash) break;
+        left += 36; top += 36;
+        if (left + wpx > innerWidth - 16 || top + hpx > (window.__dockBottom ? window.__dockBottom() : innerHeight - 16)){ left = 16; top = 16; break; }
+      }
+      g.left = left + 'px'; g.top = top + 'px';
       el.style.transform = 'none';
       el.style.left = g.left;
       el.style.top = g.top;
@@ -16853,8 +16870,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     /* corner resize for mini windows: a small handle sits in
        each corner above the window's content (the iframe swallows
        pointer events, so the corners need real elements), and
-       dragging one stretches the window from that corner with
-       its proportions locked, the opposite corner stays put */
+       dragging one stretches the window from that corner freely
+       on both axes, the opposite corner stays put */
     function attachCornerResize(win){
       if (!win || win.__cornerResize || win.classList.contains('musicwin')) return;
       win.__cornerResize = true;
@@ -16874,7 +16891,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         win.style.width = win.offsetWidth + 'px'; win.style.height = win.offsetHeight + 'px';
         win.style.transform = 'none';
         var seated = window.__boundWindow(win, r.left, r.top, r);
-        var aspect = r.width / r.height;
         var startX = e.clientX;
         var L = seated.left, T = seated.top, R = L + r.width, B = T + r.height;
         var cx = corner.charAt(1) === 'e' ? 'r' : 'l';
@@ -16898,18 +16914,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             window.__boundWindow(win, nl, nt, { width: nr - nl, height: nb - nt });
             return;
           }
-          /* corners keep the window's proportions: the
-             width follows the pointer and the height is
-             derived from it at the window's own aspect,
-             anchored on the corner opposite the drag.
-             the bottom corner stops at the top of the dock */
-          var nw2;
+          /* corners size freely on both axes, no
+             proportion kept (her word 2026-12-20): each
+             dimension follows the pointer on its own,
+             anchored on the corner opposite the drag,
+             the bottom corner stops at the top of the
+             dock */
+          var nw2, nh2;
           if (cx === 'r') nw2 = Math.max(240, Math.min(innerWidth - 16, ev.clientX) - L);
           else nw2 = Math.max(240, R - Math.max(16, ev.clientX));
-          var nh2 = nw2 / aspect;
-          var nhMax = cy === 'b' ? ((window.__dockBottom ? window.__dockBottom() : innerHeight - 96) - T) : (B - 16);
-          if (nh2 > nhMax){ nh2 = nhMax; nw2 = nh2 * aspect; }
-          if (nh2 < 150){ nh2 = 150; nw2 = nh2 * aspect; }
+          if (cy === 'b') nh2 = Math.max(150, Math.min(window.__dockBottom ? window.__dockBottom() : innerHeight - 16, ev.clientY) - T);
+          else nh2 = Math.max(150, B - Math.max(16, ev.clientY));
           var nl2 = cx === 'r' ? L : R - nw2;
           var nt2 = cy === 'b' ? T : B - nh2;
           var nr2 = nl2 + nw2, nb2 = nt2 + nh2;
@@ -16939,6 +16954,39 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         h.addEventListener('pointerdown', function(e){ if (e.button === 0) startResize(cfg[0], e, h); });
         win.appendChild(h);
       });
+      /* the window drags by its top edge (her word
+         2026-12-20): a strip along the top inside edge,
+         clear of the corner handles and the module,
+         small format only. the strip takes pointer
+         capture for the same iframe reason the bar does */
+      if (!win.__topDrag){
+        win.__topDrag = true;
+        var td = document.createElement('div');
+        td.className = 'aw-topdrag';
+        td.addEventListener('pointerdown', function(e){
+          if (e.button !== 0 || win.classList.contains('full')) return;
+          if (e.target.closest && e.target.closest('button')) return;
+          var r = win.getBoundingClientRect();
+          var dx = e.clientX - r.left, dy = e.clientY - r.top;
+          e.preventDefault();
+          e.stopPropagation();
+          try { td.setPointerCapture(e.pointerId); } catch (err) {}
+          var ifr = win.querySelector('iframe');
+          var ifrPe = ifr ? ifr.style.pointerEvents : '';
+          if (ifr) ifr.style.pointerEvents = 'none';
+          function mv(ev){ window.__boundWindow(win, ev.clientX - dx, ev.clientY - dy, r); }
+          function up(){
+            td.removeEventListener('pointermove', mv);
+            td.removeEventListener('pointerup', up);
+            td.removeEventListener('pointercancel', up);
+            if (ifr) ifr.style.pointerEvents = ifrPe;
+          }
+          td.addEventListener('pointermove', mv);
+          td.addEventListener('pointerup', up);
+          td.addEventListener('pointercancel', up);
+        });
+        win.appendChild(td);
+      }
     }
     window.__attachCornerResize = attachCornerResize;
     function openAppWindow(key, fromBtn, pin){
