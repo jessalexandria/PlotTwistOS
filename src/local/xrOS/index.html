@@ -7883,7 +7883,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1313</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1314</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18491,10 +18491,21 @@ document.getElementById('xrBtn').addEventListener('click', function(){
                 b.style.transform = '';
                 setTimeout(function(){ b.style.transition = ''; }, 200);
               } else {
-                b.style.transition = '';
+                b.style.transition = 'none';
                 b.style.transform = '';
+                void b.offsetWidth;
+                b.style.transition = '';
               }
-              sibs.forEach(function(o){ o.style.transition = ''; o.style.transform = ''; });
+              /* the neighbours clear their paint shift with
+                 transitions off: their layout slot already
+                 moved by the same pitch the shift gave
+                 them, and clearing the shift under the
+                 stylesheet transform transition animated
+                 it instead, so the icon sat one pitch past
+                 its slot (on the plus) and slid home */
+              sibs.forEach(function(o){ o.style.transition = 'none'; o.style.transform = ''; });
+              void shWinIcons.offsetWidth;
+              sibs.forEach(function(o){ o.style.transition = ''; });
               /* the live order array takes the dropped
                  order too, not just storage: the refresh
                  below rebuilds the row from it, and when
