@@ -23,7 +23,14 @@
     background:
       radial-gradient(76vw 36vw at 84% -8%, rgba(124,58,237,.22), transparent 62%),
       linear-gradient(180deg, rgba(5,7,18,.16) 0, rgba(5,7,18,.34) 30vw, rgba(4,5,13,.78) 58vw, rgba(4,5,11,.94) 100%); }
-  main{ position:absolute; left:50%; top:50%; width:1440px; height:900px; transform:translate(-50%,-50%) scale(var(--s,1)); display:flex; flex-direction:column; justify-content:space-between; padding:27px 60px 31px; }
+  /* the page fills its window edge to edge and is
+     laid out in vmin, so it re-formats itself live
+     as the window changes size: one padding value
+     on all four sides (her word 2026-12-21, the top
+     and bottom match the left and right), tiles and
+     type scale with the smaller dimension, and the
+     sections spread over whatever height there is */
+  main{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-between; padding:clamp(14px, 4.5vmin, 60px); }
   header{ display:flex; align-items:center; gap:10.1px; }
   .me{ width:31.7px; height:31.7px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.6); box-shadow:0 5px 15.8px rgba(0,0,0,.4); }
   .who b{ font-size:14.4px; font-weight:600; letter-spacing:0.1px; text-shadow:0 1px 8.6px rgba(0,0,0,.55); }
@@ -33,21 +40,21 @@
   .widget{
     margin:0; display:flex; align-items:flex-end; gap:28.8px;
   }
-  h1{ font-size:54px; font-weight:200; letter-spacing:-1px; line-height:1; }
+  h1{ font-size:clamp(26px, 6vmin, 54px); font-weight:200; letter-spacing:-1px; line-height:1; }
   .widget .date{ margin-left:auto; text-align:right; font-size:15.3px; color:rgba(255,255,255,.72); font-weight:300; }
   .widget .date b{ display:block; font-size:37.8px; font-weight:200; color:#fff; line-height:1; margin-bottom:4.3px; }
   #rows{ display:contents; }
   section{ margin-top:0; }
-  h2{ font-size:12.2px; font-weight:600; letter-spacing:3.2px; text-transform:uppercase; color:rgba(255,255,255,.56); margin:0 0 10.8px 4.3px; text-shadow:0 1px 8.6px rgba(0,0,0,.6); }
-  .row{ display:grid; grid-template-columns:repeat(8, 1fr); gap:0 8.6px; }
-  .tile{ display:flex; flex-direction:column; align-items:center; gap:8.1px; color:#fff; text-decoration:none; outline:none; }
+  h2{ font-size:clamp(9px, 1.35vmin, 12.2px); font-weight:600; letter-spacing:3.2px; text-transform:uppercase; color:rgba(255,255,255,.56); margin:0 0 clamp(5px, 1.2vmin, 10.8px) 4.3px; text-shadow:0 1px 8.6px rgba(0,0,0,.6); }
+  .row{ display:grid; grid-template-columns:repeat(8, 1fr); gap:0 clamp(4px, 1vmin, 8.6px); }
+  .tile{ display:flex; flex-direction:column; align-items:center; gap:clamp(4px, .9vmin, 8.1px); color:#fff; text-decoration:none; outline:none; min-width:0; }
   .tile img{
-    width:94.5px; height:94.5px; object-fit:contain; pointer-events:none;
+    width:clamp(36px, 10.5vmin, 94.5px); height:clamp(36px, 10.5vmin, 94.5px); object-fit:contain; pointer-events:none;
     filter:drop-shadow(0 10.1px 16.6px rgba(0,0,0,.46));
     transition:transform .2s ease, filter .2s ease;
   }
   .tile:hover img, .tile:focus-visible img{ transform:translateY(-4px) scale(1.07); filter:drop-shadow(0 15.8px 23px rgba(0,0,0,.55)); }
-  .tile span{ font-size:14.4px; font-weight:500; color:rgba(255,255,255,.94); text-align:center; white-space:nowrap;
+  .tile span{ font-size:clamp(10px, 1.6vmin, 14.4px); font-weight:500; color:rgba(255,255,255,.94); text-align:center; white-space:nowrap;
     text-shadow:0 1px 7.9px rgba(0,0,0,.78), 0 0 17.3px rgba(0,0,0,.35); }
 
 </style>
@@ -119,11 +126,9 @@
       h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   }
   tick(); setInterval(tick, 20000);
-  /* one 1440x900 picture, scaled whole to whatever
-     window it is in, so mini and maximised are the
-     exact same proportions and nothing ever scrolls */
-  function fit(){ document.documentElement.style.setProperty('--s', Math.min(innerWidth / 1440, innerHeight / 900)); }
-  fit(); addEventListener('resize', fit);
+  /* no fixed stage any more: the layout is fluid
+     (vmin throughout), so resizing the window just
+     re-formats the page, nothing to recompute */
 </script>
 </body>
 </html>
