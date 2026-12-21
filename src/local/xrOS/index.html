@@ -3335,10 +3335,10 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 #romsWindow .roms-head, .roms-clone .roms-head{ display:flex; align-items:center; position:relative; z-index:1; padding:10px 14px 8px 12px; }
 #romsWindow .sh-nav-btn, .roms-clone .sh-nav-btn{ width:36px; height:24px; margin-left:0; display:grid; place-items:center; background:none; border:0; color:#fff; cursor:pointer; padding:0; }
 #romsWindow .sh-nav-btn svg, .roms-clone .sh-nav-btn svg{ width:24px; height:24px; }
-#shWinIcons{ position:absolute; left:439px; bottom:16px; z-index:2147483002; display:flex; align-items:center; gap:10px; transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
+#shWinIcons{ position:absolute; left:436px; bottom:16px; z-index:2147483002; display:flex; align-items:center; gap:9px; transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
 /* the plus sits right of the search bar and slides right as
    window icons join the dock, always ending up on their right */
-#shPlusBtn{ position:absolute; left:431px; bottom:28.5px; z-index:2147483002; width:18px; height:18px; border-radius:0; border:0; background:none; color:#fff; font-size:11px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
+#shPlusBtn{ position:absolute; left:432px; bottom:28.5px; z-index:2147483002; width:18px; height:18px; border-radius:0; border:0; background:none; color:#fff; font-size:11px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease; }
 .sh-win-ic{ width:44px; min-width:0; height:44px; border-radius:10px; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, transform .45s ease, visibility .3s, background .25s ease, box-shadow .25s ease; }
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.7); }
@@ -7889,7 +7889,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1347</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1348</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18690,7 +18690,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* the plus keeps the same 8px gap on its left
            that the dock icons keep between each other */
         pb.style.right = 'auto';
-        var pbLeft = (liveBtns.length ? (457 + Math.round(wiRowWidth() * .96)) : 431) + wiHoverExtra;
+        var pbLeft = (liveBtns.length ? (458 + Math.round(wiRowWidth() * .96)) : 432) + wiHoverExtra;
         if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
