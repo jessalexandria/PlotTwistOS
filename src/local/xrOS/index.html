@@ -7883,7 +7883,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1315</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1316</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14429,6 +14429,44 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          is taken out only when its tab or window closes,
          or a clean dashboard tab is replaced by an app so
          the dashboard cannot flash through */
+      /* in the app, a remote site gets a webview, not an
+         iframe (2026-12-21, after facebook, whatsapp,
+         messenger, instagram and x all died in the frame
+         with their generic errors and snapchat said
+         browser not supported): inside an iframe the
+         site is a third party under the app's own pages,
+         so its cookies and storage are partitioned away
+         and the logged in app cannot hold a session, and
+         its browser check reads the app's user agent.
+         a webview is a first party page of its own with
+         a chrome user agent, so logins hold. local pages
+         stay iframes, the shell reaches into those. on
+         the web there is no webview and nothing changes */
+      var PT_CHROME_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+      var ptWvOK = null;
+      function webviewOK(){
+        if (ptWvOK === null){
+          try { ptWvOK = typeof document.createElement('webview').loadURL === 'function'; }
+          catch (e) { ptWvOK = false; }
+        }
+        return ptWvOK;
+      }
+      function frameSwap(f, toWv){
+        var nf = document.createElement(toWv ? 'webview' : 'iframe');
+        nf.className = f.className;
+        nf.title = f.title;
+        nf.dataset.tabId = f.dataset.tabId;
+        nf.name = f.name;
+        nf.setAttribute('allow', dashAllow);
+        nf.setAttribute('allowfullscreen', '');
+        if (toWv){ nf.setAttribute('useragent', PT_CHROME_UA); nf.setAttribute('allowpopups', ''); }
+        nf.addEventListener(toWv ? 'did-finish-load' : 'load', function(){ wireDash(nf); wireLinks(nf); });
+        f.parentNode.insertBefore(nf, f);
+        tabFrames[f.dataset.tabId] = nf;
+        if (dashEl === f) dashEl = nf;
+        f.remove();
+        return nf;
+      }
       function frameFor(id){
         if (tabFrames[id]) return tabFrames[id];
         var f = document.createElement('iframe');
@@ -14445,6 +14483,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       function setFrameSrc(f, url){
         if (!f) return;
+        var wantWv = /^https?:\/\//i.test(url || '') && webviewOK();
+        if (wantWv !== (f.tagName === 'WEBVIEW')) f = frameSwap(f, wantWv);
         f.__ptSrc = url;
         f.src = url;
       }
