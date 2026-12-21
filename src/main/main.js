@@ -364,9 +364,30 @@ function routePopupsInside() {
     });
 }
 
+/* the shell page is itself a webview guest of the renderer,
+   and since build 1316 it puts remote sites in webviews of
+   its own so their logins hold. webviewTag is a per-contents
+   preference that defaults off, and the BrowserWindow setting
+   only covers the renderer, so enable it explicitly for the
+   shell guest (our own plot-twist:// pages) and keep it off
+   for every remote guest, which must never create webviews
+   of its own. if the shell guest was already inheriting it,
+   this changes nothing; if it was not, 1316 silently fell
+   back to iframes and the meta apps kept dying in the frame */
+function shellWebviews() {
+    electron.app.on('web-contents-created', function (event, contents) {
+        contents.on('will-attach-webview', function (e, prefs, params) {
+            var src = String((params && params.src) || '');
+            prefs.webviewTag = src.indexOf('plot-twist://totl/') === 0
+                || src === 'https://totl.us/xrOS' || src.indexOf('https://totl.us/xrOS/') === 0;
+        });
+    });
+}
+
 app.on('ready', function () {
     allowAppsInExplorer()
     routePopupsInside()
+    shellWebviews()
     registerLocalSite()
     buildAppMenu()
     createWindow()
