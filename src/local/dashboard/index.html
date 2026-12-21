@@ -11,7 +11,8 @@
      the apps are just their icons and names on it.
      every size is vw, the same picture at any window */
   *{ box-sizing:border-box; margin:0; padding:0; }
-  html,body{ height:100%; overflow:hidden; }
+  html{ height:100%; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+  body{ min-height:100%; }
   html{ scrollbar-width:none; }
   ::-webkit-scrollbar{ display:none; }
   body{
@@ -30,8 +31,7 @@
      and bottom match the left and right), tiles and
      type scale with the smaller dimension, and the
      sections spread over whatever height there is */
-  main{ position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-start; gap:clamp(22px, 4.5vmin, 44px); padding:clamp(20px, 6vmin, 84px) clamp(20px, 6vmin, 84px) clamp(30px, 9vmin, 124px); overflow-y:auto; scrollbar-width:none; }
-  main::-webkit-scrollbar{ display:none; }
+  main{ display:flex; flex-direction:column; justify-content:flex-start; gap:clamp(22px, 4.5vmin, 44px); padding:clamp(20px, 6vmin, 84px) clamp(20px, 6vmin, 84px) clamp(30px, 9vmin, 124px); }
   header{ display:flex; align-items:center; gap:10.1px; }
   .me{ width:31.7px; height:31.7px; border-radius:50%; object-fit:cover; border:1px solid rgba(255,255,255,.6); box-shadow:0 5px 15.8px rgba(0,0,0,.4); }
   .who b{ font-size:14.4px; font-weight:600; letter-spacing:0.1px; text-shadow:0 1px 8.6px rgba(0,0,0,.55); }
@@ -45,9 +45,7 @@
   .widget .date{ margin-left:auto; text-align:right; font-size:15.3px; color:rgba(255,255,255,.72); font-weight:300; }
   .widget .date b{ display:block; font-size:37.8px; font-weight:200; color:#fff; line-height:1; margin-bottom:4.3px; }
   #rows{ display:contents; }
-  section{ margin-top:0; }
-  h2{ font-size:clamp(9px, 1.35vmin, 12.2px); font-weight:600; letter-spacing:3.2px; text-transform:uppercase; color:rgba(255,255,255,.56); margin:0 0 clamp(5px, 1.2vmin, 10.8px) 4.3px; text-shadow:0 1px 8.6px rgba(0,0,0,.6); }
-  :root{ --tile:clamp(44px, 11.5vmin, 104px); }
+  :root{ --tile:clamp(44px, 11vmin, 96px); }
   /* like an ipad home screen: the grid stretches the
      full width of the window between the padding, the
      icons centre in their cells so the spacing evens
@@ -58,13 +56,15 @@
      resizing is one continuous stretch, sizes gaps and
      padding are all clamps that scale with the window,
      and nothing clicks into a different layout */
-  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); column-gap:clamp(8px, 2vmin, 20px); row-gap:clamp(24px, 5vmin, 46px); }
-  .tile{ display:flex; flex-direction:column; align-items:center; gap:clamp(4px, .9vmin, 8.1px); color:#fff; text-decoration:none; outline:none; min-width:0; }
+  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); column-gap:0; row-gap:4px; width:100%; }
+  .tile{ display:flex; flex-direction:column; align-items:center; gap:clamp(4px, .9vmin, 8.1px); color:#fff; text-decoration:none; outline:none; min-width:0; will-change:transform; }
   .tile img{
     width:var(--tile); height:var(--tile); object-fit:contain; pointer-events:none;
+    border-radius:23%; background:linear-gradient(150deg, var(--a), var(--b)); padding:17%;
     filter:drop-shadow(0 10.1px 16.6px rgba(0,0,0,.46));
     transition:transform .2s ease, filter .2s ease;
   }
+  .tile img.art{ padding:0; background:none; object-fit:cover; }
   .tile:hover img, .tile:focus-visible img{ transform:translateY(-4px) scale(1.07); filter:drop-shadow(0 15.8px 23px rgba(0,0,0,.55)); }
   .tile span{ font-size:clamp(10px, 1.6vmin, 14.4px); font-weight:500; color:rgba(255,255,255,.94); text-align:center; white-space:nowrap;
     max-width:100%; overflow:hidden; text-overflow:ellipsis;
@@ -124,22 +124,62 @@
     ]]
   ];
   var rows = document.getElementById('rows');
+  /* no sections, no titles (her word 2026-12-21): every
+     app in one ipad grid, in the order the groups had */
+  var row = document.createElement('div'); row.className = 'row';
   ROWS.forEach(function(r){
-    var sec = document.createElement('section');
-    var h = document.createElement('h2'); h.textContent = r[0]; sec.appendChild(h);
-    var row = document.createElement('div'); row.className = 'row ' + r[1];
     r[2].forEach(function(t){
       var a = document.createElement('a');
       a.className = 'tile' + (t[5] ? ' ' + t[5] : '');
       a.href = t[1];
       a.style.setProperty('--a', t[3]); a.style.setProperty('--b', t[4]);
       var img = document.createElement('img'); img.src = t[2]; img.alt = '';
+      /* the four apps page icons are already rounded
+         square artwork: they fill their square whole,
+         the rest are glyphs sitting on the tile colour */
+      if (t[2].indexOf('/img/appIcon') === 0) img.className = 'art';
       img.addEventListener('error', function(){ img.src = '/favicon.ico'; });
       var s = document.createElement('span'); s.textContent = t[0];
       a.appendChild(img); a.appendChild(s); row.appendChild(a);
     });
-    sec.appendChild(row); rows.appendChild(sec);
   });
+  rows.appendChild(row);
+  /* when the column count changes the tiles glide to
+     their new cells instead of jumping (her word
+     2026-12-21): remember where every tile was, and
+     after a reflow play the difference back as a
+     short transform that eases out */
+  var lastRects = null;
+  function snapshot(){
+    lastRects = {};
+    row.querySelectorAll('.tile').forEach(function(t){
+      lastRects[t.textContent] = t.getBoundingClientRect();
+    });
+  }
+  snapshot();
+  var flipQueued = false;
+  function flip(){
+    flipQueued = false;
+    if (!lastRects) { snapshot(); return; }
+    row.querySelectorAll('.tile').forEach(function(t){
+      var before = lastRects[t.textContent];
+      if (!before) return;
+      var now = t.getBoundingClientRect();
+      var dx = before.left - now.left, dy = before.top - now.top;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2){
+        t.animate([
+          { transform: 'translate(' + dx + 'px,' + dy + 'px)' },
+          { transform: 'translate(0,0)' }
+        ], { duration: 380, easing: 'cubic-bezier(.22,.9,.28,1)' });
+      }
+    });
+    snapshot();
+  }
+  if (window.ResizeObserver){
+    new ResizeObserver(function(){
+      if (!flipQueued){ flipQueued = true; requestAnimationFrame(flip); }
+    }).observe(row);
+  }
   function tick(){
     var n = new Date(), h = n.getHours();
     document.getElementById('greeting').textContent =
