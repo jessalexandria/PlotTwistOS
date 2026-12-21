@@ -3145,6 +3145,10 @@ body.os-shell #shellBar{ transform:translateY(0); }
    it sits on. the scale property, so the slide transforms
    the dock hides and shows with are untouched */
 body.os-shell #shAvatar, body.os-shell .sh-searchwrap, body.os-shell .sh-nav, body.os-shell #shJoinBar, body.os-shell #shWinIcons, body.os-shell #shPlusBtn, body.os-shell .sh-tray, body.os-shell #shSessBtn, body.os-shell .sh-datetime{ scale:.96; }
+/* the right group was flex centred in the bar at 41px up while
+   the left group centres at 34px in the 68px strip; 7.5px at
+   scale .96 is 7.2 visual, landing all three on 34 */
+body.os-shell .sh-tray, body.os-shell #shSessBtn, body.os-shell .sh-datetime{ transform:translateY(7.5px); }
 body.os-shell #shAvatar, body.os-shell .sh-searchwrap, body.os-shell .sh-nav, body.os-shell #shJoinBar, body.os-shell #shWinIcons, body.os-shell #shPlusBtn{ transform-origin:bottom left; }
 body.os-shell .sh-tray, body.os-shell #shSessBtn, body.os-shell .sh-datetime{ transform-origin:bottom right; }
 /* the dock elements are siblings of the bar, not children: they
@@ -7884,7 +7888,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1327</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1328</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14186,10 +14190,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
      dock's shadow layer, so sitting on this line
      never puts the shadow over the window */
   window.__dockBottom = function(){
-    var dt = document.querySelector('.sh-datetime');
-    var top = dt ? dt.getBoundingClientRect().top : 0;
-    if (!(top > 0 && top < innerHeight)) return Math.round(innerHeight - 68);
-    return Math.round(top - 10);
+    /* the window floor is a constant 68px line: it used to be
+       read off the clock's live rect, and the clock now sits
+       7px lower for the dock centring, which must not drag
+       the floor down with it */
+    return Math.round(innerHeight - 68);
   };
   window.__boundWindow = function(win, left, top, r, layout){
     r = r || win.getBoundingClientRect();
@@ -18813,9 +18818,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var w = pinPop.offsetWidth || Math.min(430, innerWidth * .94);
       var cx = r.left + r.width / 2;
       pinPop.style.left = Math.max(16, Math.min(cx - w / 2, innerWidth - w - 16)) + 'px';
-      var dt = document.querySelector('.sh-datetime');
-      var refTop = dt ? dt.getBoundingClientRect().top : r.top;
-      pinPop.style.bottom = (innerHeight - refTop + 10) + 'px';
+      pinPop.style.bottom = '68px';
       pinPopHideCancel();
       pinPop.classList.add('show');
       postOpenApps();
