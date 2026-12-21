@@ -3251,7 +3251,7 @@ body.os-shell #shellBar{ display:flex; }
 body.os-shell .sh-avatar{ display:block; }
 /* the avatar picture lives on its own layer so it can fade out
    completely; the ring around it is the layer's, not the button's */
-.sh-avatar .sh-avatar-face{ position:absolute; inset:0; border-radius:50%; background:url('sh-avatar.jpg') center/cover; box-shadow:inset 0 0 0 1px rgba(0,0,0,.65); opacity:1; transition:opacity .3s ease; pointer-events:none; }
+.sh-avatar .sh-avatar-face{ position:absolute; inset:0; border-radius:50%; background:url('sh-avatar.jpg') center/cover; box-shadow:inset 0 0 0 1px rgba(255,255,255,.13); opacity:1; transition:opacity .3s ease; pointer-events:none; }
 /* while xrOS is open the dock avatar fades into the my pc icon,
    shown whole at the button's full size, never clipped into the
    avatar's circle and with no avatar showing behind it; putting
@@ -4100,7 +4100,7 @@ body.os-leopard.macmenu-open #macMenu{ display:block; }
    mini top bar, full screen without a tab bar ===== */
 /* back and forward arrows sit on the dock again, left of
    the search bar, and ride the same hide rules it does */
-.sh-nav{ position:absolute; left:68px; bottom:22px; z-index:9600; display:none; align-items:center; gap:2px;
+.sh-nav{ position:absolute; left:64px; bottom:22px; z-index:9600; display:none; align-items:center; gap:2px;
   transition:opacity .4s ease, visibility .4s, transform .45s ease; }
 body.os-shell .sh-nav{ display:flex; }
 /* a new explorer window's default geometry lives in
@@ -7883,7 +7883,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1319</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1320</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
