@@ -56,15 +56,13 @@
      resizing is one continuous stretch, sizes gaps and
      padding are all clamps that scale with the window,
      and nothing clicks into a different layout */
-  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); column-gap:0; row-gap:2px; width:100%; }
+  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(100px, 1fr)); column-gap:0; row-gap:16px; width:100%; }
   .tile{ display:flex; flex-direction:column; align-items:center; gap:clamp(4px, .9vmin, 8.1px); color:#fff; text-decoration:none; outline:none; min-width:0; will-change:transform; }
   .tile img{
-    width:calc(100% - 24px); max-width:110px; height:auto; aspect-ratio:1/1; object-fit:contain; pointer-events:none;
-    border-radius:23%; background:linear-gradient(150deg, var(--a), var(--b)); padding:17%;
+    width:calc(100% - 40px); max-width:92px; height:auto; aspect-ratio:1/1; object-fit:contain; pointer-events:none;
     filter:drop-shadow(0 10.1px 16.6px rgba(0,0,0,.46));
     transition:transform .2s ease, filter .2s ease;
   }
-  .tile img.art{ padding:0; background:none; object-fit:cover; }
   .tile:hover img, .tile:focus-visible img{ transform:translateY(-4px) scale(1.07); filter:drop-shadow(0 15.8px 23px rgba(0,0,0,.55)); }
   .tile span{ font-size:clamp(10px, 1.6vmin, 14.4px); font-weight:500; color:rgba(255,255,255,.94); text-align:center; white-space:nowrap;
     max-width:100%; overflow:hidden; text-overflow:ellipsis;
