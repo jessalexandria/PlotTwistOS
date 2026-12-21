@@ -3604,13 +3604,13 @@ body.os-shell.win-full.dock-up #shellBar, body.os-shell.xros-full-open.dock-up #
    opening and closing is the fade above and touches only
    opacity, so the two never leak into each other: a hidden
    dock under xrOS stays slid down while it fades */
-body:where(.os-shell.win-full:not(.dock-up), .os-shell.ps-game:not(.ps-minimized):not(.ps-game-mini):not(.dock-up)) .sh-searchwrap{ transform:translateY(calc(100% + 22px)) !important; pointer-events:none; }
-body.os-shell.win-full #shAvatar, body.os-shell.xros-full-open:not(.win-full) #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) #shAvatar{ transform:translateY(calc(100% + 20px)); }
+body:where(.os-shell.win-full:not(.dock-up), .os-shell.ps-game:not(.ps-minimized):not(.ps-game-mini):not(.dock-up)) .sh-searchwrap{ transform:translateY(calc(100% + 30px)) !important; pointer-events:none; }
+body.os-shell.win-full #shAvatar, body.os-shell.xros-full-open:not(.win-full) #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) #shAvatar{ transform:translateY(calc(100% + 28px)); }
 body.os-shell.win-full.dock-up #shAvatar, body.os-shell.xros-full-open.dock-up #shAvatar, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini).dock-up #shAvatar{ transform:translateY(0); }
-body.os-shell.win-full:not(.dock-up) .sh-nav, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) .sh-nav, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) .sh-nav{ transform:translateY(calc(100% + 22px)) !important; opacity:0; }
-body.os-shell.win-full:not(.dock-up) #shWinIcons, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shWinIcons, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; opacity:0; }
-body.os-shell.win-full:not(.dock-up) #shPlusBtn, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shPlusBtn, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shPlusBtn{ transform:translateY(calc(100% + 24px)) !important; opacity:0; }
-body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shWinIcons{ transform:translateY(calc(100% + 22px)) !important; }
+body.os-shell.win-full:not(.dock-up) .sh-nav, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) .sh-nav, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) .sh-nav{ transform:translateY(calc(100% + 30px)) !important; opacity:0; }
+body.os-shell.win-full:not(.dock-up) #shWinIcons, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shWinIcons, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shWinIcons{ transform:translateY(calc(100% + 30px)) !important; opacity:0; }
+body.os-shell.win-full:not(.dock-up) #shPlusBtn, body.os-shell.xros-full-open:not(.dock-up):not(.win-full) #shPlusBtn, body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):not(.win-full) #shPlusBtn{ transform:translateY(calc(100% + 32px)) !important; opacity:0; }
+body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shWinIcons{ transform:translateY(calc(100% + 30px)) !important; }
 /* the dock app icons are always visible while xrOS
    is open: the room keeps its dock, icons included,
    whether or not the pointer has summoned it */
@@ -3621,7 +3621,7 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.dock-up):no
    between the xrOS dock and the plot twist dock
    cross-fades instead of snapping */
 body.os-shell #shAvatar, body.os-shell .sh-nav{ transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
-body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shPlusBtn{ transform:translateY(calc(100% + 24px)) !important; }
+body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shPlusBtn{ transform:translateY(calc(100% + 32px)) !important; }
 #shWinIcons{ transition:opacity .3s ease, visibility .3s, transform .45s ease, left .6s cubic-bezier(.45,.05,.25,1); }
 /* while xrOS is open the dock stays fixed in place
    instead of hiding, unless a game or a full screen
@@ -3722,7 +3722,7 @@ body.os-shell.ps-game:not(.ps-minimized) #footerTrigger{ z-index:2147482000 !imp
 body.os-shell.ps-game.dock-up #footerTrigger{ opacity:0 !important; pointer-events:none !important; }
 body.os-shell.ps-game:not(.ps-minimized) #shJoinBar{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; filter:grayscale(1); }
 body.os-shell.ps-game.dock-up:not(.ps-minimized) #shJoinBar{ opacity:.45 !important; filter:grayscale(1) brightness(.55); visibility:visible !important; pointer-events:none !important; }
-body.os-shell.ps-game:not(.ps-minimized) #shAvatar{ pointer-events:none; transform:translateY(calc(100% + 20px)); transition:transform .45s ease; }
+body.os-shell.ps-game:not(.ps-minimized) #shAvatar{ pointer-events:none; transform:translateY(calc(100% + 28px)); transition:transform .45s ease; }
 body.os-shell.ps-game.dock-up #shAvatar{ pointer-events:auto; transform:translateY(0); }
 #shGameBack{ position:absolute; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:9700; cursor:pointer; padding:0; }
 body.os-shell.ps-game:not(.ps-minimized) #shGameBack{ display:flex; }
@@ -7883,7 +7883,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1322</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1323</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
