@@ -7889,7 +7889,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1330</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1331</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18931,7 +18931,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       /* the name popup always sits at the same bottom
          as the other dock popup widgets */
       wiTip.style.top = 'auto';
-      wiTip.style.bottom = wiPopBottom();
+      /* the name popup sits a bit lower than the other
+         dock popup widgets (her word 2026-12-21) */
+      wiTip.style.bottom = Math.max(0, parseInt(wiPopBottom(), 10) - 6) + 'px';
     }
     function wiTipHide(){ if (wiTip) wiTip.classList.remove('show'); }
     if (shWinIcons){
