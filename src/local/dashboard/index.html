@@ -56,10 +56,10 @@
      resizing is one continuous stretch, sizes gaps and
      padding are all clamps that scale with the window,
      and nothing clicks into a different layout */
-  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(118px, 1fr)); column-gap:0; row-gap:4px; width:100%; }
+  .row{ display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); column-gap:0; row-gap:2px; width:100%; }
   .tile{ display:flex; flex-direction:column; align-items:center; gap:clamp(4px, .9vmin, 8.1px); color:#fff; text-decoration:none; outline:none; min-width:0; will-change:transform; }
   .tile img{
-    width:var(--tile); height:var(--tile); object-fit:contain; pointer-events:none;
+    width:calc(100% - 24px); max-width:110px; height:auto; aspect-ratio:1/1; object-fit:contain; pointer-events:none;
     border-radius:23%; background:linear-gradient(150deg, var(--a), var(--b)); padding:17%;
     filter:drop-shadow(0 10.1px 16.6px rgba(0,0,0,.46));
     transition:transform .2s ease, filter .2s ease;
@@ -107,8 +107,8 @@
     ['Watch and listen', '', [
       ['YouTube', 'https://www.youtube.com/', I + 'youtube.png', '#e62117', '#7d0d08'],
       ['Spotify', 'https://open.spotify.com/', I + 'spotify.png', '#159a48', '#063d1e'],
-      ['Twitch', 'https://www.twitch.tv/', 'https://www.google.com/s2/favicons?domain=twitch.tv&sz=128', '#9146ff', '#3c1473'],
-      ['Netflix', 'https://www.netflix.com/', 'https://www.google.com/s2/favicons?domain=netflix.com&sz=128', '#3a0a0e', '#120304'],
+      ['Twitch', 'https://www.twitch.tv/', I + 'twitch.svg', '#9146ff', '#3c1473'],
+      ['Netflix', 'https://www.netflix.com/', I + 'netflix.svg', '#3a0a0e', '#120304'],
       ['Steam', 'https://store.steampowered.com/', I + 'steam.png', '#2a475e', '#101b27'],
       ['Roblox', 'https://www.roblox.com/', I + 'roblox.png', '#3c3f45', '#141518']
     ]],
@@ -117,10 +117,10 @@
       ['Claude', 'https://claude.ai/', I + 'claude.png', '#c96f4a', '#63311d'],
       ['GitHub', 'https://github.com/', I + 'github.png', '#333a45', '#0d1117'],
       ['VS Code', 'https://vscode.dev/', I + 'vscode.png', '#1f7fd1', '#0d3d68'],
-      ['Reddit', 'https://www.reddit.com/', 'https://www.google.com/s2/favicons?domain=reddit.com&sz=128', '#d63d0c', '#631c05'],
-      ['Amazon', 'https://www.amazon.com/', 'https://www.google.com/s2/favicons?domain=amazon.com&sz=128', '#37475a', '#131921'],
-      ['Gmail', 'https://mail.google.com/', 'https://www.google.com/s2/favicons?domain=mail.google.com&sz=128', '#b83a30', '#571a15'],
-      ['Wikipedia', 'https://en.wikipedia.org/', 'https://www.google.com/s2/favicons?domain=wikipedia.org&sz=128', '#4a4f57', '#191b1f']
+      ['Reddit', 'https://www.reddit.com/', I + 'reddit.svg', '#d63d0c', '#631c05'],
+      ['Amazon', 'https://www.amazon.com/', I + 'amazon.svg', '#37475a', '#131921'],
+      ['Gmail', 'https://mail.google.com/', I + 'gmail.svg', '#b83a30', '#571a15'],
+      ['Wikipedia', 'https://en.wikipedia.org/', I + 'wikipedia.svg', '#4a4f57', '#191b1f']
     ]]
   ];
   var rows = document.getElementById('rows');
@@ -138,7 +138,7 @@
          square artwork: they fill their square whole,
          the rest are glyphs sitting on the tile colour */
       if (t[2].indexOf('/img/appIcon') === 0) img.className = 'art';
-      img.addEventListener('error', function(){ img.src = '/favicon.ico'; });
+      img.addEventListener('error', function(){ img.style.visibility = 'hidden'; });
       var s = document.createElement('span'); s.textContent = t[0];
       a.appendChild(img); a.appendChild(s); row.appendChild(a);
     });
