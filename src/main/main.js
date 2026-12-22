@@ -253,12 +253,18 @@ async function createWindow () {
                                     backgroundColor: '#000'
                                    })
 
-    // and load the index.html of the app.
-    mainWindow.loadURL(url.format({
-        pathname: path.join(__dirname, '../renderer/index.html'),
-        protocol: 'file:',
-        slashes: true
-    }))
+    // PROTOTYPE (boot restructure, not for production yet):
+    // the window loads the Plot Twist shell directly as its own
+    // page instead of the old zinc tab host (src/renderer), which
+    // held the shell inside a <webview> tab. a webview guest
+    // cannot host webviews of its own in electron, so the
+    // shell's windows were stuck with iframes for remote sites.
+    // as the window's own page the shell is a window-hosted page
+    // with webviewTag (see webPreferences above), and its
+    // explorer frames can hold real webviews (build 1316 swap).
+    // the plot-twist protocol is registered in app ready above
+    // (registerLocalSite runs before createWindow).
+    mainWindow.loadURL('plot-twist://totl/xrOS/')
 
     mainWindow.webContents.session.clearCache(function(){
         //some callback.
@@ -353,10 +359,27 @@ function routePopupsInside() {
             if (!u || !/^https?:\/\//i.test(u)) return { action: 'deny' };
             contents.executeJavaScript('window.__openExplorerTab ? (window.__openExplorerTab(' + JSON.stringify(u) + ', "", ""), true) : false')
                 .then(function (handled) {
-                    if (!handled) {
-                        var w = new BrowserWindow({ width: 1200, height: 800 });
-                        w.loadURL(u);
-                    }
+                    if (handled) return;
+                    /* PROTOTYPE (boot restructure): the opener is
+                       usually a remote page inside one of the
+                       shell's webview frames, which has no
+                       __openExplorerTab of its own. hand the url
+                       to the shell page (the window's own page
+                       now) and let its explorer machinery open
+                       it in a Plot Twist window; a plain browser
+                       window is only the last resort */
+                    var shell = electron.webContents.getAllWebContents().find(function (w) {
+                        try { return !w.isDestroyed() && w !== contents && w.getURL().indexOf('plot-twist://totl/xrOS') === 0; } catch (e) { return false; }
+                    });
+                    var viaShell = shell
+                        ? shell.executeJavaScript('window.__openExplorerTab ? (window.__openExplorerTab(' + JSON.stringify(u) + ', "", ""), true) : false').catch(function () { return false; })
+                        : Promise.resolve(false);
+                    return viaShell.then(function (ok) {
+                        if (!ok) {
+                            var w = new BrowserWindow({ width: 1200, height: 800 });
+                            w.loadURL(u);
+                        }
+                    });
                 })
                 .catch(function () {});
             return { action: 'deny' };

@@ -14493,13 +14493,41 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          stay iframes, the shell reaches into those. on
          the web there is no webview and nothing changes */
       var PT_CHROME_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-      var ptWvOK = null;
+      /* a webview only counts if a guest actually attaches
+         to it: the old probe read .loadURL off a detached
+         element, which stays undefined until a guest has
+         attached, so it answered no everywhere (even where
+         webviews work) and the swap never engaged. this
+         probe runs one hidden guest at about:blank and
+         believes its dom-ready event instead; until it
+         answers, frames stay iframes. app only: on the
+         plain web there is no webview tag at all, and a
+         page hosted inside a webview guest can never host
+         webviews of its own, so there the probe times out
+         and iframes stay, exactly as before */
+      var ptWvOK = null, ptWvProbing = false;
+      function webviewProbe(){
+        if (ptWvOK !== null || ptWvProbing) return;
+        if (location.protocol !== 'plot-twist:'){ ptWvOK = false; return; }
+        ptWvProbing = true;
+        try {
+          var wv = document.createElement('webview');
+          var done = false;
+          var finish = function(ok){
+            if (done) return; done = true;
+            ptWvOK = ok; ptWvProbing = false;
+            try { wv.remove(); } catch (e) {}
+          };
+          wv.addEventListener('dom-ready', function(){ finish(true); });
+          wv.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden;pointer-events:none;');
+          (document.body || document.documentElement).appendChild(wv);
+          wv.src = 'about:blank';
+          setTimeout(function(){ finish(false); }, 2500);
+        } catch (e) { ptWvOK = false; ptWvProbing = false; }
+      }
       function webviewOK(){
-        if (ptWvOK === null){
-          try { ptWvOK = typeof document.createElement('webview').loadURL === 'function'; }
-          catch (e) { ptWvOK = false; }
-        }
-        return ptWvOK;
+        webviewProbe();
+        return ptWvOK === true;
       }
       function frameSwap(f, toWv){
         var nf = document.createElement(toWv ? 'webview' : 'iframe');
@@ -14511,6 +14539,35 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         nf.setAttribute('allowfullscreen', '');
         if (toWv){ nf.setAttribute('useragent', PT_CHROME_UA); nf.setAttribute('allowpopups', ''); }
         nf.addEventListener(toWv ? 'did-finish-load' : 'load', function(){ wireDash(nf); wireLinks(nf); });
+        if (toWv){
+          /* a webview guest is not a frame of this page, so
+             neither the preload's inner page reporter nor
+             the main process frame poll can see it. the
+             element itself knows the page's real address,
+             title and favicon as they change; feed them
+             into the same meta flow the iframes use, and
+             keep the tab's sound marker from the element's
+             media events for the same reason */
+          var wvIcon = '';
+          var wvMeta = function(){
+            var u = '', t = '';
+            try { u = nf.getURL() || ''; } catch (e) {}
+            try { t = nf.getTitle() || ''; } catch (e) {}
+            if (u) applyFrameMeta(nf, { url: u, title: t, icon: wvIcon });
+          };
+          nf.addEventListener('did-navigate', wvMeta);
+          nf.addEventListener('did-navigate-in-page', wvMeta);
+          nf.addEventListener('page-title-updated', wvMeta);
+          nf.addEventListener('page-favicon-updated', function(e){
+            if (e && e.favicons && e.favicons[0]){ wvIcon = e.favicons[0]; wvMeta(); }
+          });
+          nf.addEventListener('media-started-playing', function(){
+            if (!tabAudio[nf.dataset.tabId]){ tabAudio[nf.dataset.tabId] = true; renderTabs(); }
+          });
+          nf.addEventListener('media-paused', function(){
+            if (tabAudio[nf.dataset.tabId]){ tabAudio[nf.dataset.tabId] = false; renderTabs(); }
+          });
+        }
         f.parentNode.insertBefore(nf, f);
         tabFrames[f.dataset.tabId] = nf;
         if (dashEl === f) dashEl = nf;
@@ -14533,6 +14590,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       function setFrameSrc(f, url){
         if (!f) return;
+        webviewProbe();
         var wantWv = /^https?:\/\//i.test(url || '') && webviewOK();
         if (wantWv !== (f.tagName === 'WEBVIEW')) f = frameSwap(f, wantWv);
         f.__ptSrc = url;
