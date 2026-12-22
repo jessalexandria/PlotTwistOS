@@ -421,6 +421,7 @@ function shellWebviews() {
                        they ride dom events). the zinc window's
                        own pages run unisolated, match that */
                     prefs.contextIsolation = false;
+                    prefs.nodeIntegrationInSubFrames = true;
                 }
             } catch (err) {}
         });
