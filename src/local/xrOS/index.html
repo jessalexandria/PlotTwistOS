@@ -7892,7 +7892,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1383</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1384</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14673,7 +14673,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var url = String(data.url || '');
         var path = '';
         try { path = new URL(url).pathname; } catch (err){}
-        if (path.indexOf('/apps') === 0){
+        if (path === '/apps' || path === '/apps/' || path === '/apps/index.html'){
           frame.__ptSrc = '/apps/';
           var live0 = i === activeTab ? tabState() : tabs[i];
           if (live0.dash || live0.icon || live0.appName){ updateTab(id, { dash: '', icon: '', appName: '', dashAway: false }); renderTabs(); syncNavButtons(); }
