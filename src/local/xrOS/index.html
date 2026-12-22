@@ -7892,7 +7892,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1426</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1427</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14530,9 +14530,62 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         mainEl.insertBefore(f, listEl);
         return f;
       }
+      /* remote pages in the app: this shell is a webview guest,
+         and a guest cannot host webviews of its own (on electron
+         44 the nested webview never attaches, which is why the
+         swap above never engaged and x, the meta apps, amazon
+         and snapchat died in iframes). so a remote site lives in
+         a real webview owned by the app window, laid exactly
+         over this frame: the frame stays as the geometry
+         placeholder, this loop reports where it is, and the
+         host reports the page's real address and title back
+         into applyFrameMeta like any other navigation */
+      var ptOverlayOK = false, ptOverlaySeq = 0, ptOvLoopOn = false;
+      function ptOvSend(m){ try { window.dispatchEvent(new CustomEvent('pt-overlay', { detail: m })); } catch (e){} }
+      window.addEventListener('pt-overlay-nav', function(e){
+        var d = e.detail || {};
+        if (d.op === 'hello'){ ptOverlayOK = true; return; }
+        if (d.op !== 'nav' || !d.id) return;
+        Object.keys(tabFrames).forEach(function(k){
+          var fr = tabFrames[k];
+          if (fr && fr.__ovId === d.id) applyFrameMeta(fr, d);
+        });
+      });
+      if (location.protocol === 'plot-twist:') ptOvSend({ op: 'hello', id: 'shell' });
+      function ptOvSync(f){
+        if (!f || !f.__ovId) return;
+        var r = f.getBoundingClientRect();
+        var vis = r.width > 4 && r.height > 4
+          && win.classList.contains('open') && !win.classList.contains('minimized')
+          && cur.path === '' && f.classList.contains('tab-on')
+          && !document.body.classList.contains('ps-launched');
+        var m = { op: vis ? 'show' : 'hide', id: f.__ovId, url: f.__ovUrl || '',
+          rect: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } };
+        var sig = JSON.stringify(m);
+        if (f.__ovSig === sig) return;
+        f.__ovSig = sig;
+        ptOvSend(m);
+      }
+      function ptOvLoop(){
+        var any = false;
+        Object.keys(tabFrames).forEach(function(k){ var f = tabFrames[k]; if (f && f.__ovId){ any = true; ptOvSync(f); } });
+        if (any) requestAnimationFrame(ptOvLoop); else ptOvLoopOn = false;
+      }
+      function ptOvKick(){ if (!ptOvLoopOn){ ptOvLoopOn = true; requestAnimationFrame(ptOvLoop); } }
       function setFrameSrc(f, url){
         if (!f) return;
-        var wantWv = /^https?:\/\//i.test(url || '') && webviewOK();
+        var remote = /^https?:\/\//i.test(url || '');
+        if (remote && ptOverlayOK){
+          if (!f.__ovId) f.__ovId = 'ov-' + (f.dataset.tabId || 'x') + '-' + (++ptOverlaySeq);
+          f.__ovUrl = url;
+          f.__ptSrc = url;
+          if (!f.__ovBlank){ f.__ovBlank = true; try { f.src = 'about:blank'; } catch (e){} }
+          ptOvKick();
+          ptOvSync(f);
+          return;
+        }
+        if (f.__ovId){ ptOvSend({ op: 'close', id: f.__ovId }); f.__ovId = null; f.__ovUrl = ''; f.__ovSig = ''; }
+        var wantWv = remote && webviewOK();
         if (wantWv !== (f.tagName === 'WEBVIEW')) f = frameSwap(f, wantWv);
         f.__ptSrc = url;
         f.src = url;
@@ -14585,6 +14638,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       function killFrame(id){
         var f = tabFrames[id];
+        if (f && f.__ovId){ ptOvSend({ op: 'close', id: f.__ovId }); f.__ovId = null; }
         if (f){ f.removeAttribute('src'); f.remove(); }
         delete tabFrames[id];
         delete tabAudio[id];

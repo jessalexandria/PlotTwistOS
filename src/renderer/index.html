@@ -738,6 +738,10 @@
                 clearBorder(i);
             }
             addBorder(nextOpen);
+            if (ptOverlayBox) {
+                var homeWv = document.getElementById('webview' + nextOpen);
+                ptOverlayBox.style.display = (homeWv && homeWv === window.__ptHomeWebview) ? '' : 'none';
+            }
             try { layoutPinnedTabs(); } catch (e) {}
         }
 
@@ -752,6 +756,74 @@
             let t = document.getElementById(`idleTab${tab}`);
             t.style.borderWidth = "0px"
             t.style.borderColor = "rgb(0, 0, 0)"
+        }
+
+        /* ============ plot twist overlay pages ============
+           the shell runs as a webview guest and a guest cannot
+           host webviews of its own, so the remote sites it shows
+           in its windows live in real webviews owned here, laid
+           exactly over the shell's frames. the shell reports
+           each frame's rect and url; navigations and titles are
+           reported back into the guest. an overlay's own
+           window-open never opens a window: the main process
+           navigates the same view instead (registered below). */
+        var ptOverlayBox = null;
+        var ptOverlayMap = {};
+        var ptOverlayIpc = null;
+        try { ptOverlayIpc = require('electron').ipcRenderer; } catch (e) {}
+        function ptOverlayEnsureBox() {
+            if (ptOverlayBox) return ptOverlayBox;
+            ptOverlayBox = document.createElement('div');
+            ptOverlayBox.id = 'ptOverlayBox';
+            ptOverlayBox.style.cssText = 'position:absolute;inset:0;z-index:500;pointer-events:none;overflow:hidden;';
+            document.body.appendChild(ptOverlayBox);
+            return ptOverlayBox;
+        }
+        function ptOverlayHandle(hostWv, m) {
+            if (!m || !m.id) return;
+            if (m.op === 'hello') { try { hostWv.send('pt-overlay-nav', { op: 'hello', id: m.id }); } catch (e) {} return; }
+            var ov = ptOverlayMap[m.id];
+            if (m.op === 'close') {
+                if (ov) {
+                    if (ptOverlayIpc && ov.__ptWcId) ptOverlayIpc.send('pt-overlay-unregister', ov.__ptWcId);
+                    ov.remove();
+                    delete ptOverlayMap[m.id];
+                }
+                return;
+            }
+            if (!ov) {
+                ov = document.createElement('webview');
+                ov.setAttribute('useragent', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+                ov.setAttribute('allowpopups', '');
+                ov.style.cssText = 'position:absolute;background:#000;pointer-events:auto;';
+                ov.__ptReport = function () {
+                    try { hostWv.send('pt-overlay-nav', { op: 'nav', id: m.id, url: ov.getURL(), title: ov.getTitle(), icon: ov.__ptIcon || '' }); } catch (e) {}
+                };
+                ov.addEventListener('did-navigate', ov.__ptReport);
+                ov.addEventListener('did-navigate-in-page', ov.__ptReport);
+                ov.addEventListener('page-title-updated', ov.__ptReport);
+                ov.addEventListener('page-favicon-updated', function (e) {
+                    if (e.favicons && e.favicons[0]) ov.__ptIcon = e.favicons[0];
+                    ov.__ptReport();
+                });
+                ov.addEventListener('dom-ready', function () {
+                    try {
+                        ov.__ptWcId = ov.getWebContentsId();
+                        if (ptOverlayIpc) ptOverlayIpc.send('pt-overlay-register', ov.__ptWcId);
+                    } catch (e) {}
+                    ov.__ptReport();
+                });
+                ptOverlayEnsureBox().appendChild(ov);
+                ptOverlayMap[m.id] = ov;
+            }
+            if (m.url && ov.__ptUrl !== m.url) { ov.__ptUrl = m.url; ov.src = m.url; }
+            if (m.op === 'hide' || !m.rect) { ov.style.display = 'none'; return; }
+            var hr = hostWv.getBoundingClientRect();
+            ov.style.display = '';
+            ov.style.left = (hr.left + m.rect.x) + 'px';
+            ov.style.top = (hr.top + m.rect.y) + 'px';
+            ov.style.width = m.rect.w + 'px';
+            ov.style.height = m.rect.h + 'px';
         }
 
         function createNewWebview() {
@@ -793,7 +865,9 @@
             // The preload script intercepts window.open / target=_blank
             // first and sends zinc-new-tab via ipc instead:
             wv.addEventListener('ipc-message', function(e){
-                if (e.channel === 'zinc-new-tab') {
+                if (e.channel === 'pt-overlay') {
+                    if (isTotlHomeUrl(tabUrl)) ptOverlayHandle(wv, e.args && e.args[0]);
+                } else if (e.channel === 'zinc-new-tab') {
                     console.log('[zinc] ipc new-tab:', e.args[0]);
                     zincRouteOpen(e.args[0]);
                 } else if (e.channel === 'zinc-xr-toggle') {
