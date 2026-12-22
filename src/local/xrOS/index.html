@@ -7892,7 +7892,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1420</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1421</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14167,9 +14167,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     if (b && b.dataset.url){
       /* a segment navigates the active window to
-         that level of the address */
+         that level of the address, as a back move:
+         forward brings the page it left back */
       e.stopPropagation();
-      if (window.__openUrlFromSearch) window.__openUrlFromSearch(b.dataset.url);
+      if (window.__crumbNav) window.__crumbNav(b.dataset.url);
+      else if (window.__openUrlFromSearch) window.__openUrlFromSearch(b.dataset.url);
       return;
     }
     /* the trail's empty space is the bar itself:
@@ -14608,7 +14610,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (i < 0) return;
         var iconWas = i === activeTab ? tabIcon : (tabs[i] ? tabs[i].icon : '');
         if (i === activeTab){
-          if ('dash' in f) tabDash = f.dash;
+          if ('dash' in f){ tabDash = f.dash; notePage(f.dash || '/apps/', f.appName || '', f.icon || ''); }
           if ('icon' in f) tabIcon = f.icon;
           if ('appName' in f) tabAppName = f.appName;
           if ('dashAway' in f) dashAway = f.dashAway;
@@ -14754,14 +14756,45 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       }
       var cur = { path: '', name: 'Applications' };
       var backStack = [], fwdStack = [], myTitles = [];
+      /* a real page history for this window's pages, the way a
+         browser keeps it: every page the frame reports is
+         recorded, back and forward move a pointer through the
+         list instead of replacing the view, and a fresh
+         navigation cuts the forward entries off */
+      var pageHist = [{ u: '/apps/', k: '/apps/', name: '', icon: '' }], pageIdx = 0, navExpect = '';
+      function pageKey(u){
+        u = String(u || ''); if (!u) return '';
+        if (/^totl\.us(\/|$)/i.test(u)) u = 'https://' + u;
+        var pu; try { pu = new URL(u, location.href); } catch (e){ return ''; }
+        var pth = pu.pathname;
+        if (pth === '/apps' || pth === '/apps/index.html') pth = '/apps/';
+        var h = pu.hostname || '';
+        if (h === 'totl.us' || h === 'www.totl.us' || h === 'totl' || h === location.hostname) return pth;
+        return h + pth;
+      }
+      function notePage(url, name, icon){
+        var k = pageKey(url); if (!k) return;
+        if (navExpect && k === navExpect){ navExpect = ''; return; }
+        var curE = pageHist[pageIdx];
+        if (curE && curE.k === k) return;
+        if (pageIdx > 0 && pageHist[pageIdx - 1].k === k){ pageIdx--; }
+        else if (pageIdx < pageHist.length - 1 && pageHist[pageIdx + 1].k === k){ pageIdx++; }
+        else { pageHist = pageHist.slice(0, pageIdx + 1); pageHist.push({ u: url, k: k, name: name || '', icon: icon || '' }); pageIdx = pageHist.length - 1; }
+        syncNavButtons(); if (window.shSyncNav) window.shSyncNav();
+      }
+      function restorePage(j){
+        pageIdx = j;
+        var e = pageHist[j];
+        navExpect = e.k;
+        if (e.k === '/apps/'){ tabDash = ''; tabIcon = ''; tabAppName = ''; dashAway = false; }
+        else { tabDash = e.u; tabIcon = e.icon || faviconFor(e.u); tabAppName = e.name || ''; dashAway = true; dashFwd = null; }
+        renderTabs(); load(); syncNavButtons(); if (window.shSyncNav) window.shSyncNav();
+      }
       var inst = { el: win, key: key, isTemplate: false };
       function titleFor(path){ return path ? path.split('/').pop() : 'Applications'; }
       function serverPath(path){ var lp = path.toLowerCase(); if (lp === 'downloads') return ''; if (lp.indexOf('downloads/') === 0) return path.slice(10); return path; }
       function addrFor(path){ return path ? 'totl.us/games/roms/' + path : 'totl.us/apps/'; }
-      function isCurrent(){
-        var w = window.shCurWin ? window.shCurWin() : null;
-        return !!w && w.t === titleFor(cur.path) && myTitles.length > 0;
-      }
+      function isCurrent(){ return activeWindowInst() === inst; }
       function pushTitle(){
         var t = titleFor(cur.path);
         myTitles.push(t);
@@ -15030,6 +15063,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         cur = a.cur; backStack = a.backStack; fwdStack = a.fwdStack;
         tabDash = a.dash; tabIcon = a.icon; tabAppName = a.appName;
         dashAway = !!a.dash; dashFwd = null;
+        pageHist = [{ u: tabDash || '/apps/', k: pageKey(tabDash || '/apps/'), name: tabAppName || '', icon: tabIcon || '' }]; pageIdx = 0; navExpect = '';
         renderTabs(); syncNavButtons();
         /* the search bar follows the shared window too, but
            only on a side where this window is the one the bar
@@ -15139,8 +15173,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var fwdBtn = win.querySelector('.roms-fwd');
       function syncNavButtons(){
         if (!cur) return;
-        if (backBtn) backBtn.disabled = !(backStack.length > 0 || (cur.path === '' && dashAway));
-        if (fwdBtn) fwdBtn.disabled = !(fwdStack.length > 0 || (cur.path === '' && dashFwd));
+        if (backBtn) backBtn.disabled = !(backStack.length > 0 || pageIdx > 0 || (cur.path === '' && dashAway));
+        if (fwdBtn) fwdBtn.disabled = !(fwdStack.length > 0 || pageIdx < pageHist.length - 1 || (cur.path === '' && dashFwd));
       }
       if (backBtn) backBtn.addEventListener('click', function(){ if (!backBtn.disabled){ goBack(); syncNavButtons(); } });
       if (fwdBtn) fwdBtn.addEventListener('click', function(){ if (!fwdBtn.disabled){ goFwd(); syncNavButtons(); } });
@@ -15175,10 +15209,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         load();
       }
       function goBack(){
+        if (cur.path === '' && pageIdx > 0){ restorePage(pageIdx - 1); return; }
         if (cur.path === '' && dashAway){
           /* back keeps the page it is leaving, or forward
              has nothing to return to */
           dashFwd = tabDash ? { dash: tabDash, icon: tabIcon, appName: tabAppName } : null;
+          navExpect = '/apps/'; pageHist = [{ u: '/apps/', k: '/apps/', name: '', icon: '' }]; pageIdx = 0;
           resetDash(); renderTabs(); syncNavButtons(); if (window.shSyncNav) window.shSyncNav(); return;
         }
         if (!backStack.length) return;
@@ -15189,6 +15225,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         load();
       }
       function goFwd(){
+        if (cur.path === '' && pageIdx < pageHist.length - 1){ restorePage(pageIdx + 1); return; }
         if (cur.path === '' && dashFwd){
           tabDash = dashFwd.dash; tabIcon = dashFwd.icon; tabAppName = dashFwd.appName;
           dashFwd = null; dashAway = true;
@@ -15252,15 +15289,25 @@ document.getElementById('xrBtn').addEventListener('click', function(){
            its frame dies and its folder state goes with
            it. there is no other tab to land on */
         killFrame(tabs[activeTab].id);
-        cur = { path: '', name: 'Applications' }; backStack = []; fwdStack = [];
+        cur = { path: '', name: 'Applications' };
+        navExpect = pageKey(url);
+        pageHist = pageHist.slice(0, pageIdx + 1);
+        pageHist.push({ u: url, k: navExpect, name: name || '', icon: icon || faviconFor(url) });
+        pageIdx = pageHist.length - 1;
         dashFwd = null; tabDash = url; tabAppName = name || ''; tabIcon = icon || faviconFor(url); dashAway = true;
         renderTabs(); load(); syncNavButtons();
       };
       inst.api = {
         isCurrent: isCurrent,
-        canBack: function(){ return backStack.length > 0 || (cur.path === '' && dashAway); },
-        canFwd: function(){ return fwdStack.length > 0 || (cur.path === '' && !!dashFwd); },
-        back: goBack, fwd: goFwd, refresh: load, goTo: goTo
+        canBack: function(){ return backStack.length > 0 || pageIdx > 0 || (cur.path === '' && dashAway); },
+        canFwd: function(){ return fwdStack.length > 0 || pageIdx < pageHist.length - 1 || (cur.path === '' && !!dashFwd); },
+        back: goBack, fwd: goFwd, refresh: load, goTo: goTo,
+        crumbTo: function(url){
+          var k = pageKey(url); if (!k) return false;
+          for (var j = pageIdx - 1; j >= 0; j--){ if (pageHist[j].k === k){ restorePage(j); return true; } }
+          inst.openUrlTab(url, '', '', false, true, true);
+          return true;
+        }
       };
       function openRoms(){
         activeInst = inst;
@@ -15283,11 +15330,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         cur = { path: '', name: 'Applications' };
         backStack = []; fwdStack = [];
         tabDash = ''; tabIcon = ''; tabAppName = ''; dashAway = false; dashFwd = null;
+        pageHist = [{ u: '/apps/', k: '/apps/', name: '', icon: '' }]; pageIdx = 0; navExpect = '';
         /* a window spawned for an app loads that app and
            nothing else, no dashboard flash before it */
         if (pendingTab){
           tabDash = pendingTab.url; tabAppName = pendingTab.name || '';
           tabIcon = pendingTab.icon || faviconFor(pendingTab.url); dashAway = true;
+          pageHist = [{ u: pendingTab.url, k: pageKey(pendingTab.url), name: pendingTab.name || '', icon: tabIcon }]; pageIdx = 0;
           pendingTab = null;
         }
         pushTitle();
@@ -15689,6 +15738,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (window.__syncShellWinState) window.__syncShellWinState();
       if (window.__refreshWinIcons) window.__refreshWinIcons();
       return inst;
+    };
+    window.__crumbNav = function(url){
+      var inst = activeWindowInst();
+      if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open')) inst = o; });
+      if (!inst){ window.__spawnExplorerTab(url, '', ''); return; }
+      activeInst = inst;
+      if (inst.el.classList.contains('minimized') && window.__restoreFromDock) window.__restoreFromDock(inst.el);
+      inst.el.classList.remove('minimized');
+      if (window.__raiseWin) window.__raiseWin(inst.el);
+      if (inst.api && inst.api.crumbTo) inst.api.crumbTo(url);
+      if (window.__syncShellWinState) window.__syncShellWinState();
+      if (window.__refreshWinIcons) window.__refreshWinIcons();
     };
     window.__openUrlFromSearch = function(url){
       var inst = activeWindowInst();
