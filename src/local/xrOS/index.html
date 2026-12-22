@@ -7894,7 +7894,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1385</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1386</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13926,6 +13926,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       acc += '/' + p;
       var label = p;
       try { label = decodeURIComponent(p); } catch (e) {}
+      /* the labels read as names: hyphens become
+         spaces and every word is capitalised, the
+         address itself keeps the real slug */
+      label = label.replace(/-/g, ' ').replace(/(^|\s)(\S)/g, function(m, a, b){ return a + b.toUpperCase(); });
       segs.push({ label: label, url: acc + (i === parts.length - 1 ? tail : '') });
     });
     return segs;
