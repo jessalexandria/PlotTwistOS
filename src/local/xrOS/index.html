@@ -7892,7 +7892,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1391</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1392</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14606,6 +14606,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function updateTab(id, f){
         var i = tabIndexById(id);
         if (i < 0) return;
+        var iconWas = i === activeTab ? tabIcon : (tabs[i] ? tabs[i].icon : '');
         if (i === activeTab){
           if ('dash' in f) tabDash = f.dash;
           if ('icon' in f) tabIcon = f.icon;
@@ -14615,6 +14616,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         } else {
           Object.keys(f).forEach(function(k){ tabs[i][k] = f[k]; });
         }
+        if ('icon' in f && f.icon !== iconWas && window.__refreshWinIcons) window.__refreshWinIcons();
       }
       function resetDash(){
         dashAway = false;
@@ -18263,9 +18265,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         else if (p.kind === 'win') w = document.getElementById('appwin-' + p.appKey);
         else if (p.kind === 'game') document.querySelectorAll('.appwin.gamewin').forEach(function(g){ if (!w && g.dataset.url === p.url) w = g; });
         if (w && (w.__closing || w.classList.contains('win-closing'))) w = null;
-        want.push({ key: 'pin:' + p.key, icon: p.icon, title: p.name, win: w,
+        /* while the pin's window is open its icon is the
+           favicon of the page the window is showing now:
+           navigate and the pin follows. with no window
+           open the pin keeps the icon it was pinned with */
+        var pinIcon = p.icon;
+        if (w && w.__explorerTabs && w.__explorerTabs.length){
+          var pat = w.__explorerTabs.filter(function(t){ return t.active; })[0] || w.__explorerTabs[0];
+          if (pat && pat.icon) pinIcon = pat.icon;
+        }
+        want.push({ key: 'pin:' + p.key, icon: pinIcon, title: p.name, win: w,
           explorer: !!(w && (w.id === 'romsWindow' || w.classList.contains('roms-clone'))),
-          tabs: [{ icon: p.icon, title: p.name, active: true }],
+          tabs: [{ icon: pinIcon, title: p.name, active: true }],
           min: !!(w && (w.classList.contains('minimized') || w.classList.contains('dock-min') || !!w.__shrinking)),
           fn: function(btn){
             var ww = null;
