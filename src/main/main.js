@@ -411,7 +411,17 @@ function shellWebviews() {
                'zinc-new-tab', which the shell's frame swap
                routes into a new Plot Twist window */
             try {
-                if (contents.getURL().indexOf('plot-twist://totl/') === 0) prefs.preload = path.join(__dirname, 'preload.js');
+                if (contents.getURL().indexOf('plot-twist://totl/') === 0) {
+                    prefs.preload = path.join(__dirname, 'preload.js');
+                    /* the preload must share the page's world:
+                       guests default to an isolated preload
+                       world where its window.open gate and its
+                       isZincBrowser flag never reach page
+                       scripts (its host forwards still work,
+                       they ride dom events). the zinc window's
+                       own pages run unisolated, match that */
+                    prefs.contextIsolation = false;
+                }
             } catch (err) {}
         });
     });
