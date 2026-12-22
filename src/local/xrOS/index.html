@@ -7893,7 +7893,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1430</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1431</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14546,6 +14546,19 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       window.addEventListener('pt-overlay-nav', function(e){
         var d = e.detail || {};
         if (d.op === 'hello'){ ptOverlayOK = true; return; }
+        if (d.op === 'module' && d.id){
+          /* the app window draws the module over the overlay
+             (this shell's own module is under the webview
+             there); its clicks land back on the real buttons */
+          Object.keys(tabFrames).forEach(function(k){
+            var fr = tabFrames[k];
+            if (fr && fr.__ovId === d.id){
+              var b = win.querySelector(d.act === 'close' ? '.aw-mini-close' : '.aw-mini-min');
+              if (b) b.click();
+            }
+          });
+          return;
+        }
         if (d.op !== 'nav' || !d.id) return;
         Object.keys(tabFrames).forEach(function(k){
           var fr = tabFrames[k];
@@ -14560,7 +14573,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           && win.classList.contains('open') && !win.classList.contains('minimized')
           && cur.path === '' && f.classList.contains('tab-on')
           && !document.body.classList.contains('ps-launched');
-        var m = { op: vis ? 'show' : 'hide', id: f.__ovId, url: f.__ovUrl || '',
+        /* the window's module rides along: where it is and
+           which glyph it wears, so the app window can draw
+           its twin over the webview */
+        var mod = null;
+        if (vis && !win.classList.contains('full') && !document.body.classList.contains('xros-full-open')){
+          var mm = win.querySelector('.aw-mini-module');
+          if (mm){
+            var mr = mm.getBoundingClientRect();
+            if (mr.width > 4) mod = { x: Math.round(mr.left), y: Math.round(mr.top), big: win.classList.contains('max') ? 1 : 0 };
+          }
+        }
+        var m = { op: vis ? 'show' : 'hide', id: f.__ovId, url: f.__ovUrl || '', mod: mod,
           rect: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } };
         var sig = JSON.stringify(m);
         if (f.__ovSig === sig) return;

@@ -779,16 +779,6 @@
             document.body.appendChild(ptOverlayBox);
             return ptOverlayBox;
         }
-        /* video fullscreen stays inside the overlay webview: a
-           guest's native requestFullscreen expands the guest to
-           the whole app window and drives the app itself in and
-           out of fullscreen (verified in electron), and there is
-           no api to constrain it to the webview rect. so the
-           guest gets a shim instead: requestFullscreen expands
-           the element to fill the webview viewport only, fires
-           the usual fullscreenchange, and exit/escape restores
-           it. the app window is never touched. */
-        var ptOverlayFsShim = "(function(){\n  if (window.__ptFsShim) return; window.__ptFsShim = true;\n  var cur = null, prevStyle = null;\n  function setFsEl(el){\n    try { Object.defineProperty(document, 'fullscreenElement', { configurable:true, get:function(){ return cur; } }); } catch(e){}\n    try { Object.defineProperty(document, 'webkitFullscreenElement', { configurable:true, get:function(){ return cur; } }); } catch(e){}\n  }\n  function fire(){\n    document.dispatchEvent(new Event('fullscreenchange'));\n    document.dispatchEvent(new Event('webkitfullscreenchange'));\n  }\n  function enter(el){\n    if (cur === el) return Promise.resolve();\n    if (cur) exit(true);\n    cur = el; prevStyle = el.getAttribute('style');\n    el.style.setProperty('position','fixed','important');\n    el.style.setProperty('inset','0','important');\n    el.style.setProperty('width','100%','important');\n    el.style.setProperty('height','100%','important');\n    el.style.setProperty('max-width','none','important');\n    el.style.setProperty('max-height','none','important');\n    el.style.setProperty('margin','0','important');\n    el.style.setProperty('z-index','2147483647','important');\n    el.style.setProperty('background','#000','important');\n    setFsEl(el); fire();\n    return Promise.resolve();\n  }\n  function exit(silent){\n    if (!cur) return Promise.resolve();\n    var el = cur; cur = null;\n    if (prevStyle === null) el.removeAttribute('style'); else el.setAttribute('style', prevStyle);\n    prevStyle = null; setFsEl(null);\n    if (!silent) fire();\n    return Promise.resolve();\n  }\n  Element.prototype.requestFullscreen = function(){ return enter(this); };\n  Element.prototype.webkitRequestFullscreen = function(){ enter(this); };\n  Element.prototype.webkitRequestFullScreen = Element.prototype.webkitRequestFullscreen;\n  document.exitFullscreen = function(){ return exit(false); };\n  document.webkitExitFullscreen = function(){ exit(false); };\n  document.webkitCancelFullScreen = document.webkitExitFullscreen;\n  try { Object.defineProperty(document, 'fullscreenEnabled', { configurable:true, get:function(){ return true; } }); } catch(e){}\n  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && cur) exit(false); }, true);\n  setFsEl(null);\n})();\n";
         function ptOverlayHandle(hostWv, m) {
             if (!m || !m.id) return;
             if (m.op === 'hello') { try { hostWv.send('pt-overlay-nav', { op: 'hello', id: m.id }); } catch (e) {} return; }
@@ -796,6 +786,7 @@
             if (m.op === 'close') {
                 if (ov) {
                     if (ptOverlayIpc && ov.__ptWcId) ptOverlayIpc.send('pt-overlay-unregister', ov.__ptWcId);
+                    if (ov.__ptMod) ov.__ptMod.remove();
                     ov.remove();
                     delete ptOverlayMap[m.id];
                 }
@@ -804,6 +795,8 @@
             if (!ov) {
                 ov = document.createElement('webview');
                 ov.setAttribute('useragent', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36');
+                try { ov.setAttribute('preload', new URL('../main/overlay-preload.js', window.location.href).href); }
+                catch (e) { ov.setAttribute('preload', '../main/overlay-preload.js'); }
                 ov.setAttribute('allowpopups', '');
                 ov.style.cssText = 'position:absolute;background:#000;pointer-events:auto;';
                 ov.__ptReport = function () {
@@ -822,19 +815,54 @@
                         if (ptOverlayIpc) ptOverlayIpc.send('pt-overlay-register', ov.__ptWcId);
                     } catch (e) {}
                     ov.__ptReport();
-                    try { ov.executeJavaScript(ptOverlayFsShim).catch(function(){}); } catch (e) {}
                 });
                 ptOverlayEnsureBox().appendChild(ov);
                 ptOverlayMap[m.id] = ov;
             }
             if (m.url && ov.__ptUrl !== m.url) { ov.__ptUrl = m.url; ov.src = m.url; }
-            if (m.op === 'hide' || !m.rect) { ov.style.display = 'none'; return; }
             var hr = hostWv.getBoundingClientRect();
+            /* the window's top right module cannot paint over a
+               webview from inside the shell, so the app window
+               draws its twin here, over the overlay, wired to the
+               same buttons in the shell */
+            if (!ov.__ptMod) {
+                var modEl = document.createElement('div');
+                modEl.style.cssText = 'position:absolute;display:none;align-items:center;gap:2px;padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.13);background:rgba(24,24,32,.5);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);pointer-events:auto;';
+                var btnCss = 'width:34px;height:34px;border-radius:999px;border:0;background:transparent;color:#fff;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;';
+                var bT = document.createElement('button');
+                bT.style.cssText = btnCss;
+                bT.title = 'maximize';
+                var bC = document.createElement('button');
+                bC.style.cssText = btnCss + 'background:rgba(0,0,0,.18);';
+                bC.title = 'close';
+                bC.textContent = '\u2715';
+                (function (id) {
+                    bT.addEventListener('click', function () { try { hostWv.send('pt-overlay-nav', { op: 'module', id: id, act: 'toggle' }); } catch (e) {} });
+                    bC.addEventListener('click', function () { try { hostWv.send('pt-overlay-nav', { op: 'module', id: id, act: 'close' }); } catch (e) {} });
+                })(m.id);
+                modEl.appendChild(bT);
+                modEl.appendChild(bC);
+                ptOverlayEnsureBox().appendChild(modEl);
+                ov.__ptMod = modEl;
+                ov.__ptModT = bT;
+            }
+            if (m.op === 'hide' || !m.rect) { ov.style.display = 'none'; ov.__ptMod.style.display = 'none'; return; }
             ov.style.display = '';
             ov.style.left = (hr.left + m.rect.x) + 'px';
             ov.style.top = (hr.top + m.rect.y) + 'px';
             ov.style.width = m.rect.w + 'px';
             ov.style.height = m.rect.h + 'px';
+            if (m.mod) {
+                ov.__ptModT.innerHTML = m.mod.big
+                    ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg>'
+                    : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>';
+                ov.__ptModT.title = m.mod.big ? 'minimize' : 'maximize';
+                ov.__ptMod.style.display = 'flex';
+                ov.__ptMod.style.left = (hr.left + m.mod.x) + 'px';
+                ov.__ptMod.style.top = (hr.top + m.mod.y) + 'px';
+            } else {
+                ov.__ptMod.style.display = 'none';
+            }
         }
 
         function createNewWebview() {
