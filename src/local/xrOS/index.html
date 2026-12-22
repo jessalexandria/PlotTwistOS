@@ -7891,7 +7891,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1379</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1380</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14284,7 +14284,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          the size and spot it had, no exceptions */
       xrosSaved = { active: active, touched: false,
         geo: wins.map(function(w){
-          return { el: w, left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height, transform: w.style.transform };
+          return { el: w, left: w.style.left, top: w.style.top, width: w.style.width, height: w.style.height, transform: w.style.transform, max: w.classList.contains('max') };
         }) };
       /* every window resizes to the set mini size and
          takes the top right, the window hierarchy kept
@@ -14324,7 +14324,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         g.el.style.width = g.width;
         g.el.style.height = g.height;
         g.el.style.transform = g.transform;
+        if (g.max){
+          g.el.classList.add('max');
+          g.el.style.left = '16px';
+          g.el.style.top = '16px';
+          g.el.style.width = (innerWidth - 32) + 'px';
+          g.el.style.height = Math.max(200, Math.round((window.__dockBottom ? window.__dockBottom() : innerHeight - 68) - 16)) + 'px';
+        }
       });
+      if (window.__syncShellWinState) window.__syncShellWinState();
       /* a window born inside the room has no saved
          geometry: it takes the normal spawn instead of
          staying mini in the corner */
@@ -14342,6 +14350,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       prepared = up;
       if (up){ document.body.classList.add('xros-closing'); clearRoom(); }
       else restoreRoom();
+      if (window.__syncShellWinState) window.__syncShellWinState();
     };
     new MutationObserver(function(){
       var up = xrosUp();
@@ -14360,6 +14369,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         clearTimeout(xrosCloseT); document.body.classList.remove('xros-closing');
         document.body.classList.add('xros-fluid');
         clearRoom();
+        if (window.__syncShellWinState) window.__syncShellWinState();
         setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 650);
         return;
       }
@@ -14369,6 +14379,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       clearTimeout(xrosCloseT);
       document.body.classList.remove('xros-closing');
       restoreRoom();
+      if (window.__syncShellWinState) window.__syncShellWinState();
       setTimeout(function(){ document.body.classList.remove('xros-fluid'); }, 650);
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   })();
@@ -17656,12 +17667,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          window that is not full screen brings it back,
          switching back hides it again */
       var fw = window.__frontWin;
-      var frontFull = !!(fw && fw.classList && fw.classList.contains('open') && fw.classList.contains('full') && !fw.classList.contains('dock-min') && !fw.classList.contains('minimized'));
+      var homeOpen = document.body.classList.contains('ps-launched') && !document.body.classList.contains('ps-minimized') && !document.body.classList.contains('ps-home-mini');
+      var roomUp = homeOpen || document.body.classList.contains('xros-full-open');
+      var frontFull = !!(fw && fw.classList && fw.classList.contains('open') && fw.classList.contains('full') && !fw.classList.contains('dock-min') && !fw.classList.contains('minimized')) && !roomUp;
       document.body.classList.toggle('win-full', frontFull);
       /* a maximised window gets the same treatment as a
          full one for the desktop behind it: the background
          fades to black (her word 2026-12-21) */
-      var frontMax = !!(fw && fw.classList && fw.classList.contains('open') && fw.classList.contains('max') && !fw.classList.contains('minimized'));
+      var frontMax = !!(fw && fw.classList && fw.classList.contains('open') && fw.classList.contains('max') && !fw.classList.contains('minimized')) && !roomUp;
       document.body.classList.toggle('win-max', frontMax);
       /* the wallet widget belongs to the ring, and the
          ring is inert in a full screen window: if the
@@ -17694,7 +17707,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
       var fbo = document.getElementById('fullBlackout');
       if (fbo) fbo.style.zIndex = (frontFull || frontMax) ? String((parseInt(fw.style.zIndex || '0', 10) || 200050) - 1) : '';
-      var homeOpen = document.body.classList.contains('ps-launched') && !document.body.classList.contains('ps-minimized') && !document.body.classList.contains('ps-home-mini');
       var appMax = anyFull || document.body.classList.contains('xros-full-open');
       document.body.classList.toggle('join-lock', !!(appMax && homeOpen));
       var sg = window.__sceneGame || {};
