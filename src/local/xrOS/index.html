@@ -3491,8 +3491,8 @@ body.os-shell.ps-game-mini:not(.ps-minimized):not(.win-full) #psGameTrigger{ dis
    tab's favicon in front, the others stacked behind it
    trailing off to the right, spreading out to show
    every one while the mouse is on them */
-.sh-win-ic.explorer-ic{ width:var(--stack-w, 40px); }
-.sh-win-ic.explorer-ic:hover{ width:var(--stack-open-w, 40px); z-index:2; }
+.sh-win-ic.explorer-ic{ width:var(--stack-w, 44px); }
+.sh-win-ic.explorer-ic:hover{ width:var(--stack-open-w, 44px); z-index:2; }
 .sh-win-ic .wi-tab-ic{ position:absolute; top:5px; left:calc(5px + var(--i, 0) * 8px); width:30px; height:30px; object-fit:contain; border-radius:6px; transition:left .45s ease, opacity .45s ease; }
 .sh-win-ic.explorer-ic:hover .wi-tab-ic{ left:calc(5px + var(--i, 0) * 38px); opacity:1 !important; }
 .sh-win-ic.explorer-ic .wi-dot{ left:20px; }
@@ -7891,7 +7891,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1360</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1361</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18021,10 +18021,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       tabs.forEach(function(t){ byId[idOf(t)] = t; });
       var ordered = order.map(function(id){ return byId[id]; }).filter(Boolean);
       var sig = ordered.map(function(t){ return tabs.indexOf(t) + '|' + t.icon + '|' + t.title; }).join('~');
-      b.__wiW = 40 + Math.max(0, ordered.length - 1) * 8;
+      b.__wiW = 44 + Math.max(0, ordered.length - 1) * 8;
       b.__stackExtra = Math.max(0, ordered.length - 1) * 30;
       b.style.setProperty('--stack-w', b.__wiW + 'px');
-      b.style.setProperty('--stack-open-w', (40 + Math.max(0, ordered.length - 1) * 38) + 'px');
+      b.style.setProperty('--stack-open-w', (44 + Math.max(0, ordered.length - 1) * 38) + 'px');
       if (b.__stackSig === sig) return;
       b.__stackSig = sig;
       /* the same icon elements live on, so a newly selected
@@ -18627,7 +18627,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* no tabs: every dock icon is a single icon for
            its window's one view, no stack of tab icons */
         {
-          b.__wiW = 40; b.__stackSig = ''; b.__stackOrder = null;
+          b.__wiW = 44; b.__stackSig = ''; b.__stackOrder = null;
           b.querySelectorAll('img.wi-tab-ic').forEach(function(im, ix){ if (ix) im.remove(); else im.classList.remove('wi-tab-ic'); });
           var im0 = b.querySelector('img:not(.wi-xfade)');
           if (im0) wiSetIcon(b, im0, wiIconSrc(e.icon));
