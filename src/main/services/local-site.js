@@ -194,7 +194,7 @@ function createLocalSiteHandler(root, upstreamFetch) {
       /* the dashboard stays on this origin instead of redirecting,
          so the file explorer can keep its app clicks inside its
          own inner window */
-      const dashboard = u.pathname === '/dashboard' || u.pathname === '/dashboard/' || u.pathname === '/dashboard/index.html';
+      const dashboard = u.pathname === '/apps' || u.pathname === '/apps/' || u.pathname === '/apps/index.html';
       if ((isNavigation(request) && !dashboard) || !upstreamFetch) {
         return new Response(null, { status: 302, headers: { location: online } });
       }

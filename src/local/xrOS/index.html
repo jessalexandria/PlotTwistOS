@@ -5521,7 +5521,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   (function(){
     if (document.documentElement.classList.contains('embed-xrOS')) return;
     var f = document.getElementById('appsPinFrame');
-    if (f) f.src = '/apps/?embed=1';
+    if (f) f.src = '/dashboard/?embed=1';
   })();
 </script>
   <div id="shellBar">
@@ -5594,7 +5594,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   (function(){
     if (document.documentElement.classList.contains('embed-xrOS')) return;
     var f = document.querySelector('#romsWindow .roms-dash');
-    if (f) f.src = '/dashboard/';
+    if (f) f.src = '/apps/';
   })();
 </script>
 <div id="uniWindow">
@@ -7326,14 +7326,14 @@ function xrosFullTargetRect(){
 function openXrosWindow(){
   cancelXrosClose();
   xrosWindow.style.zIndex = XROS_TOP_Z;
-  if (window.shPushTitle) window.shPushTitle('Totl', 'https://totl.us/apps/', 'totl.us/apps');
+  if (window.shPushTitle) window.shPushTitle('Totl', 'https://totl.us/dashboard/', 'totl.us/dashboard');
   if (xrosMini) maximizeXrosWindow(false); // reopening always lands full screen
   else xrosWindow.style.transform = '';
   xrosWindow.classList.add('open');
   syncXrosFullClass();
   if (!xrosLoaded){
     xrosLoaded = true;
-    xrosFrame.src = 'https://totl.us/apps/?embed=1&v=' + Date.now();
+    xrosFrame.src = 'https://totl.us/dashboard/?embed=1&v=' + Date.now();
   }
 }
 // this script is a module, so the declaration above is not a global;
@@ -7552,10 +7552,10 @@ function openXrosWindowMini(){
   const closeWasPending = cancelXrosClose();
   const wasOpen = xrosWindow.classList.contains('open');
   xrosWindow.style.zIndex = XROS_TOP_Z;
-  if (window.shPushTitle) window.shPushTitle('Totl', 'https://totl.us/apps/', 'totl.us/apps');
+  if (window.shPushTitle) window.shPushTitle('Totl', 'https://totl.us/dashboard/', 'totl.us/dashboard');
   if (!xrosLoaded){
     xrosLoaded = true;
-    xrosFrame.src = 'https://totl.us/apps/?embed=1&v=' + Date.now();
+    xrosFrame.src = 'https://totl.us/dashboard/?embed=1&v=' + Date.now();
   }
   if (!wasOpen && !closeWasPending){
     const size = xrosMiniSize();
@@ -7891,7 +7891,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1367</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1368</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14581,13 +14581,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       function resetDash(){
         dashAway = false;
         tabDash = ''; tabIcon = ''; tabAppName = '';
-        if (dashEl) setFrameSrc(dashEl, '/dashboard/');
+        if (dashEl) setFrameSrc(dashEl, '/apps/');
       }
       function wireDash(frame){
         var id = frame.dataset.tabId;
         var doc = null;
         try { doc = frame.contentDocument; } catch (e){}
-        if (!doc || !doc.location || doc.location.pathname.indexOf('/dashboard') !== 0){
+        if (!doc || !doc.location || doc.location.pathname.indexOf('/apps') !== 0){
           if (frame.__ptSrc) updateTab(id, { dashAway: true });
         } else {
           updateTab(id, { dashAway: false });
@@ -14652,8 +14652,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var url = String(data.url || '');
         var path = '';
         try { path = new URL(url).pathname; } catch (err){}
-        if (path.indexOf('/dashboard') === 0){
-          frame.__ptSrc = '/dashboard/';
+        if (path.indexOf('/apps') === 0){
+          frame.__ptSrc = '/apps/';
           var live0 = i === activeTab ? tabState() : tabs[i];
           if (live0.dash || live0.icon || live0.appName){ updateTab(id, { dash: '', icon: '', appName: '', dashAway: false }); renderTabs(); syncNavButtons(); }
           return;
@@ -14717,7 +14717,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var inst = { el: win, key: key, isTemplate: false };
       function titleFor(path){ return path ? path.split('/').pop() : 'Applications'; }
       function serverPath(path){ var lp = path.toLowerCase(); if (lp === 'downloads') return ''; if (lp.indexOf('downloads/') === 0) return path.slice(10); return path; }
-      function addrFor(path){ return path ? 'totl.us/games/roms/' + path : 'totl.us/dashboard/'; }
+      function addrFor(path){ return path ? 'totl.us/games/roms/' + path : 'totl.us/apps/'; }
       function isCurrent(){
         var w = window.shCurWin ? window.shCurWin() : null;
         return !!w && w.t === titleFor(cur.path) && myTitles.length > 0;
@@ -14983,7 +14983,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         tabs.forEach(function(tb){ keep[tb.id] = tb; });
         Object.keys(tabFrames).forEach(function(id){
           if (!keep[id]) killFrame(id);
-          else if (old[id] && (keep[id].dash || '') !== (old[id].dash || '') && !sameUrl(tabFrames[id].__ptSrc, keep[id].dash || '/dashboard/')) killFrame(id);
+          else if (old[id] && (keep[id].dash || '') !== (old[id].dash || '') && !sameUrl(tabFrames[id].__ptSrc, keep[id].dash || '/apps/')) killFrame(id);
         });
         activeTab = Math.max(0, Math.min(tabs.length - 1, parseInt(state.active, 10) || 0));
         var a = tabs[activeTab];
@@ -15115,7 +15115,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var f = frameFor(tabs[activeTab].id);
           dashEl = f;
           syncFrames();
-          var want = tabDash || '/dashboard/';
+          var want = tabDash || '/apps/';
           if (!sameUrl(f.__ptSrc, want)) setFrameSrc(f, want);
           return;
         }
@@ -18118,7 +18118,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var js = rw.__joinState ? rw.__joinState() : null;
         var av = js && js.list ? js.list[js.active || 0] : null;
         if (!av) return;
-        var u = av.dash ? pinNormUrl(av.dash) : '/dashboard';
+        var u = av.dash ? pinNormUrl(av.dash) : '/apps';
         if (u === wantU) found = rw;
       });
       return found;
@@ -19159,7 +19159,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var js = w.__joinState ? w.__joinState() : null;
           var av = js && js.list ? js.list[js.active || 0] : null;
           if (av && av.dash) pinRec = { key: 'view:' + pinNormUrl(av.dash), kind: 'view', url: av.dash, name: av.appName || av.name || 'App', icon: av.icon || '' };
-          else if (av) pinRec = { key: 'view:/dashboard/', kind: 'view', url: '/dashboard/', name: av.appName || av.name || 'Applications', icon: av.icon || '/favicon.ico' };
+          else if (av) pinRec = { key: 'view:/apps/', kind: 'view', url: '/apps/', name: av.appName || av.name || 'Applications', icon: av.icon || '/favicon.ico' };
         } else if (w.classList.contains('gamewin')){
           if (w.dataset.url) pinRec = { key: 'game:' + w.dataset.url, kind: 'game', url: w.dataset.url, name: w.dataset.title || 'Game', icon: 'retroarch.png' };
         } else if (w.classList.contains('appwin')){
