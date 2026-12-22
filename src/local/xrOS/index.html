@@ -3560,6 +3560,7 @@ body.os-shell.win-full{ background-color:#000 !important; background-image:none 
 #fullBlackout{ position:fixed; inset:0; background:#000; pointer-events:none; opacity:0; visibility:hidden; transition:opacity .6s ease, visibility 0s .6s; }
 body.os-shell.win-full #fullBlackout{ opacity:1; visibility:visible; transition:opacity .6s ease; }
 body.os-shell.win-max #fullBlackout{ opacity:1; visibility:visible; transition:opacity .6s ease; }
+body.os-shell.win-min-fade #fullBlackout{ opacity:0; }
 /* window order is the user's: opening or closing xrOS never
    re-stacks anything. the shared browser and live tv stay over
    xrOS by their normal app tier, and the file explorer stays
@@ -7892,7 +7893,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1427</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1428</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18086,8 +18087,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (win.__animating) return;
       var btn = win.dataset.pinKey ? wiKeys['pin:' + win.dataset.pinKey] : (win.dataset.wiKey ? wiKeys[win.dataset.wiKey] : wiKeys['win:' + win.id]);
       var cls = win.classList.contains('appwin') ? 'dock-min' : 'minimized';
-      if (btn && !win.__shrinking) dockShrink(win, btn, function(){ win.classList.add(cls); syncShellWinState(); });
-      else { win.classList.add(cls); syncShellWinState(); }
+      /* a maximized window holds the desktop black; when it
+         minimizes the black fades back to the desktop picture
+         in step with the shrink (.6s, the same ease), not in a
+         snap after the window is already gone */
+      var holdsBlack = win === window.__frontWin && (document.body.classList.contains('win-max') || document.body.classList.contains('win-full'));
+      if (holdsBlack) document.body.classList.add('win-min-fade');
+      var done = function(){ document.body.classList.remove('win-min-fade'); win.classList.add(cls); syncShellWinState(); };
+      if (btn && !win.__shrinking) dockShrink(win, btn, done);
+      else done();
     };
     window.__restoreFromDock = function(win){
       if (win.__animating) return;
