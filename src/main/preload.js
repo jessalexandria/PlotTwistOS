@@ -389,10 +389,17 @@ function zincCod4MainWorld() {
     // the file explorer dashboard keeps its apps inside its own
     // inner window; never turn those clicks into tabs
     if (window !== window.top && location.pathname.indexOf('/dashboard') === 0) return;
-    // Override window.open
+    // Override window.open. an open with no user activation
+    // behind it is a popup ad (they fire from timers and ad
+    // frames, never from a click): it is swallowed whole, the
+    // way a browser blocks it, instead of becoming a new tab.
+    // a real click carries transient activation, so genuine
+    // opens route exactly as before
     var origOpen = window.open;
     window.open = function(url){
         if (url) {
+            var ua = navigator.userActivation;
+            if (ua && !ua.isActive) return null;
             ipcRenderer.sendToHost('zinc-new-tab', url);
             return null;
         }
