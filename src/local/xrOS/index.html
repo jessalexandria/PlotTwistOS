@@ -3435,7 +3435,7 @@ html body.ps-avatars #totlLogo{ display:block !important; top:30px !important; l
    bigger like before, and it slides in and out with the dock on the
    same .45s transform instead of popping */
 body.os-shell #totlRing{ display:none !important; }
-.sh-ring-btn{ position:relative; left:-1.5px; width:40px; height:40px; border-radius:50%; border:0; padding:0;
+.sh-ring-btn{ position:relative; left:-1px; width:40px; height:40px; border-radius:50%; border:0; padding:0;
   background:none; cursor:pointer; flex:none; display:grid; place-items:center;
   transition:transform .2s ease, opacity .25s ease; }
 /* the ring dims on hover, and stays dimmed while its popup
@@ -3447,7 +3447,7 @@ body.os-shell #totlRing{ display:none !important; }
    audio, so the tray gap widens there to keep them apart */
 html.is-zinc .sh-tray{ gap:7px; }
 html.is-zinc #shMuteBtn{ margin-left:0; }
-html.is-zinc .sh-ring-btn{ left:-1.5px; }
+html.is-zinc .sh-ring-btn{ left:-1px; }
 
 /* dock trigger on the shell: the original thin line floating slightly
    above the xrOS window edge; it fades out as the dock slides in and
@@ -7892,7 +7892,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1412</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1413</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
