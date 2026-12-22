@@ -812,24 +812,11 @@ function sendUrlToShell(url) {
   }
 }
 
-/* plot twist overlay guests: remote pages the renderer hosts as
-   webviews over the shell's windows. a window-open from one of
-   these never becomes a new window or a new tab (that is how the
-   popup ads got in): it navigates the same view, the way links
-   inside the shell's own windows already behave. */
-const ptOverlayGuests = new Set();
-electron.ipcMain.on('pt-overlay-register', (event, id) => { if (id) ptOverlayGuests.add(id); });
-electron.ipcMain.on('pt-overlay-unregister', (event, id) => { ptOverlayGuests.delete(id); });
-
 // Native window-open from any webview guest (pages that open windows
 // without the preload intercepting first).
 app.on('web-contents-created', (event, contents) => {
   if (contents.getType() !== 'webview') return;
   contents.setWindowOpenHandler(async ({ url }) => {
-    if (ptOverlayGuests.has(contents.id)) {
-      if (/^https?:\/\//i.test(url)) { try { contents.loadURL(url); } catch (e) {} }
-      return { action: 'deny' };
-    }
     const hit = await nativeAppForUrl(url);
     if (hit) await launchNativeApp(hit);
     else sendUrlToShell(url);

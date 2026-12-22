@@ -465,19 +465,3 @@ function zincCod4MainWorld() {
         }, { passive: true, capture: true });
     });
 })();
-
-/* =====================================================================
-   plot twist overlay pages: the shell page runs inside a webview
-   guest, and a guest cannot host webviews of its own (on electron
-   44 the nested webview never attaches), so remote sites the shell
-   shows in its windows live in real webviews owned by the app
-   window, laid exactly over the shell's frames. the shell asks
-   through a window event, the host answers and reports the page's
-   navigations back the same way the xr cursor channels do.
-   ===================================================================== */
-window.addEventListener('pt-overlay', function(e) {
-    try { ipcRenderer.sendToHost('pt-overlay', e.detail || {}); } catch(err){}
-});
-ipcRenderer.on('pt-overlay-nav', function(e, data) {
-    try { window.dispatchEvent(new CustomEvent('pt-overlay-nav', { detail: data || {} })); } catch(err){}
-});
