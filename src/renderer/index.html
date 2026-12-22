@@ -787,6 +787,7 @@
                 if (ov) {
                     if (ptOverlayIpc && ov.__ptWcId) ptOverlayIpc.send('pt-overlay-unregister', ov.__ptWcId);
                     if (ov.__ptMod) ov.__ptMod.remove();
+                    if (ov.__ptGrab) ov.__ptGrab.forEach(function(g){ g.remove(); });
                     ov.remove();
                     delete ptOverlayMap[m.id];
                 }
@@ -846,7 +847,41 @@
                 ov.__ptMod = modEl;
                 ov.__ptModT = bT;
             }
-            if (m.op === 'hide' || !m.rect) { ov.style.display = 'none'; ov.__ptMod.style.display = 'none'; return; }
+            /* the window's bottom edge and bottom right
+               corner resize handles sit under the overlay,
+               so transparent grab strips ride over those
+               exact spots and their pointer lands back on
+               the real handles in the shell. small format
+               only, big and full have no handles */
+            if (!ov.__ptGrab) {
+                ov.__ptGrab = ['s', 'se'].map(function (zone) {
+                    var g = document.createElement('div');
+                    g.style.cssText = 'position:absolute;display:none;pointer-events:auto;cursor:' + (zone === 's' ? 'ns-resize' : 'nwse-resize') + ';';
+                    g.addEventListener('pointerdown', function (e) {
+                        if (e.button !== 0) return;
+                        e.preventDefault();
+                        try { g.setPointerCapture(e.pointerId); } catch (err) {}
+                        var send = function (phase, ev) {
+                            var hr2 = hostWv.getBoundingClientRect();
+                            try { hostWv.send('pt-overlay-nav', { op: 'grab', id: m.id, zone: zone, phase: phase, x: Math.round(ev.clientX - hr2.left), y: Math.round(ev.clientY - hr2.top) }); } catch (err) {}
+                        };
+                        send('down', e);
+                        var mv = function (ev) { send('move', ev); };
+                        var up = function (ev) {
+                            send('up', ev);
+                            g.removeEventListener('pointermove', mv);
+                            g.removeEventListener('pointerup', up);
+                            g.removeEventListener('pointercancel', up);
+                        };
+                        g.addEventListener('pointermove', mv);
+                        g.addEventListener('pointerup', up);
+                        g.addEventListener('pointercancel', up);
+                    });
+                    ptOverlayEnsureBox().appendChild(g);
+                    return g;
+                });
+            }
+            if (m.op === 'hide' || !m.rect) { ov.style.display = 'none'; ov.__ptMod.style.display = 'none'; ov.__ptGrab.forEach(function(g){ g.style.display = 'none'; }); return; }
             ov.style.display = '';
             ov.style.left = (hr.left + m.rect.x) + 'px';
             ov.style.top = (hr.top + m.rect.y) + 'px';
@@ -863,6 +898,27 @@
             } else {
                 ov.__ptMod.style.display = 'none';
             }
+            /* shell popups and menus over this frame are cut
+               out of the webview so they paint and click
+               through the hole like over a normal window */
+            if (m.occ && m.occ.length) {
+                var d = 'M0 0 H' + m.rect.w + ' V' + m.rect.h + ' H0 Z';
+                m.occ.forEach(function (o) { d += ' M' + o.x + ' ' + o.y + ' H' + (o.x + o.w) + ' V' + (o.y + o.h) + ' H' + o.x + ' Z'; });
+                ov.style.clipPath = "path(evenodd, '" + d + "')";
+            } else {
+                ov.style.clipPath = '';
+            }
+            var gx = hr.left + m.rect.x, gy = hr.top + m.rect.y;
+            ov.__ptGrab[0].style.display = m.small ? 'block' : 'none';
+            ov.__ptGrab[0].style.left = (gx + 32) + 'px';
+            ov.__ptGrab[0].style.top = (gy + m.rect.h - 10) + 'px';
+            ov.__ptGrab[0].style.width = Math.max(0, m.rect.w - 64) + 'px';
+            ov.__ptGrab[0].style.height = '10px';
+            ov.__ptGrab[1].style.display = m.small ? 'block' : 'none';
+            ov.__ptGrab[1].style.left = (gx + m.rect.w - 32) + 'px';
+            ov.__ptGrab[1].style.top = (gy + m.rect.h - 32) + 'px';
+            ov.__ptGrab[1].style.width = '32px';
+            ov.__ptGrab[1].style.height = '32px';
         }
 
         function createNewWebview() {

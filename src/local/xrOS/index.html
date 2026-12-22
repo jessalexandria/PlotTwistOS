@@ -7893,7 +7893,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1432</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1433</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14559,6 +14559,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           });
           return;
         }
+        if (d.op === 'grab' && d.id){
+          /* the app window's bottom and bottom right grab
+             strips sit over the overlay where this window's
+             own resize handles are underneath it; their
+             pointer lands back on the real handles */
+          var gh = win.querySelector('.aw-rz-' + d.zone);
+          if (!gh) return;
+          var gev = new PointerEvent(d.phase === 'down' ? 'pointerdown' : d.phase === 'move' ? 'pointermove' : 'pointerup',
+            { clientX: d.x, clientY: d.y, button: 0, buttons: d.phase === 'up' ? 0 : 1, pointerId: 7, bubbles: true });
+          if (d.phase === 'down') gh.dispatchEvent(gev); else window.dispatchEvent(gev);
+          return;
+        }
         if (d.op !== 'nav' || !d.id) return;
         Object.keys(tabFrames).forEach(function(k){
           var fr = tabFrames[k];
@@ -14584,7 +14596,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             if (mr.width > 4) mod = { x: Math.round(mr.left), y: Math.round(mr.top), big: win.classList.contains('max') ? 1 : 0 };
           }
         }
-        var m = { op: vis ? 'show' : 'hide', id: f.__ovId, url: f.__ovUrl || '', mod: mod,
+        /* shell popups and menus paint under the overlay
+           too, same as the module did: report where the
+           visible ones sit over this frame so the app
+           window can cut them out of the webview and they
+           show and click like they do over a normal window */
+        var occ = [];
+        if (vis){
+          document.querySelectorAll('#appsPop.show, #appsPinPop.show, #wiCtxMenu.show, #wiTabTip.show, #shVolPop.show, #shDatePop.show, #shSessPop.show, #walletDrawer.open, .pt-join-pop').forEach(function(el){
+            var er = el.getBoundingClientRect();
+            var x1 = Math.max(er.left, r.left), y1 = Math.max(er.top, r.top);
+            var x2 = Math.min(er.right, r.right), y2 = Math.min(er.bottom, r.bottom);
+            if (x2 - x1 > 2 && y2 - y1 > 2) occ.push({ x: Math.round(x1 - r.left), y: Math.round(y1 - r.top), w: Math.round(x2 - x1), h: Math.round(y2 - y1) });
+          });
+        }
+        var m = { op: vis ? 'show' : 'hide', id: f.__ovId, url: f.__ovUrl || '', mod: mod, occ: occ,
+          small: vis && !win.classList.contains('max') && !win.classList.contains('full') ? 1 : 0,
           rect: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } };
         var sig = JSON.stringify(m);
         if (f.__ovSig === sig) return;
