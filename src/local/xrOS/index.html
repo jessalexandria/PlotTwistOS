@@ -3338,7 +3338,7 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 #shWinIcons{ position:absolute; left:426px; bottom:16px; z-index:2147483002; display:flex; align-items:center; gap:9px; transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
 /* the plus sits right of the search bar and slides right as
    window icons join the dock, always ending up on their right */
-#shPlusBtn{ position:absolute; left:426px; bottom:28.5px; z-index:2147483002; width:18px; height:18px; border-radius:0; border:0; background:none; color:rgba(255,255,255,.85); font-size:11px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease, filter .25s ease; }
+#shPlusBtn{ position:absolute; left:422px; bottom:28.5px; z-index:2147483002; width:18px; height:18px; border-radius:0; border:0; background:none; color:rgba(255,255,255,.85); font-size:11px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease, filter .25s ease; }
 .sh-win-ic{ width:44px; min-width:0; height:44px; border-radius:10px; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, transform .45s ease, visibility .3s, background .25s ease, box-shadow .25s ease; }
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.45); }
@@ -7891,7 +7891,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1357</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1358</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18692,7 +18692,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* the plus keeps the same 8px gap on its left
            that the dock icons keep between each other */
         pb.style.right = 'auto';
-        var pbLeft = (liveBtns.length ? (452 + Math.round(wiRowWidth() * .96)) : 426) + wiHoverExtra;
+        var pbLeft = (liveBtns.length ? (448 + Math.round(wiRowWidth() * .96)) : 422) + wiHoverExtra;
         if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
