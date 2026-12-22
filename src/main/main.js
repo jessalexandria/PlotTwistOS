@@ -403,6 +403,16 @@ function shellWebviews() {
             var src = String((params && params.src) || '');
             prefs.webviewTag = src.indexOf('plot-twist://totl/') === 0
                 || src === 'https://totl.us/xrOS' || src.indexOf('https://totl.us/xrOS/') === 0;
+            /* a webview hosted by the shell page itself gets
+               the app preload, the same one the zinc tabs
+               carried: its window.open gate swallows opens
+               with no user activation behind them (popup ads)
+               and hands real opens to the host as
+               'zinc-new-tab', which the shell's frame swap
+               routes into a new Plot Twist window */
+            try {
+                if (contents.getURL().indexOf('plot-twist://totl/') === 0) prefs.preload = path.join(__dirname, 'preload.js');
+            } catch (err) {}
         });
     });
 }

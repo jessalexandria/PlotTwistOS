@@ -7893,7 +7893,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1435</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1436</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14566,6 +14566,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           });
           nf.addEventListener('media-paused', function(){
             if (tabAudio[nf.dataset.tabId]){ tabAudio[nf.dataset.tabId] = false; renderTabs(); }
+          });
+          /* the guest preload hands real opens (a click
+             carried them) to the host as zinc-new-tab;
+             opens with no activation never leave the
+             guest at all, that is the popup ad gate */
+          nf.addEventListener('ipc-message', function(e){
+            if (e.channel === 'zinc-new-tab' && e.args && e.args[0] && window.__openExplorerTab) window.__openExplorerTab(e.args[0]);
           });
         }
         f.parentNode.insertBefore(nf, f);
