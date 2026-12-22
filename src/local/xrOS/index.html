@@ -3324,6 +3324,8 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 #shCrumbs.on{ display:flex; }
 #shCrumbs .sh-crumb{ background:none; border:0; padding:2px 4px; font:inherit; color:inherit; cursor:pointer; border-radius:5px; flex:none; }
 #shCrumbs .sh-crumb:hover{ color:#fff; background:rgba(255,255,255,.12); }
+#shCrumbs .sh-crumb-cur{ cursor:text; }
+#shCrumbs .sh-crumb-cur:hover{ color:inherit; background:none; }
 #shCrumbs .sh-crumb-sep{ opacity:.45; flex:none; }
 .sh-searchwrap.crumbs-on #shSearch{ opacity:0 !important; pointer-events:none; }
 .sh-searchwrap #shRefreshBtn{ position:absolute; right:7px; top:50%; transform:translateY(-50%); width:28px; height:28px; }
@@ -7892,7 +7894,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1384</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1385</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13953,7 +13955,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       b.type = 'button';
       b.className = 'sh-crumb';
       b.textContent = seg.label;
-      b.dataset.url = seg.url;
+      /* the last segment is the page already showing:
+         it carries no address and clicking it does
+         nothing */
+      if (i === segs.length - 1) b.classList.add('sh-crumb-cur');
+      else b.dataset.url = seg.url;
       box.appendChild(b);
     });
     wrap.classList.add('crumbs-on');
@@ -14148,6 +14154,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   var shCrumbsEl = document.getElementById('shCrumbs');
   if (shCrumbsEl) shCrumbsEl.addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('.sh-crumb') : null;
+    if (b && b.classList.contains('sh-crumb-cur')){ e.stopPropagation(); return; }
     if (b && b.dataset.url){
       /* a segment navigates the active window to
          that level of the address */
