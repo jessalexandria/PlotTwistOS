@@ -7891,7 +7891,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1371</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1372</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13906,8 +13906,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     else if (s.charAt(0) === '/'){ navBase = ''; path = s; }
     else return [];
-    var hostLabel = window.__prettyAddr(navBase ? navBase + '/' : 'https://totl.us/').replace(/\/$/, '');
-    var segs = [{ label: hostLabel, url: navBase ? navBase + '/' : '/' }];
+    var segs = [];
     var parts = path.split('/').filter(function(p){ return p !== ''; });
     var acc = navBase;
     parts.forEach(function(p, i){
