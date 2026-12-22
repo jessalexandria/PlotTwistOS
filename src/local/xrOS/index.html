@@ -7893,7 +7893,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1437</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1438</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17229,7 +17229,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           // the big widget spans the full height of the window
           // at the iphone ratio: 16px off the top, 16px off
           // the bottom, right edge 16px off the right
-          var ph = Math.round((f.height - 32) * .94);
+          var ph = Math.round((f.height - 32) * .97);
           if (ph < 300) ph = 300;
           var pw = Math.round(ph * 390 / 844);
           if (pw > f.width - 32) pw = f.width - 32;
@@ -17263,7 +17263,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          10px above the datetime; the width follows from
          the height at the iphone ratio, right edge 16px
          off the right */
-      var ph = Math.round(window.innerHeight * .8);
+      var ph = Math.round(window.innerHeight * .83);
       var pw = Math.round(ph * 390 / 844);
       if (pw > f.width - 32) { pw = f.width - 32; ph = Math.round(pw * 844 / 390); }
       appsPop.style.width = pw + 'px';
