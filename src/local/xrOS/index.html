@@ -14537,7 +14537,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         nf.name = f.name;
         nf.setAttribute('allow', dashAllow);
         nf.setAttribute('allowfullscreen', '');
-        if (toWv){ nf.setAttribute('useragent', PT_CHROME_UA); nf.setAttribute('allowpopups', ''); }
+        if (toWv){ nf.setAttribute('useragent', PT_CHROME_UA); nf.setAttribute('allowpopups', '');
+          /* the guest preload (set by main at attach) must
+             share the page's world or its window.open gate
+             never reaches page scripts: guests default to
+             an isolated preload world, the window's own
+             pages do not */
+          nf.setAttribute('webpreferences', 'contextIsolation=false'); }
         nf.addEventListener(toWv ? 'did-finish-load' : 'load', function(){ wireDash(nf); wireLinks(nf); });
         if (toWv){
           /* a webview guest is not a frame of this page, so
