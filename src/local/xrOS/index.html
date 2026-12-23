@@ -4428,20 +4428,15 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
     if (a.dataset.nav.indexOf('/xrOS/verse/') === 0) hpLaunchGame(a);
     else location.href = a.dataset.nav;
   });
-  /* games are plot twist windows: the home asks the shell to open
-     the game as a window of its own. if no shell answers (the home
-     opened on its own), the game opens in the home as before */
+  /* games open inside the xrOS window (her word 2026-12-22):
+     launching a game in xrOS loads it in the home's own game
+     frame, no shell window and no dock icon. the psx rom
+     launcher keeps its own tab, as before */
   function hpLaunchGame(a){
     hpRecentPush(a);
     var url = a.dataset.nav;
     if (url.indexOf('/xrOS/verse/psx/') === 0){ window.open(url, '_blank', 'noopener'); return; }
-    var nameEl = a.querySelector('.hp-n64r-name');
-    var title = nameEl ? nameEl.textContent : 'Game';
-    var acked = false;
-    function onAck(e){ if (e.data && e.data.totlGameLaunchAck){ acked = true; removeEventListener('message', onAck); } }
-    addEventListener('message', onAck);
-    try { window.top.postMessage({ totlGameLaunch: url, totlGameTitle: title }, '*'); } catch(err){}
-    setTimeout(function(){ removeEventListener('message', onAck); if (!acked) hpOpenGame(url); }, 400);
+    hpOpenGame(url);
   }
   /* recently played: launches are remembered newest first and
      the games tab leads with them in a sideways scroll row. the
@@ -7894,7 +7889,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1442</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1443</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
