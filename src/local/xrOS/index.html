@@ -7894,7 +7894,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1440</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1441</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19247,7 +19247,46 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var wiCtxMaxBtn = document.getElementById('wiCtxMaxBtn');
     var wiCtxPinBtn = document.getElementById('wiCtxPinBtn');
     var wiCtxPin = null;
-    function wiCtxHide(){ if (wiCtx) wiCtx.classList.remove('show'); wiCtxWin = null; wiCtxTab = null; wiCtxPin = null; }
+    var wiCtxAnchor = null;
+    var wiCtxTrackRaf = 0;
+    function wiCtxHide(){
+      if (wiCtx) wiCtx.classList.remove('show');
+      wiCtxWin = null; wiCtxTab = null; wiCtxPin = null; wiCtxAnchor = null;
+      if (wiCtxTrackRaf) cancelAnimationFrame(wiCtxTrackRaf);
+      wiCtxTrackRaf = 0;
+    }
+    /* the menu is centred on its icon and stays centred:
+       it used to be placed once at the right click, so
+       anything that moved the icon or resized the menu
+       after that (an icon still growing in, the dock
+       sliding, a font landing) left it sitting off centre
+       for good. while it is open it re-centres on the
+       icon every frame, so no shift can strand it */
+    function wiCtxPlace(){
+      if (!wiCtx || !wiCtxAnchor || !wiCtxAnchor.isConnected) return;
+      var r = wiCtxAnchor.getBoundingClientRect();
+      var mw = wiCtx.offsetWidth;
+      var left = Math.max(8, Math.min(r.left + r.width / 2 - mw / 2, innerWidth - mw - 8));
+      if (Math.abs(left - (parseFloat(wiCtx.style.left) || 0)) > 0.01) wiCtx.style.left = left + 'px';
+    }
+    function wiCtxShow(b){
+      wiCtxAnchor = b;
+      wiCtx.classList.add('show');
+      wiCtx.style.top = 'auto';
+      /* the right click popup always sits at the same
+         bottom as the other dock popup widgets */
+      wiCtx.style.bottom = wiPopBottom();
+      wiCtxPlace();
+      if (!wiCtxTrackRaf){
+        var track = function(){
+          wiCtxTrackRaf = 0;
+          if (!wiCtx.classList.contains('show') || !wiCtxAnchor) return;
+          wiCtxPlace();
+          wiCtxTrackRaf = requestAnimationFrame(track);
+        };
+        wiCtxTrackRaf = requestAnimationFrame(track);
+      }
+    }
     /* the menu lives while the pointer is on it and
        dies on mouse out, like the other dock popups
        (her word 2026-12-19) */
@@ -19289,12 +19328,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
           var wb0 = document.getElementById('wiCtxWinBtn'); if (wb0) wb0.style.display = 'none';
           wiCtxPin = { mode: 'unpin', rec: { key: wk0.slice(4) } };
           if (wiCtxPinBtn){ wiCtxPinBtn.style.display = ''; wiCtxPinBtn.textContent = 'Unpin from Task Bar'; }
-          wiCtx.classList.add('show');
-          var r0 = b.getBoundingClientRect();
-          var mw0 = wiCtx.offsetWidth;
-          wiCtx.style.left = Math.max(8, Math.min(r0.left + r0.width / 2 - mw0 / 2, innerWidth - mw0 - 8)) + 'px';
-          wiCtx.style.top = 'auto';
-          wiCtx.style.bottom = wiPopBottom();
+          wiCtxShow(b);
           return;
         }
         wiCtxHide();
@@ -19370,14 +19404,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         wiCtxPinBtn.style.display = wiCtxPin ? '' : 'none';
         wiCtxPinBtn.textContent = wiCtxPin && wiCtxPin.mode === 'unpin' ? 'Unpin from Task Bar' : 'Pin to Task Bar';
       }
-      wiCtx.classList.add('show');
-      var r = b.getBoundingClientRect();
-      var mw = wiCtx.offsetWidth, mh = wiCtx.offsetHeight;
-      wiCtx.style.left = Math.max(8, Math.min(r.left + r.width / 2 - mw / 2, innerWidth - mw - 8)) + 'px';
-      /* the right click popup always sits at the same
-         bottom as the other dock popup widgets */
-      wiCtx.style.top = 'auto';
-      wiCtx.style.bottom = wiPopBottom();
+      wiCtxShow(b);
     }, true);
     if (wiCtx){
       var wiCtxBtn = document.getElementById('wiCtxWinBtn') || wiCtx.querySelector('button');
