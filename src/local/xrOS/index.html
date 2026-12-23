@@ -3567,7 +3567,12 @@ body.os-shell.win-min-fade #fullBlackout{ opacity:0; }
    under it by its tier cap, so no state override is needed */
 .appwin iframe{ flex:1; width:100%; border:0; display:block; background:#000; transform-origin:0 0; transition:transform var(--wallet-motion); }
 .appwin:not(.full){ cursor:grab; }
-.appwin:not(.full) iframe{ pointer-events:none; }
+/* app and game minis are fully clickable like explorer
+   minis: the page inside takes real pointer input in
+   small and maximised alike, only full screen used to
+   revive it, which left inputs dead until then
+   (her report 2026-12-22, build 1447). dragging is
+   the top strip, resize is the corners and edges */
 /* the shared window chrome: a liquid glass module top right when
    maximised (minimize left, close right in a darkened circle) that
    fades out in the mini state, where a liquid glass x fades in */
@@ -7889,7 +7894,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1446</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1447</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14416,6 +14421,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var activeInst = null;
     var seq = 0;
     var pendingTab = null;
+    /* the webview probe answers once for every window:
+       kept per window, a fresh window spawned straight
+       to a remote address decided before its own probe
+       answered and stayed an iframe for good, so sites
+       that refuse framing were dead in it at every size
+       (build 1447). waiters re-run their frame swap the
+       moment the shared probe lands */
+    var ptWvOK = null, ptWvProbing = false, ptWvWaiters = [];
     /* the mini bar is always there now, no slide up or
        down and no window growth on hover: __barExt is
        retired and stays only as a no-op that strips the
@@ -14502,7 +14515,6 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          page hosted inside a webview guest can never host
          webviews of its own, so there the probe times out
          and iframes stay, exactly as before */
-      var ptWvOK = null, ptWvProbing = false;
       function webviewProbe(){
         if (ptWvOK !== null || ptWvProbing) return;
         if (location.protocol !== 'plot-twist:'){ ptWvOK = false; return; }
@@ -14514,6 +14526,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             if (done) return; done = true;
             ptWvOK = ok; ptWvProbing = false;
             try { wv.remove(); } catch (e) {}
+            if (ok){
+              var waiters = ptWvWaiters; ptWvWaiters = [];
+              waiters.forEach(function(fn){ try { fn(); } catch (e) {} });
+            }
           };
           wv.addEventListener('dom-ready', function(){ finish(true); });
           wv.setAttribute('style', 'position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden;pointer-events:none;');
@@ -14606,6 +14622,17 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         f.__ptSrc = url;
         f.src = url;
       }
+      /* a frame born before the shared probe answered is
+         an iframe holding a remote address: swap it the
+         moment the probe lands, same address, so the
+         window she just opened gets the real webview
+         instead of waiting for a second navigation */
+      ptWvWaiters.push(function(){
+        Object.keys(tabFrames).forEach(function(id){
+          var f = tabFrames[id];
+          if (f && f.tagName === 'IFRAME' && /^https?:\/\//i.test(f.__ptSrc || '')) setFrameSrc(f, f.__ptSrc);
+        });
+      });
       /* hyperlinks navigate inside the window they
          were clicked in (her word 2026-12-21): on
          pages the shell can reach (its own sites), a
@@ -17158,7 +17185,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
        behind it kept the front: when a frame takes
        focus, its window comes to the front instead */
     document.addEventListener('focusin', function(e){
-      if (e.target && e.target.tagName === 'IFRAME' && e.target.closest){
+      if (e.target && (e.target.tagName === 'IFRAME' || e.target.tagName === 'WEBVIEW') && e.target.closest){
         var w = e.target.closest('.appwin, #romsWindow, .roms-clone');
         if (w){
           var g = window.__frontGuard;
@@ -17170,7 +17197,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     window.addEventListener('blur', function(){
       setTimeout(function(){
         var a = document.activeElement;
-        if (a && a.tagName === 'IFRAME' && a.closest){
+        if (a && (a.tagName === 'IFRAME' || a.tagName === 'WEBVIEW') && a.closest){
           var w = a.closest('.appwin, #romsWindow, .roms-clone');
           var g = window.__frontGuard;
           if (w && !(g && Date.now() - g.t < 1500 && g.el !== w)){ raiseWin(w); if (window.__refreshWinIcons) window.__refreshWinIcons(); }
