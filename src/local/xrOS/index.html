@@ -7889,7 +7889,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1445</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1446</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18007,8 +18007,24 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (btn) dockGrow(best, btn);
       syncShellWinState();
     }
+    /* the black belongs to the front maximised or full
+       window: when that window minimises and no other
+       maximised or full window is staying up, the black
+       fades back to the desktop in step with the shrink.
+       with another one behind, the black stays (build
+       1444) and that window shows through */
+    function wiBlackFadeFor(win){
+      if (win !== window.__frontWin) return false;
+      if (!document.body.classList.contains('win-max') && !document.body.classList.contains('win-full')) return false;
+      var other = false;
+      document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open').forEach(function(w){
+        if (w !== win && (w.classList.contains('max') || w.classList.contains('full')) && !w.classList.contains('dock-min') && !w.classList.contains('minimized')) other = true;
+      });
+      return !other;
+    }
     function dockShrink(win, btn, hide){
       if (win.__animating) return;
+      if (wiBlackFadeFor(win)) document.body.classList.add('win-min-fade');
       win.__animating = true;
       win.__shrinking = true;
       refreshWinIcons();
@@ -18087,6 +18103,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       win.__shrinking = false;
       win.__animating = false;
       if (a.dir === 'shrink' && a.hide) a.hide();
+      document.body.classList.remove('win-min-fade');
       win.style.transition = 'none';
       if (a.pin){
         win.style.left = a.pin.left; win.style.top = a.pin.top;
@@ -18105,6 +18122,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var a = win.__dockAnim; if (!a) return false;
       clearTimeout(a.timer);
       a.dir = a.dir === 'shrink' ? 'grow' : 'shrink';
+      if (a.dir === 'grow') document.body.classList.remove('win-min-fade');
+      else if (wiBlackFadeFor(win)) document.body.classList.add('win-min-fade');
       win.__shrinking = a.dir === 'shrink';
       win.style.transform = a.dir === 'shrink' ? a.target : 'translate(0px, 0px) scale(1)';
       win.style.opacity = a.dir === 'shrink' ? '0' : '1';
@@ -18116,23 +18135,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (win.__animating) return;
       var btn = win.dataset.pinKey ? wiKeys['pin:' + win.dataset.pinKey] : (win.dataset.wiKey ? wiKeys[win.dataset.wiKey] : wiKeys['win:' + win.id]);
       var cls = win.classList.contains('appwin') ? 'dock-min' : 'minimized';
-      /* a maximized window holds the desktop black; when it
-         minimizes the black fades back to the desktop picture
-         in step with the shrink (.6s, the same ease), not in a
-         snap after the window is already gone */
-      var holdsBlack = win === window.__frontWin && (document.body.classList.contains('win-max') || document.body.classList.contains('win-full'));
-      /* but only when this window is the last one holding
-         the black: with another maximised or full window
-         behind it the black stays, and since it sits behind
-         every window now, that window shows through the
-         whole shrink with no fade over it */
-      if (holdsBlack){
-        var otherHolder = false;
-        document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open').forEach(function(w){
-          if (w !== win && (w.classList.contains('max') || w.classList.contains('full')) && !w.classList.contains('dock-min') && !w.classList.contains('minimized')) otherHolder = true;
-        });
-        if (!otherHolder) document.body.classList.add('win-min-fade');
-      }
+      /* the black fade rides the shrink itself: dockShrink
+         starts it when this window is the last maximised or
+         full one up, and dockFinish clears it (build 1446) */
       var done = function(){ document.body.classList.remove('win-min-fade'); win.classList.add(cls); syncShellWinState(); };
       if (btn && !win.__shrinking) dockShrink(win, btn, done);
       else done();
