@@ -7894,7 +7894,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1447</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1448</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -15848,8 +15848,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       if (window.__refreshWinIcons) window.__refreshWinIcons();
     };
     window.__openUrlFromSearch = function(url){
-      var inst = activeWindowInst();
-      if (!inst) instances.forEach(function(o){ if (!inst && o.el.classList.contains('open')) inst = o; });
+      /* search drives the focused window only: the front
+         window when it is a visible explorer window. with
+         no window focused it opens a new window and never
+         touches any existing one (her word 2026-12-23) */
+      var inst = null;
+      instances.forEach(function(o){
+        if (!inst && o.el === window.__frontWin && o.el.classList.contains('open') && !o.el.classList.contains('minimized') && !o.el.__shrinking) inst = o;
+      });
       if (!inst){ window.__spawnExplorerTab(url, '', ''); return; }
       activeInst = inst;
       if (inst.el.classList.contains('minimized') && window.__restoreFromDock) window.__restoreFromDock(inst.el);
