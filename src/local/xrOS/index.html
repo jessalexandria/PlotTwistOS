@@ -3674,6 +3674,14 @@ body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):no
 body.os-shell.xros-full-open:not(.win-full) #shWinIcons{ transform:translateY(0) !important; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shPlusBtn,
 body.os-shell.xros-full-open:not(.win-full) #shPlusBtn{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; transform:translateY(0) !important; }
+/* a game is up and the dock is summoned: it comes up in the
+   xrOS format, the same reduced dock xrOS open wears, not
+   the plot twist format (her word 2026-12-23). the right
+   side tray and the plus stay away, the room's pieces stay */
+body.os-shell.ps-game.dock-up:not(.ps-minimized) .sh-tray,
+body.os-shell.ps-game.dock-up:not(.ps-minimized) #shSessBtn,
+body.os-shell.ps-game.dock-up:not(.ps-minimized) .sh-datetime{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
+body.os-shell.ps-game.dock-up:not(.ps-minimized) #shPlusBtn{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
 #shPlusBtn.plus-wait{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
 body.os-shell.win-full #psGameTrigger{ display:block; visibility:visible; opacity:1; position:fixed; left:0; width:100%; bottom:0; height:40px; z-index:2147483000 !important; pointer-events:auto; background:transparent; transition:opacity .3s ease; }
 /* the 16px margin around xrOS is always black: a
@@ -3738,6 +3746,12 @@ body.os-shell.ps-game.dock-up #footerTrigger{ opacity:0 !important; pointer-even
 body.os-shell.ps-game:not(.ps-minimized) #shJoinBar{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; filter:grayscale(1); }
 body.os-shell.ps-game.dock-up:not(.ps-minimized) #shJoinBar{ opacity:.45 !important; filter:grayscale(1) brightness(.55); visibility:visible !important; pointer-events:none !important; }
 body.os-shell.ps-game:not(.ps-minimized) #shAvatar{ pointer-events:none; transform:translateY(calc(100% + 28px)); transition:transform .45s ease; }
+/* a game still running behind closed xrOS: the dock avatar
+   wears a purple breathing ring until she goes back in or
+   the game closes (her word 2026-12-23; this is the ring's
+   one job now) */
+body.os-shell.ps-game.ps-minimized #shAvatar, body.os-shell.ps-game-mini.ps-minimized #shAvatar{ animation:shGameRing 2.4s ease-in-out infinite; }
+@keyframes shGameRing{ 0%,100%{ box-shadow:0 0 0 2px rgba(168,85,247,.45), 0 0 12px 1px rgba(147,51,234,.35); } 50%{ box-shadow:0 0 0 3px rgba(192,132,252,.9), 0 0 24px 7px rgba(147,51,234,.55); } }
 body.os-shell.ps-game.dock-up #shAvatar{ pointer-events:auto; transform:translateY(0); }
 #shGameBack{ position:absolute; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:9700; cursor:pointer; padding:0; }
 body.os-shell.ps-game:not(.ps-minimized) #shGameBack{ display:flex; }
@@ -4583,12 +4597,17 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
     hpHideBack();
     if (wrap && wrap.style.display !== 'none' && !wrap.__fading){
       wrap.__fading = true;
+      var closingSrc = f ? f.src : '';
       wrap.style.transition = 'opacity .25s ease';
       wrap.style.opacity = '0';
       setTimeout(function(){
         wrap.__fading = false;
         wrap.style.opacity = ''; wrap.style.transition = '';
-        if (f && f.style.display !== 'none' && f.src !== 'about:blank') return;
+        /* bail only if a new game opened during the fade;
+           the old guard bailed on every normal close, so
+           quit faded the wrap and then restored it with the
+           game still running inside */
+        if (f && closingSrc && f.src !== closingSrc) return;
         hpTeardownGame(f, wrap);
       }, 250);
     } else if (!wrap || !wrap.__fading){
@@ -4820,7 +4839,10 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   hpQuit.querySelector('.hp-quit-no').addEventListener('click', function(){ hpQuit.style.display = 'none'; hpQuitCancel(); });
   hpQuit.querySelector('.hp-quit-yes').addEventListener('click', function(){ hpQuit.style.display = 'none'; hpCloseGame(); });
   hpQuit.addEventListener('click', function(e){ if (e.target === hpQuit){ hpQuit.style.display = 'none'; hpQuitCancel(); } });
-  function hpShowBack(){ hpBack.style.display = 'flex'; hpMini.style.display = 'flex'; hpDimChrome(false); }
+  /* her word 2026-12-23: no top right module on a game, no
+     minimise or close buttons up there. just the back button
+     at the top left, and it asks before quitting */
+  function hpShowBack(){ hpBack.style.display = 'flex'; hpMini.style.display = 'none'; hpDimChrome(false); }
   function hpHideBack(){ hpBack.style.display = 'none'; hpMini.style.display = 'none'; hpQuit.style.display = 'none'; }
   /* when the shell puts this window away while a game runs, it
      asks for the game to be muted; relay that to the game frame */
@@ -4875,6 +4897,18 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
     if (e.data && e.data.totlGameMini === 'close'){ hpCloseGame(); return; }
     if (e.data && e.data.totlGameMini === 'off'){ hpDimChrome(false); return; }
     if (e.data && e.data.totlGameMini === 'askquit'){ hpQuit.style.display = 'flex'; return; }
+    if (e.data && typeof e.data.totlGamePause === 'boolean'){
+      var pf3 = document.getElementById('xrosGameFrame');
+      var openNow = pf3 && pf3.style.display !== 'none';
+      window.__gamePaused = e.data.totlGamePause && !!openNow;
+      if (pf3 && pf3.contentWindow){
+        try { pf3.contentWindow.postMessage({ totlScenePause: e.data.totlGamePause ? 1 : 0 }, '*'); } catch(err){}
+        try { pf3.contentWindow.postMessage({ totlMute: e.data.totlGamePause }, '*'); } catch(err){}
+      }
+      if (e.data.totlGamePause){ try { pf3.blur(); } catch(err){} }
+      else if (openNow){ try { pf3.focus(); pf3.contentWindow.focus(); } catch(err){} }
+      return;
+    }
     if (!e.data || typeof e.data.totlHomeMute !== 'boolean') return;
     var f = document.getElementById('xrosGameFrame');
     if (f && f.contentWindow){ try { f.contentWindow.postMessage({ totlMute: e.data.totlHomeMute }, '*'); } catch(err){} }
@@ -7894,7 +7928,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1448</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1449</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -13442,16 +13476,11 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   function minimizePs(){
     if (!psWin || psWin.classList.contains('minimized')) return;
     if (psHomeMini){ restorePs(); return; }
-    if ((document.body.classList.contains('ps-game-mini') || document.body.classList.contains('ps-game')) && window.__sceneGame && window.__sceneGame.open){
-      /* a game is running: putting the home away keeps the game
-         floating over the desktop as its own movable window, the
-         shell window itself becomes the game window */
-      var done = false;
-      psRectWaiter = function(rect){ done = true; if (rect) psEnterHomeMini(rect); else psMinimizeNormal(); };
-      psPostScene({ totlHomeMiniPrep: 1 });
-      setTimeout(function(){ if (!done){ psRectWaiter = null; psMinimizeNormal(); } }, 300);
-      return;
-    }
+    /* her word 2026-12-23: a game running changes nothing
+       here. back to plot twist closes xrOS and pauses the
+       game (the pause rides the ps-minimized watcher below);
+       the game stays full screen in the room for the way
+       back in. no floating mini window any more */
     psMinimizeNormal();
   }
   function psMinimizeNormal(){
@@ -17075,8 +17104,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         var w = pf && pf.contentWindow;
         if (w){
           w.postMessage({ totlHomeMute: want }, '*');
+          w.postMessage({ totlGamePause: want }, '*');
           var inner = w.document.querySelector('iframe');
-          if (inner && inner.contentWindow) inner.contentWindow.postMessage({ totlHomeMute: want }, '*');
+          if (inner && inner.contentWindow){
+            inner.contentWindow.postMessage({ totlHomeMute: want }, '*');
+            inner.contentWindow.postMessage({ totlGamePause: want }, '*');
+          }
         }
       } catch(e){}
     }
