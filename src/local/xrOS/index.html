@@ -7889,7 +7889,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1443</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1444</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -17856,7 +17856,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         w.classList.toggle('covered', frontFull && w !== fw);
       });
       var fbo = document.getElementById('fullBlackout');
-      if (fbo) fbo.style.zIndex = (frontFull || frontMax) ? String((parseInt(fw.style.zIndex || '0', 10) || 200050) - 1) : '';
+      if (fbo){
+        /* the black sits behind ALL windows (her word
+           2026-12-22): one step under the lowest open
+           window, never between two of them, so minimising
+           one maximised window shows the one behind it at
+           once instead of a black sheet fading away */
+        if (frontFull || frontMax){
+          var lowZ = null;
+          document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open, #xrosWindow.open').forEach(function(w){
+            if (w.classList.contains('dock-min') || w.classList.contains('minimized')) return;
+            var z = parseInt(w.style.zIndex || '0', 10) || 200050;
+            if (lowZ === null || z < lowZ) lowZ = z;
+          });
+          fbo.style.zIndex = String((lowZ === null ? 200050 : lowZ) - 1);
+        } else fbo.style.zIndex = '';
+      }
       var appMax = anyFull || document.body.classList.contains('xros-full-open');
       document.body.classList.toggle('join-lock', !!(appMax && homeOpen));
       var sg = window.__sceneGame || {};
@@ -18106,7 +18121,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          in step with the shrink (.6s, the same ease), not in a
          snap after the window is already gone */
       var holdsBlack = win === window.__frontWin && (document.body.classList.contains('win-max') || document.body.classList.contains('win-full'));
-      if (holdsBlack) document.body.classList.add('win-min-fade');
+      /* but only when this window is the last one holding
+         the black: with another maximised or full window
+         behind it the black stays, and since it sits behind
+         every window now, that window shows through the
+         whole shrink with no fade over it */
+      if (holdsBlack){
+        var otherHolder = false;
+        document.querySelectorAll('.appwin.open, #romsWindow.open, .roms-clone.open').forEach(function(w){
+          if (w !== win && (w.classList.contains('max') || w.classList.contains('full')) && !w.classList.contains('dock-min') && !w.classList.contains('minimized')) otherHolder = true;
+        });
+        if (!otherHolder) document.body.classList.add('win-min-fade');
+      }
       var done = function(){ document.body.classList.remove('win-min-fade'); win.classList.add(cls); syncShellWinState(); };
       if (btn && !win.__shrinking) dockShrink(win, btn, done);
       else done();
