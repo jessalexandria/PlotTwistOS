@@ -4447,15 +4447,13 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
     if (a.dataset.nav.indexOf('/xrOS/verse/') === 0) hpLaunchGame(a);
     else location.href = a.dataset.nav;
   });
-  /* games open inside the xrOS window (her word 2026-12-22):
-     launching a game in xrOS loads it in the home's own game
-     frame, no shell window and no dock icon. the psx rom
-     launcher keeps its own tab, as before */
+  /* games open inside the xrOS window (her word 2026-12-22,
+     ps1 included 2026-12-23): launching a game in xrOS loads
+     it in the home's own game frame, no shell window, no
+     dock icon and no new tab, psx rom launches too */
   function hpLaunchGame(a){
     hpRecentPush(a);
-    var url = a.dataset.nav;
-    if (url.indexOf('/xrOS/verse/psx/') === 0){ window.open(url, '_blank', 'noopener'); return; }
-    hpOpenGame(url);
+    hpOpenGame(a.dataset.nav);
   }
   /* recently played: launches are remembered newest first and
      the games tab leads with them in a sideways scroll row. the
@@ -7928,7 +7926,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1449</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1450</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
