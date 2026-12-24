@@ -3748,12 +3748,17 @@ body.os-shell.ps-home-mini .ps-window{ border-radius:12px !important; box-shadow
 html body.os-shell.ps-game:not(.ps-minimized) #footerTrigger{ pointer-events:none !important; }
 body.os-shell.ps-game:not(.ps-minimized) #footerTrigger{ z-index:2147482000 !important; }
 body.os-shell.ps-game.dock-up #footerTrigger{ opacity:0 !important; pointer-events:none !important; }
-body.os-shell.ps-game:not(.ps-minimized) #shJoinBar{ pointer-events:none !important; }
+/* the gray belongs to the game, not to the dock being
+   up: tied to dock-up it snapped back to colour the
+   moment the dock started hiding, while the button was
+   still on screen sliding away. it stays gray for as
+   long as the game runs (her word 2026-12-24) */
+body.os-shell.ps-game:not(.ps-minimized) #shJoinBar{ opacity:.45 !important; filter:grayscale(1) brightness(.55); pointer-events:none !important; }
 /* during a game the join button stays on the dock with
-   the rest of the summoned dock, grayed out: it needs
-   the slide up as well as the dim, or it stays parked
-   below the screen (her word 2026-12-24) */
-body.os-shell.ps-game.dock-up:not(.ps-minimized) #shJoinBar{ opacity:.45 !important; filter:grayscale(1) brightness(.55); visibility:visible !important; pointer-events:none !important; transform:translateY(0) !important; transition:transform .45s ease, visibility 0s; }
+   the rest of the summoned dock: it needs the slide up
+   as well as the dim, or it stays parked below the
+   screen (her word 2026-12-24) */
+body.os-shell.ps-game.dock-up:not(.ps-minimized) #shJoinBar{ visibility:visible !important; transform:translateY(0) !important; transition:transform .45s ease, visibility 0s; }
 body.os-shell.ps-game:not(.ps-minimized) #shAvatar{ pointer-events:none; transform:translateY(calc(100% + 28px)); transition:transform .45s ease; }
 /* a game still running behind closed xrOS, and only that:
    the dock avatar wears a thick glowing white outline that
@@ -7941,7 +7946,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1461</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1462</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
