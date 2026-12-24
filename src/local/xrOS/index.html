@@ -3746,12 +3746,15 @@ body.os-shell.ps-game.dock-up #footerTrigger{ opacity:0 !important; pointer-even
 body.os-shell.ps-game:not(.ps-minimized) #shJoinBar{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; filter:grayscale(1); }
 body.os-shell.ps-game.dock-up:not(.ps-minimized) #shJoinBar{ opacity:.45 !important; filter:grayscale(1) brightness(.55); visibility:visible !important; pointer-events:none !important; }
 body.os-shell.ps-game:not(.ps-minimized) #shAvatar{ pointer-events:none; transform:translateY(calc(100% + 28px)); transition:transform .45s ease; }
-/* a game still running behind closed xrOS: the dock avatar
-   wears a purple breathing ring until she goes back in or
-   the game closes (her word 2026-12-23; this is the ring's
-   one job now) */
-body.os-shell.ps-game.ps-minimized #shAvatar, body.os-shell.ps-game-mini.ps-minimized #shAvatar{ animation:shGameRing 2.4s ease-in-out infinite; }
-@keyframes shGameRing{ 0%,100%{ box-shadow:0 0 0 2px rgba(168,85,247,.45), 0 0 12px 1px rgba(147,51,234,.35); } 50%{ box-shadow:0 0 0 3px rgba(192,132,252,.9), 0 0 24px 7px rgba(147,51,234,.55); } }
+/* a game still running behind closed xrOS, and only that:
+   the dock avatar wears a thick glowing white outline that
+   breathes until she goes back in or the game closes. no
+   other state puts an outline on the avatar, and a game
+   window sitting open on the desktop is not behind
+   anything, so the mini state never rings (her word
+   2026-12-23, supersedes the purple ring of 1449) */
+body.os-shell.ps-game.ps-minimized #shAvatar{ animation:shGameRing 2.4s ease-in-out infinite; }
+@keyframes shGameRing{ 0%,100%{ box-shadow:0 0 0 3px rgba(255,255,255,.85), 0 0 14px 3px rgba(255,255,255,.45); } 50%{ box-shadow:0 0 0 4px rgba(255,255,255,1), 0 0 30px 11px rgba(255,255,255,.7); } }
 body.os-shell.ps-game.dock-up #shAvatar{ pointer-events:auto; transform:translateY(0); }
 #shGameBack{ position:absolute; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:9700; cursor:pointer; padding:0; }
 body.os-shell.ps-game:not(.ps-minimized) #shGameBack{ display:flex; }
@@ -7926,7 +7929,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1455</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1456</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
