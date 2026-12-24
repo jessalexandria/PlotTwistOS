@@ -7968,7 +7968,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1477</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1478</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -10479,6 +10479,21 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   var sessDesktops = {};
   try { if (savedSess && savedSess.desktops) sessDesktops = savedSess.desktops; } catch(e){}
   function sessSave(){ try { localStorage.setItem('totlSessions', JSON.stringify({ list: sessions, active: sessActive, desktops: sessDesktops })); } catch(e){} }
+  /* pinned taskbar apps belong to the session, not the
+     machine: the dock reads and writes its pins under a
+     key scoped to the active session, so a new session
+     starts with only the media center pin and never
+     inherits another session's pins (her word
+     2026-12-24). the pins and the media center flag the
+     user already has belong to the session that is
+     active now and are carried over to its key */
+  window.__sessActiveId = sessActive;
+  try {
+    var legacyPins = localStorage.getItem('totlDockPins');
+    if (legacyPins != null && localStorage.getItem('totlDockPins:' + sessActive) == null) localStorage.setItem('totlDockPins:' + sessActive, legacyPins);
+    var legacyMc = localStorage.getItem('totlMcPin');
+    if (legacyMc != null && localStorage.getItem('totlMcPin:' + sessActive) == null) localStorage.setItem('totlMcPin:' + sessActive, legacyMc);
+  } catch(e){}
   function sessWalk(fn){
     function walkDoc(doc){
       if (!doc) return;
@@ -10594,7 +10609,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     sessDesktops[from] = captureDesktop();
     sessPause(from);
     sessActive = id;
+    window.__sessActiveId = id;
     sessSave();
+    if (window.__refreshWinIcons) window.__refreshWinIcons();
     teardownDesktop();
     renderSess();
     setTimeout(function(){
@@ -10636,9 +10653,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         sessions = sessions.filter(function(x){ return x.id !== sn.id; });
         delete sessState[sn.id];
         delete sessDesktops[sn.id];
+        try { localStorage.removeItem('totlDockPins:' + sn.id); localStorage.removeItem('totlMcPin:' + sn.id); } catch(e){}
         if (wasActive){
           teardownDesktop();
           sessActive = sessions[0].id;
+          window.__sessActiveId = sessActive;
+          if (window.__refreshWinIcons) window.__refreshWinIcons();
           sessSave(); renderSess();
           var landOn = sessActive;
           setTimeout(function(){ buildDesktop(sessDesktops[landOn]); sessResume(landOn); }, 560);
@@ -18437,7 +18457,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     }
     function dockPins(){
       try {
-        var p = JSON.parse(localStorage.getItem('totlDockPins') || '[]');
+        var p = JSON.parse(localStorage.getItem('totlDockPins:' + (window.__sessActiveId || 's1')) || '[]');
         if (!Array.isArray(p)) return [];
         /* one pin per site: records are keyed by their
            normalised url, so the same site pinned with
@@ -18469,7 +18489,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       });
       return found;
     }
-    function saveDockPins(p){ try { localStorage.setItem('totlDockPins', JSON.stringify(p)); } catch(e){} }
+    function saveDockPins(p){ try { localStorage.setItem('totlDockPins:' + (window.__sessActiveId || 's1'), JSON.stringify(p)); } catch(e){} }
     function dockOrder(){ try { var o = JSON.parse(localStorage.getItem('totlDockOrder') || 'null'); return Array.isArray(o) ? o : null; } catch(e){ return null; } }
     function saveDockOrder(o){ try { localStorage.setItem('totlDockOrder', JSON.stringify(o)); } catch(e){} }
     /* window shadows share one budget: every window
@@ -18535,7 +18555,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          only while its own pin-owned window is open: the
          app sitting in a dashboard window does not count */
       ['mediacenter'].forEach(function(key){
-        try { if (localStorage.getItem('totlMcPin') === 'off') return; } catch (e) {}
+        try { if (localStorage.getItem('totlMcPin:' + (window.__sessActiveId || 's1')) === 'off') return; } catch (e) {}
         var mw = document.querySelector('[data-pin-key="' + key + '"].open');
         var own = !!mw;
         want.push({ key: 'pin:' + key, icon: WIN_ICONS[key], title: APPS[key].t, win: mw,
@@ -19592,7 +19612,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         wiCtxPin = { mode: 'unpin', rec: { key: wiKey.slice(4) } };
       } else if (w.dataset.pinKey === 'mediacenter'){
         var mcOff = false;
-        try { mcOff = localStorage.getItem('totlMcPin') === 'off'; } catch (e) {}
+        try { mcOff = localStorage.getItem('totlMcPin:' + (window.__sessActiveId || 's1')) === 'off'; } catch (e) {}
         if (mcOff) wiCtxPin = { mode: 'pin', rec: { key: 'mediacenter', kind: 'view' } };
       } else if (!w.dataset.pinKey){
         var pinRec = null;
@@ -19636,12 +19656,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (!st || !st.rec) return;
         var pins = dockPins();
         if (st.mode === 'pin'){
-          if (st.rec.key === 'mediacenter'){ try { localStorage.removeItem('totlMcPin'); } catch (e) {} }
+          if (st.rec.key === 'mediacenter'){ try { localStorage.removeItem('totlMcPin:' + (window.__sessActiveId || 's1')); } catch (e) {} }
           else if (!pins.some(function(p){ return p.key === st.rec.key; })) pins.push(st.rec);
           saveDockPins(pins);
           if (w && st.rec.kind === 'view') w.dataset.pinKey = st.rec.key;
         } else {
-          if (st.rec.key === 'mediacenter'){ try { localStorage.setItem('totlMcPin', 'off'); } catch (e) {} }
+          if (st.rec.key === 'mediacenter'){ try { localStorage.setItem('totlMcPin:' + (window.__sessActiveId || 's1'), 'off'); } catch (e) {} }
           saveDockPins(pins.filter(function(p){ return p.key !== st.rec.key; }));
           document.querySelectorAll('[data-pin-key]').forEach(function(x){
             if (x.dataset.pinKey === st.rec.key) delete x.dataset.pinKey;
