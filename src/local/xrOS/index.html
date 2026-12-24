@@ -3302,9 +3302,14 @@ body.os-shell .sh-searchwrap{ display:flex; }
   cursor:pointer; }
 /* join server lives on the xrOS page under the 3d
    avatar now, never in the dock */
-body.os-shell #shJoinBar{ display:flex; opacity:0; visibility:hidden; transition:opacity .4s ease, visibility .4s, transform .45s ease; }
+/* the join server button hides and unhides by sliding
+   with the rest of the dock, never by fading (her word
+   2026-12-23): the resting state is slid down out of the
+   way with the visibility flip delayed until the slide
+   lands, the shown states slide it back up */
+body.os-shell #shJoinBar{ display:flex; visibility:hidden; transform:translateY(calc(100% + 30px)); transition:transform .45s ease, visibility 0s linear .45s; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shJoinBar,
-body.os-shell.xros-full-open:not(.win-full) #shJoinBar{ opacity:1; visibility:visible; transform:translateY(0) !important; }
+body.os-shell.xros-full-open:not(.win-full) #shJoinBar{ visibility:visible; transform:translateY(0) !important; transition:transform .45s ease, visibility 0s; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) .sh-searchwrap,
 body.os-shell.xros-full-open:not(.win-full) .sh-searchwrap,
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) .sh-nav,
@@ -3743,7 +3748,7 @@ body.os-shell.ps-home-mini .ps-window{ border-radius:12px !important; box-shadow
 html body.os-shell.ps-game:not(.ps-minimized) #footerTrigger{ pointer-events:none !important; }
 body.os-shell.ps-game:not(.ps-minimized) #footerTrigger{ z-index:2147482000 !important; }
 body.os-shell.ps-game.dock-up #footerTrigger{ opacity:0 !important; pointer-events:none !important; }
-body.os-shell.ps-game:not(.ps-minimized) #shJoinBar{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; filter:grayscale(1); }
+body.os-shell.ps-game:not(.ps-minimized) #shJoinBar{ pointer-events:none !important; }
 body.os-shell.ps-game.dock-up:not(.ps-minimized) #shJoinBar{ opacity:.45 !important; filter:grayscale(1) brightness(.55); visibility:visible !important; pointer-events:none !important; }
 body.os-shell.ps-game:not(.ps-minimized) #shAvatar{ pointer-events:none; transform:translateY(calc(100% + 28px)); transition:transform .45s ease; }
 /* a game still running behind closed xrOS, and only that:
@@ -7929,7 +7934,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1456</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1457</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19075,7 +19080,10 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       var b = document.body.classList;
       if (!b.contains('os-shell')) return false;
       if (b.contains('xros-full-open')) return true;
-      return b.contains('ps-launched') && !b.contains('ps-minimized') && !b.contains('ps-home-mini') && !b.contains('ps-game');
+      /* ps-game stays in the xrOS arrangement: launching a
+         game inside the room must not flip the icons back
+         to their desktop side (her word 2026-12-23) */
+      return b.contains('ps-launched') && !b.contains('ps-minimized') && !b.contains('ps-home-mini');
     }
     function wiRowWidth(){
       var w = 0;
