@@ -99,7 +99,7 @@
     display:grid; place-items:center; cursor:pointer;
     background:rgba(255,255,255,.08);
     backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
-    border:1px solid #212121;
+    border:1px solid rgba(255,255,255,.13);
     box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
     color:#fff; font-size:20px;
     transition:transform .15s, background .2s;
@@ -119,7 +119,7 @@
     display:grid; place-items:center; cursor:pointer; padding:0;
     background:rgba(255,255,255,.08);
     backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
-    border:1px solid #212121;
+    border:1px solid rgba(255,255,255,.13);
     box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
     color:#fff; transition:transform .15s, background .2s;
   }
@@ -161,7 +161,7 @@
     border-radius:16px; pointer-events:auto;
     background:rgba(255,255,255,.08);
     backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
-    border:1px solid #212121;
+    border:1px solid rgba(255,255,255,.13);
     box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
     font-size:12px; letter-spacing:1px;
   }
@@ -177,7 +177,7 @@
     border-radius:20px; cursor:default;
     background:rgba(255,255,255,.08);
     backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
-    border:1px solid #212121;
+    border:1px solid rgba(255,255,255,.13);
     box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
   }
   #nowPlaying .np-record{ width:52px; height:52px; position:relative; flex-shrink:0; }
@@ -245,7 +245,7 @@
   #avatarSwitchBtn{ position:fixed; left:10vw; top:28vh; z-index:10012;
     width:60px; height:60px; border-radius:50%; cursor:pointer; pointer-events:auto;
     background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
-    border:1px solid #212121; color:#fff; font-size:32px;
+    border:1px solid rgba(255,255,255,.13); color:#fff; font-size:32px;
     display:grid; place-items:center; transition:transform .15s, background .2s, opacity .35s ease;
     box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
     /* invisible until the placer has put it next to the avatar, so it
@@ -289,7 +289,7 @@ body.ps-avatars.ps-store-open #psStoreBtn{ display:none; }
 body.ps-store-open #psStoreView{ display:flex; }
 body.ps-store-open .ps-title, body.ps-store-open .ps-ring{ display:none; }
 .ps-store-bar{ position:absolute; top:14px; left:14px; z-index:5; display:flex; align-items:center; }
-#psStoreBack{ padding:9px 16px; border-radius:999px; border:1px solid #212121; background:rgba(255,255,255,.14); backdrop-filter:blur(14px) saturate(1.5); -webkit-backdrop-filter:blur(14px) saturate(1.5); box-shadow:0 4px 18px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.35); color:#fff; font:600 13px/1 -apple-system, 'Segoe UI', sans-serif; cursor:pointer; }
+#psStoreBack{ padding:9px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.14); backdrop-filter:blur(14px) saturate(1.5); -webkit-backdrop-filter:blur(14px) saturate(1.5); box-shadow:0 4px 18px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.35); color:#fff; font:600 13px/1 -apple-system, 'Segoe UI', sans-serif; cursor:pointer; }
 #psStoreFrame{ flex:1; width:100%; border:0; background:#0c0c0e; }
 body.ps-avatars #shellBar{ opacity:0 !important; visibility:hidden !important; pointer-events:none !important; }
 body.av-module-open #shellBar, body.av-module-open #shAvatar, body.av-module-open #shJoinBar, body.av-module-open #shDate, body.av-module-open #shTime, body.av-module-open #shFsBtn, body.av-module-open #shSessBtn, body.av-module-open #shMuteBtn, body.av-module-open #shRingBtn, body.av-module-open #shBackBtn, body.av-module-open #shFwdBtn, body.av-module-open #shRefreshBtn, body.av-module-open #shSearch{ display:none !important; }
@@ -507,7 +507,7 @@ body.ps-avatars #shAvatar, body.ps-avatars #shJoinBar, body.ps-avatars #shDate, 
      same size family (58px round, top:16) */
   #xrBtn{
   position:fixed; top:16px; right:82px; width:50px; height:50px;
-  border-radius:50%; border:1px solid #212121;
+  border-radius:50%; border:1px solid rgba(255,255,255,.13);
   background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
   box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
   cursor:pointer; z-index:99999; display:flex; align-items:center; justify-content:center;
@@ -563,7 +563,7 @@ body.ps-avatars #shAvatar, body.ps-avatars #shJoinBar, body.ps-avatars #shDate, 
 }
 #appsBtn{ position:fixed; top:16px; right:16px; z-index:99999; width:50px; height:50px; border-radius:50%;
     pointer-events:auto !important; cursor:pointer;
-    border:1px solid #212121; background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); cursor:pointer;
+    border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); cursor:pointer;
     display:flex; align-items:center; justify-content:center; pointer-events:auto; transition:transform .2s ease;
     box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); }
   #appsBtn:hover{ transform:scale(1.1); }
@@ -799,7 +799,7 @@ body.ps-avatars #shAvatar, body.ps-avatars #shJoinBar, body.ps-avatars #shDate, 
     display:flex; align-items:center; }
   #xrosWinModule{ display:flex; align-items:center; gap:2px; padding:4px;
     border-radius:999px; justify-content:flex-end;
-    border:1px solid #212121; background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.08);
     backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
     box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
     max-width:120px; overflow:hidden;
@@ -839,7 +839,7 @@ body.ps-avatars #shAvatar, body.ps-avatars #shJoinBar, body.ps-avatars #shDate, 
   #xrosWindow.mini:hover #xrosMiniOverlay{ background:rgba(5,5,12,.45); }
   #xrosMiniOverlay.dragging{ cursor:grabbing; }
   #xrosMiniOverlay .xmo-ctrl{ position:absolute; top:10px; width:34px; height:34px; border-radius:50%;
-    border:1px solid #212121; background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.08);
     backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
     box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
     color:#fff;
@@ -1158,7 +1158,7 @@ html.embed-xrOS #appDock{ padding-left:0; justify-items:stretch; }
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
   .hp-n64-float, .hp-xbox-float, .hp-ps4-float, .hp-snes-float, .hp-ps1-float, .hp-gen-float{ width:134px; height:auto; display:block; animation:hp-floaty 5.2s ease-in-out infinite; }
   #homePanel .hp-sec-games .hp-consoles .hp-n64-float, #homePanel .hp-sec-games .hp-consoles .hp-xbox-float, #homePanel .hp-sec-games .hp-consoles .hp-ps4-float, #homePanel .hp-sec-games .hp-consoles .hp-snes-float, #homePanel .hp-sec-games .hp-consoles .hp-ps1-float, #homePanel .hp-sec-games .hp-consoles .hp-gen-float{ width:auto; height:clamp(112px, 12.5vw, 180px); max-width:clamp(212px, 24vw, 340px); object-fit:contain; filter:drop-shadow(0 14px 14px rgba(0,0,0,.45)); }
-  .hp-n64r-back{ position:sticky; top:6px; z-index:6; width:30px; height:30px; margin-left:-18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:19px; line-height:1; color:#fff; background:rgba(255,255,255,.16); border:1px solid #212121; backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 2px 8px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.25); cursor:pointer; padding:0; margin-bottom:12px; }
+  .hp-n64r-back{ position:sticky; top:6px; z-index:6; width:30px; height:30px; margin-left:-18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:19px; line-height:1; color:#fff; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.13); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 2px 8px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.25); cursor:pointer; padding:0; margin-bottom:12px; }
   .hp-n64r-back svg{ width:15px; height:15px; }
   #homePanel .hp-sec-n64r .hp-shelf, #homePanel .hp-sec-xboxr .hp-shelf, #homePanel .hp-sec-ps4r .hp-shelf, #homePanel .hp-sec-snesr .hp-shelf, #homePanel .hp-sec-ps1r .hp-shelf, #homePanel .hp-sec-genr .hp-shelf, #homePanel .hp-sec-home .hp-shelf, #homePanel .hp-sec-recent .hp-shelf{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; width:92%; margin-left:0; margin-right:auto; box-sizing:border-box; justify-items:stretch; }
   #homePanel .hp-sec-xboxr .hp-shelf, #homePanel .hp-sec-ps4r .hp-shelf{ grid-template-columns:repeat(4, minmax(0, 1fr)); }
@@ -1206,7 +1206,7 @@ html.embed-xrOS #appDock .app-btn:nth-child(7n+6):last-child{ grid-column:6; }
   html.embed-xrOS #appDock{ grid-template-columns:repeat(7, minmax(0, 1fr)); justify-content:center; column-gap:6px; row-gap:4px; padding-right:0; padding-top:28.5vh; }
   html.embed-xrOS .app-icon{ width:100%; height:auto; aspect-ratio:1; }
   #homeSettingsBtn{ display:none; }
-  html.embed-xrOS #homeSettingsBtn{ display:flex; position:fixed; top:16px; right:16px; width:50px; height:50px; border-radius:50%; border:1px solid #212121; background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); cursor:pointer; z-index:99999; align-items:center; justify-content:center; color:#fff; transition:transform .2s ease; }
+  html.embed-xrOS #homeSettingsBtn{ display:flex; position:fixed; top:16px; right:16px; width:50px; height:50px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); cursor:pointer; z-index:99999; align-items:center; justify-content:center; color:#fff; transition:transform .2s ease; }
   html.embed-xrOS #homeSettingsBtn:hover{ transform:scale(1.1); }
   html.embed-xrOS #homeSettingsBtn svg{ width:21px; height:21px; }
   html.embed-xrOS #homeSettingsBtn::after{ content:'SETTINGS'; position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:8px; font-size:8px; font-weight:600; letter-spacing:1px; color:rgba(255,255,255,.72); white-space:nowrap; pointer-events:none; text-transform:uppercase; }
@@ -1554,7 +1554,7 @@ html.embed-xrOS #appDock .app-btn:nth-child(7n+6):last-child{ grid-column:6; }
     max-width: min(600px, calc(100% - 52px));
     padding: 12px 14px;
     border-radius: 18px;
-    border: 1px solid #212121;
+    border: 1px solid rgba(255,255,255,.13);
     background: rgba(14, 12, 26, 0.55);
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
@@ -2090,7 +2090,7 @@ html.embed-xrOS #appDock .app-btn:nth-child(7n+6):last-child{ grid-column:6; }
   #dashboardHeader {
     flex: 0 0 auto;
     padding: 26px 46px 18px;
-    border-bottom: 1px solid #212121;
+    border-bottom: 1px solid rgba(255,255,255,.13);
     background: rgba(10, 8, 20, 0.32);
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
@@ -2706,7 +2706,7 @@ body.os-win7 .app-label{ font-family:"Segoe UI",Tahoma,sans-serif; font-size:11p
   font-family:"Segoe UI",Tahoma,sans-serif;
   background:linear-gradient(180deg, rgba(120,180,235,.55) 0%, rgba(52,110,180,.62) 46%, rgba(24,66,128,.72) 54%, rgba(16,48,96,.78) 100%);
   -webkit-backdrop-filter:blur(10px) saturate(1.5); backdrop-filter:blur(10px) saturate(1.5);
-  border-top:1px solid #212121;
+  border-top:1px solid rgba(255,255,255,.13);
   box-shadow:0 -1px 14px rgba(0,30,70,.45), inset 0 1px 0 rgba(255,255,255,.35); }
 html:not(.is-zinc) body.os-win7 #win7Taskbar{ border-radius:0 0 20px 20px; }
 #win7Start{ width:56px; margin:-14px 4px 0 -2px; border:0; background:none; cursor:pointer; padding:0;
@@ -2739,7 +2739,7 @@ html:not(.is-zinc) body.os-win7 #win7Taskbar{ border-radius:0 0 20px 20px; }
   font-family:"Lucida Grande","Segoe UI",sans-serif; font-size:13px;
   background:linear-gradient(180deg, rgba(250,250,250,.94), rgba(214,214,218,.88) 55%, rgba(186,188,196,.88));
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-  border-bottom:1px solid #212121;
+  border-bottom:1px solid rgba(255,255,255,.13);
   box-shadow:0 1px 8px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.9); }
 #macMenuBar .mm{ cursor:default; white-space:nowrap; }
 #macMenuBar .mm-bold{ font-weight:700; cursor:pointer; }
@@ -2841,7 +2841,7 @@ body.os-xbox .app-label{ position:absolute; left:15px; bottom:12px; z-index:2;
 #ps3Bar{ position:fixed; top:0; left:0; right:0; z-index:10006; align-items:center;
   padding:20px 30px; pointer-events:none; font-family:"Segoe UI",sans-serif; }
 #ps3Profile{ pointer-events:auto; display:flex; align-items:center; gap:10px; cursor:pointer;
-  background:rgba(10,10,18,.45); border:1px solid #212121; border-radius:999px;
+  background:rgba(10,10,18,.45); border:1px solid rgba(255,255,255,.13); border-radius:999px;
   padding:6px 16px 6px 8px; color:#fff; font-size:14px;
   -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 #ps3Profile .ps-dot{ width:26px; height:26px; border-radius:50%;
@@ -2999,7 +2999,7 @@ body.os-win7.avatar-shown #avatarSwitchBtn, body.os-leopard.avatar-shown #avatar
   font-family:"Segoe UI",Tahoma,sans-serif; color:#fff;
   background:linear-gradient(120deg, rgba(88,150,215,.72), rgba(38,86,150,.78) 55%, rgba(22,58,108,.82));
   -webkit-backdrop-filter:blur(14px) saturate(1.5); backdrop-filter:blur(14px) saturate(1.5);
-  border:1px solid #212121; border-radius:10px 10px 10px 0;
+  border:1px solid rgba(255,255,255,.13); border-radius:10px 10px 10px 0;
   box-shadow:0 18px 50px rgba(0,20,60,.55), inset 0 1px 0 rgba(255,255,255,.5); }
 html:not(.is-zinc) body.os-win7 #win7StartMenu{ border-radius:10px; }
 body.os-win7.start-open #win7StartMenu{ display:block; }
@@ -3042,7 +3042,7 @@ html.is-zinc body.os-leopard #deskWidgets{ top:33px; }
   text-shadow:none; }
 .dw-wx-main{ font-size:29px; font-weight:200; line-height:1.1; }
 .dw-wx-sub{ font-size:12.5px; opacity:.92; margin-top:3px; }
-.zune{ position:relative; background:rgba(20,20,30,.55); border:1px solid #212121; backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4); border-radius:14px; padding:14px 10px 16px; color:#fff; pointer-events:auto;
+.zune{ position:relative; background:rgba(20,20,30,.55); border:1px solid rgba(255,255,255,.13); backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4); border-radius:14px; padding:14px 10px 16px; color:#fff; pointer-events:auto;
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; font-weight:300;
   height:450px; display:flex; flex-direction:column; box-sizing:border-box; }
 .zune-nowrow{ display:flex; justify-content:center; align-items:center; font-size:12px; color:rgba(255,255,255,.45); }
@@ -3167,7 +3167,7 @@ html body.os-shell.ps-avatars #shellBar{ transform:translateY(100%) !important; 
 .sh-datetime{ display:flex; flex-direction:column; align-items:flex-end; justify-content:center; line-height:1.25; flex:none; padding:0 6px; margin-right:15px; margin-left:2px; }
 .sh-datetime #shTime{ font-size:15px; font-weight:600; color:#fff; }
 .sh-datetime #shDate{ font-size:12px; color:rgba(255,255,255,.75); }
-#shVolPop, #shDatePop, #shSessPop{ position:absolute; z-index:2147483647; display:block; visibility:hidden; opacity:0; pointer-events:none; transition:opacity .38s ease, visibility 0s linear .38s; background:rgba(20,20,30,.6); border:1px solid #212121; border-radius:16px; backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:inset 0 1px 0 rgba(255,255,255,.12); color:#fff; padding:14px 16px; }
+#shVolPop, #shDatePop, #shSessPop{ position:absolute; z-index:2147483647; display:block; visibility:hidden; opacity:0; pointer-events:none; transition:opacity .38s ease, visibility 0s linear .38s; background:rgba(20,20,30,.6); border:1px solid rgba(255,255,255,.13); border-radius:16px; backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:inset 0 1px 0 rgba(255,255,255,.12); color:#fff; padding:14px 16px; }
 #shVolPop.show, #shDatePop.show, #shSessPop.show{ visibility:visible; opacity:1; pointer-events:auto; transition:opacity .38s ease; }
 body.ps-avatars #shVolPop, body.ps-avatars #shDatePop, body.ps-avatars #shSessPop{ display:none !important; }
 #shVolPop{ width:200px; }
@@ -3210,7 +3210,7 @@ html.is-zinc #shDatePop .sh-pop-ctrls input[type=range]{ flex:1; }
    toggles, sized to the dock. */
 .sh-ctrl{ position:relative; width:38px; height:38px; border-radius:50%; flex:none; cursor:pointer;
   display:grid; place-items:center; padding:0; color:#fff;
-  background:rgba(255,255,255,.08); border:1px solid #212121;
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.13);
   backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
   box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); }
 .sh-ctrl:hover{ background:rgba(255,255,255,.15); }
@@ -3577,7 +3577,7 @@ body.os-shell.win-min-fade #fullBlackout{ opacity:0; }
    maximised (minimize left, close right in a darkened circle) that
    fades out in the mini state, where a liquid glass x fades in */
 .aw-module{ position:absolute; top:10px; right:10px; z-index:5; display:flex; align-items:center; gap:2px; padding:4px;
-  border-radius:999px; border:1px solid #212121; background:rgba(255,255,255,.08);
+  border-radius:999px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.08);
   backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
   box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
   opacity:0; pointer-events:none; transition:opacity .25s ease; }
@@ -3589,7 +3589,7 @@ body.os-shell.win-min-fade #fullBlackout{ opacity:0; }
 .aw-module .aw-close{ background:rgba(0,0,0,.18); }
 .aw-module .aw-close:hover{ background:rgba(255,255,255,.20); }
 .aw-x{ position:absolute; top:10px; right:10px; z-index:5; width:34px; height:34px; border-radius:999px;
-  border:1px solid #212121; background:rgba(255,255,255,.08); color:#fff; font-size:17px; line-height:1;
+  border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.08); color:#fff; font-size:17px; line-height:1;
   backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
   box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
   cursor:pointer; display:grid; place-items:center; padding:0;
@@ -3599,7 +3599,7 @@ body.os-shell.win-min-fade #fullBlackout{ opacity:0; }
 /* minis carry the games' liquid glass module too:
    minimise to the dock, and close */
 .appwin:not(.full) .aw-module{ opacity:1; pointer-events:auto; }
-.aw-mini-module{ position:absolute; top:10px; right:10px; z-index:6; display:flex; align-items:center; gap:2px; padding:4px; border-radius:999px; border:1px solid #212121; background:rgba(255,255,255,.08); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); transition:opacity .25s ease, scale .38s ease; }
+.aw-mini-module{ position:absolute; top:10px; right:10px; z-index:6; display:flex; align-items:center; gap:2px; padding:4px; border-radius:999px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.08); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); transition:opacity .25s ease, scale .38s ease; }
 .aw-mini-module button{ width:34px; height:34px; border-radius:999px; border:0; background:transparent; color:#fff; font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center; padding:0; }
 .aw-mini-module button:hover{ background:rgba(255,255,255,.14); }
 .aw-mini-module .aw-mini-close{ background:rgba(0,0,0,.18); }
@@ -3753,7 +3753,7 @@ body.os-shell.ps-game:not(.ps-minimized) #shAvatar{ pointer-events:none; transfo
 body.os-shell.ps-game.ps-minimized #shAvatar, body.os-shell.ps-game-mini.ps-minimized #shAvatar{ animation:shGameRing 2.4s ease-in-out infinite; }
 @keyframes shGameRing{ 0%,100%{ box-shadow:0 0 0 2px rgba(168,85,247,.45), 0 0 12px 1px rgba(147,51,234,.35); } 50%{ box-shadow:0 0 0 3px rgba(192,132,252,.9), 0 0 24px 7px rgba(147,51,234,.55); } }
 body.os-shell.ps-game.dock-up #shAvatar{ pointer-events:auto; transform:translateY(0); }
-#shGameBack{ position:absolute; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid #212121; background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:9700; cursor:pointer; padding:0; }
+#shGameBack{ position:absolute; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:9700; cursor:pointer; padding:0; }
 body.os-shell.ps-game:not(.ps-minimized) #shGameBack{ display:flex; }
 /* the game back button lives in the xrOS window itself, on top
    of the game; the shell's own is retired */
@@ -3762,13 +3762,13 @@ body.os-shell.ps-game.dock-up:not(.ps-minimized) #footerTriggerLine{ opacity:0 !
 
 #shQuitModule{ position:fixed; inset:0; z-index:9800; background:rgba(5,5,10,.55); display:none; align-items:center; justify-content:center; }
 #shQuitModule.open{ display:flex; }
-.sh-qm-card{ width:min(340px, 86vw); border-radius:18px; border:1px solid #212121; background:rgba(18,18,28,.72); backdrop-filter:blur(24px) saturate(1.5); -webkit-backdrop-filter:blur(24px) saturate(1.5); box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); padding:22px 22px 18px; text-align:center; color:#fff; font-family:inherit; }
+.sh-qm-card{ width:min(340px, 86vw); border-radius:18px; border:1px solid rgba(255,255,255,.13); background:rgba(18,18,28,.72); backdrop-filter:blur(24px) saturate(1.5); -webkit-backdrop-filter:blur(24px) saturate(1.5); box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); padding:22px 22px 18px; text-align:center; color:#fff; font-family:inherit; }
 .sh-qm-title{ font-size:17px; font-weight:700; }
 .sh-qm-sub{ font-size:13px; opacity:.65; margin-top:6px; }
 .sh-qm-row{ display:flex; gap:10px; margin-top:18px; }
 .sh-qm-row button{ flex:1; border-radius:999px; padding:10px 0; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; }
 #shQuitYes{ border:0; background:#fff; color:#111; }
-.gw-back{ position:absolute; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid #212121; background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:6; cursor:pointer; padding:0; }
+.gw-back{ position:absolute; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:6; cursor:pointer; padding:0; }
 .appwin.gamewin.full .gw-back{ display:flex; }
 #gwQuitModule{ position:fixed; inset:0; z-index:2147482600; background:rgba(5,5,10,.55); display:none; align-items:center; justify-content:center; }
 #gwQuitModule.open{ display:flex; }
@@ -3845,7 +3845,7 @@ body.ps-minimized #profileSelect{ pointer-events:none; }
   font-family:inherit; transform:translate(-50%,-50%); }
 .ps-prof .ps-ic{ width:min(7.5vw, 110px); height:min(7.5vw, 110px); border-radius:50%; display:grid; place-items:center;
   background:rgba(255,255,255,.08); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
-  border:1px solid #212121; box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.13); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
   transition:transform .15s, border-color .15s, box-shadow .15s; }
 .ps-prof:hover .ps-ic, .ps-prof.hot .ps-ic{ transform:scale(1.12); border-color:#c084fc;
   box-shadow:0 14px 34px rgba(0,0,0,.55), 0 0 0 3px rgba(192,132,252,.55), 0 0 26px rgba(192,132,252,.5), 0 0 44px rgba(168,85,247,.4); }
@@ -3975,7 +3975,7 @@ body.xros-fluid :is(#romsWindow, .roms-clone) .roms-head{ transition:margin-bott
 .roms-tabs:has(button:nth-of-type(3)) .roms-tab{ min-width:0; padding-left:8px; padding-right:8px; }
 .roms-tab{ position:relative; z-index:1; }
 .roms-tab.on{ color:#fff; }
-.roms-tab-glass{ position:absolute; top:3px; bottom:3px; left:0; width:0; border-radius:999px; background:linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.10)); border:1px solid #212121; box-shadow:0 2px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); pointer-events:none; transition:left .32s ease, width .32s ease, opacity .2s ease; box-sizing:border-box; }
+.roms-tab-glass{ position:absolute; top:3px; bottom:3px; left:0; width:0; border-radius:999px; background:linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.10)); border:1px solid rgba(255,255,255,.13); box-shadow:0 2px 10px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); pointer-events:none; transition:left .32s ease, width .32s ease, opacity .2s ease; box-sizing:border-box; }
 .roms-tab:not(.on) + .roms-tab:not(.on){ background-image:linear-gradient(rgba(255,255,255,.14), rgba(255,255,255,.14)); background-size:1px 55%; background-repeat:no-repeat; background-position:left center; }
 .roms-tab-add{ width:26px; height:26px; flex:none; border-radius:50%; border:0; background:rgba(255,255,255,.09); color:#fff; font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center; margin-right:8px; }
 .roms-tab-add:hover{ background:rgba(255,255,255,.2); }
@@ -4115,7 +4115,7 @@ body.wallet-open #romsWindow.full, body.wallet-open .roms-clone.full, body.walle
   font-family:"Lucida Grande","Segoe UI",sans-serif; font-size:13.5px; color:#16181d;
   background:linear-gradient(180deg, rgba(248,248,250,.96), rgba(228,229,233,.94));
   -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
-  border:1px solid #212121; border-radius:0 0 9px 9px;
+  border:1px solid rgba(255,255,255,.13); border-radius:0 0 9px 9px;
   box-shadow:0 14px 34px rgba(0,0,0,.4); padding:5px 0 7px; }
 body.os-leopard.macmenu-open #macMenu{ display:block; }
 #macMenu .mm-head{ padding:7px 14px 8px; border-bottom:1px solid #212121; margin-bottom:5px; }
@@ -4152,7 +4152,7 @@ body.os-shell .sh-nav{ display:flex; }
 #romsWindow .aw-minibar, .roms-clone .aw-minibar,
 .appwin .aw-minibar{ display:flex; align-items:center; height:36px; flex:none;
   padding:0 3px 0 6px; position:relative; z-index:6; cursor:grab;
-  background:rgba(0,0,0,.55); border-bottom:1px solid #212121;
+  background:rgba(0,0,0,.55); border-bottom:1px solid rgba(255,255,255,.13);
   backdrop-filter:blur(14px) saturate(1.3); -webkit-backdrop-filter:blur(14px) saturate(1.3);
   transition:height .6s ease, opacity .6s ease, padding .6s ease, background .3s ease; }
 .aw-minibar:active{ cursor:grabbing; }
@@ -4320,7 +4320,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
    full name in a small liquid glass popup over the dock */
 #wiTabTip{ position:fixed; z-index:2147483647; display:flex; align-items:center; gap:8px;
   padding:7px 12px 7px 8px; border-radius:12px; max-width:340px; pointer-events:none;
-  background:rgba(20,20,30,.6); border:1px solid #212121; color:#fff;
+  background:rgba(20,20,30,.6); border:1px solid rgba(255,255,255,.13); color:#fff;
   backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
   box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif; font-size:13px;
@@ -4331,7 +4331,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
 /* right clicking a dock app icon: a liquid glass popup
    with close window */
 #wiCtxMenu{ position:fixed; z-index:2147483647; min-width:176px; padding:6px; border-radius:14px;
-  background:rgba(20,20,30,.6); border:1px solid #212121; color:#fff;
+  background:rgba(20,20,30,.6); border:1px solid rgba(255,255,255,.13); color:#fff;
   backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4);
   box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.12);
   font-family:"Segoe UI",-apple-system,"Helvetica Neue",sans-serif;
@@ -4637,7 +4637,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   hpBack.id = 'hpGameBack';
   hpBack.title = 'back to xrOS home';
   hpBack.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>';
-  hpBack.style.cssText = 'transition:opacity .25s ease; position:fixed; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid #212121; background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:200001; cursor:pointer; padding:0;';
+  hpBack.style.cssText = 'transition:opacity .25s ease; position:fixed; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:200001; cursor:pointer; padding:0;';
   document.body.appendChild(hpBack);
   /* a minimize button beside it, same shared chrome: the shell
      shrinks the whole xrOS window to a hovering mini with the game
@@ -4645,7 +4645,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   var hpMini = document.createElement('div');
   hpMini.id = 'hpGameModule';
   hpMini.innerHTML = '<button type="button" id="hpGameMinBtn" title="minimize"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/></svg></button><button type="button" id="hpGameCloseBtn" title="quit game">&#10005;</button>';
-  hpMini.style.cssText = 'transition:opacity .25s ease; position:fixed; top:10px; right:10px; z-index:200001; display:none; align-items:center; gap:2px; padding:4px; border-radius:999px; border:1px solid #212121; background:rgba(255,255,255,.08); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);';
+  hpMini.style.cssText = 'transition:opacity .25s ease; position:fixed; top:10px; right:10px; z-index:200001; display:none; align-items:center; gap:2px; padding:4px; border-radius:999px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.08); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);';
   document.body.appendChild(hpMini);
   var hpModStyle = document.createElement('style');
   hpModStyle.textContent = '#hpGameModule button{ width:34px; height:34px; border-radius:999px; border:0; background:transparent; color:#fff; font-size:15px; line-height:1; cursor:pointer; display:grid; place-items:center; padding:0; } #hpGameModule button:hover{ background:rgba(255,255,255,.14); } #hpGameModule #hpGameCloseBtn{ background:rgba(0,0,0,.18); } #hpGameModule #hpGameCloseBtn:hover{ background:rgba(255,255,255,.20); }';
@@ -4799,14 +4799,14 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   hpVeil.style.cssText = 'position:fixed; inset:0; background:#000; z-index:199999; pointer-events:none; opacity:0; display:none; transition:opacity .4s ease;';
   document.body.appendChild(hpVeil);
   var hpWrapStyle = document.createElement('style');
-  hpWrapStyle.textContent = '#xrosGameWrap{ position:fixed; inset:0; z-index:200000; display:none; } #xrosGameWrap.mini{ border-radius:10px; overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,.6); } #xrosGameWrap.hp-anim{ transition:left .38s ease, top .38s ease, width .38s ease, height .38s ease; } #hpMiniOverlay{ position:absolute; inset:0; display:block; visibility:hidden; opacity:0; transition:opacity .25s ease, visibility 0s linear .25s; pointer-events:none; cursor:grab; user-select:none; -webkit-user-select:none; z-index:3; } #xrosGameWrap.ui-in #hpMiniOverlay{ visibility:visible; opacity:1; transition:opacity .25s ease; pointer-events:auto; } #xrosGameWrap.ui-in:hover #hpMiniOverlay{ background:rgba(5,5,12,.45); } #hpMiniOverlay.dragging{ cursor:grabbing; } #hpMiniClose{ position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%; border:1px solid #212121; background:rgba(255,255,255,.08); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); color:#fff; cursor:pointer; display:grid; place-items:center; padding:0; font-size:17px; line-height:1; } #hpMiniClose:hover{ background:rgba(255,255,255,.15); } #hpMiniOverlay.dragging #hpMiniClose{ pointer-events:none; }';
+  hpWrapStyle.textContent = '#xrosGameWrap{ position:fixed; inset:0; z-index:200000; display:none; } #xrosGameWrap.mini{ border-radius:10px; overflow:hidden; box-shadow:0 24px 80px rgba(0,0,0,.6); } #xrosGameWrap.hp-anim{ transition:left .38s ease, top .38s ease, width .38s ease, height .38s ease; } #hpMiniOverlay{ position:absolute; inset:0; display:block; visibility:hidden; opacity:0; transition:opacity .25s ease, visibility 0s linear .25s; pointer-events:none; cursor:grab; user-select:none; -webkit-user-select:none; z-index:3; } #xrosGameWrap.ui-in #hpMiniOverlay{ visibility:visible; opacity:1; transition:opacity .25s ease; pointer-events:auto; } #xrosGameWrap.ui-in:hover #hpMiniOverlay{ background:rgba(5,5,12,.45); } #hpMiniOverlay.dragging{ cursor:grabbing; } #hpMiniClose{ position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.08); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); color:#fff; cursor:pointer; display:grid; place-items:center; padding:0; font-size:17px; line-height:1; } #hpMiniClose:hover{ background:rgba(255,255,255,.15); } #hpMiniOverlay.dragging #hpMiniClose{ pointer-events:none; }';
   document.head.appendChild(hpWrapStyle);
   var hpHomeMiniStyle = document.createElement('style');
   hpHomeMiniStyle.textContent = 'body.hp-home-mini{ background:#000 !important; } body.hp-home-mini #scene, body.hp-home-mini #homePanel, body.hp-home-mini #homeRail, body.hp-home-mini #appDockWrap, body.hp-home-mini #lockClock, body.hp-home-mini #footer{ visibility:hidden !important; } #xrosGameWrap.hp-fill{ left:0 !important; top:0 !important; width:100% !important; height:100% !important; border-radius:0 !important; }';
   document.head.appendChild(hpHomeMiniStyle);
   var hpHomeMini = false;
   var hpQuitStyle = document.createElement('style');
-  hpQuitStyle.textContent = '#hpQuitModule .hp-quit-card{ width:min(340px, 86vw); border-radius:18px; border:1px solid #212121; background:rgba(18,18,28,.72); backdrop-filter:blur(24px) saturate(1.5); -webkit-backdrop-filter:blur(24px) saturate(1.5); box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); padding:22px 22px 18px; text-align:center; color:#fff; } #hpQuitModule .hp-quit-title{ font-size:17px; font-weight:700; } #hpQuitModule .hp-quit-sub{ font-size:13px; opacity:.65; margin-top:6px; } #hpQuitModule .hp-quit-row{ display:flex; gap:10px; margin-top:18px; } #hpQuitModule .hp-quit-row button{ flex:1; font:inherit; font-size:14px; font-weight:600; cursor:pointer; border-radius:999px; padding:10px 0; } #hpQuitModule .hp-quit-yes{ border:0; background:linear-gradient(135deg, rgba(124,58,237,.88), rgba(37,99,235,.88)); color:#fff; } #hpQuitModule .hp-quit-no{ border:1px solid #212121; background:rgba(255,255,255,.08); color:#fff; }';
+  hpQuitStyle.textContent = '#hpQuitModule .hp-quit-card{ width:min(340px, 86vw); border-radius:18px; border:1px solid rgba(255,255,255,.13); background:rgba(18,18,28,.72); backdrop-filter:blur(24px) saturate(1.5); -webkit-backdrop-filter:blur(24px) saturate(1.5); box-shadow:0 24px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14); padding:22px 22px 18px; text-align:center; color:#fff; } #hpQuitModule .hp-quit-title{ font-size:17px; font-weight:700; } #hpQuitModule .hp-quit-sub{ font-size:13px; opacity:.65; margin-top:6px; } #hpQuitModule .hp-quit-row{ display:flex; gap:10px; margin-top:18px; } #hpQuitModule .hp-quit-row button{ flex:1; font:inherit; font-size:14px; font-weight:600; cursor:pointer; border-radius:999px; padding:10px 0; } #hpQuitModule .hp-quit-yes{ border:0; background:linear-gradient(135deg, rgba(124,58,237,.88), rgba(37,99,235,.88)); color:#fff; } #hpQuitModule .hp-quit-no{ border:1px solid #212121; background:rgba(255,255,255,.08); color:#fff; }';
   document.head.appendChild(hpQuitStyle);
   /* while a game or a fullscreen app covers the home, the home
      layers are not painted at all: if the frame's layer drops for
@@ -5057,7 +5057,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
   padding:16px; border-radius:20px;
   background:rgba(255,255,255,.08);
   -webkit-backdrop-filter:blur(20px) saturate(1.4); backdrop-filter:blur(20px) saturate(1.4);
-  border:1px solid #212121;
+  border:1px solid rgba(255,255,255,.13);
   box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
   color:#fff; font-size:14px; letter-spacing:1px;
 }
@@ -7926,7 +7926,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1451</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1452</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
