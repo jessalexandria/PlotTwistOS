@@ -7926,7 +7926,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1454</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1455</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -10139,7 +10139,9 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   // sound on load, and the same shared state drives mute/unmute
   // everywhere (volume lives in window.__siteVolume, 0-100)
   window.__siteMuted = false;
-  window.__siteVolume = 100;
+  /* the clock module volume: 100 by default, otherwise the
+     last value it was set to, kept across restarts */
+  window.__siteVolume = (function(){ try { var v = parseInt(localStorage.getItem('totlClockVolume'), 10); return isNaN(v) ? 100 : Math.max(0, Math.min(100, v)); } catch(e){ return 100; } })();
   window.__siteAudioEls = window.__siteAudioEls || [];
   function apply(){
     var m = !!window.__siteMuted;
@@ -10234,6 +10236,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
 (function(){
   window.totlSetSiteVolume = function(v){
     v = Math.max(0, Math.min(100, Math.round(+v || 0)));
+    try { localStorage.setItem('totlClockVolume', String(v)); } catch(e){}
     /* in PlotTwistOS the meter is the computer's volume, so
        cross origin windows and every other sound follow it;
        the pages themselves stay at full so it never doubles */
@@ -10379,9 +10382,20 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     volRange.value = window.__siteVolume != null ? window.__siteVolume : 100;
     volRange.addEventListener('input', function(){ window.totlSetSiteVolume(volRange.value); });
     if (location.protocol === 'plot-twist:'){
-      fetch('/__system-volume').then(function(r){ return r.json(); }).then(function(d){
-        if (d && d.volume != null) volRange.value = d.volume;
-      }).catch(function(){});
+      /* a value the module was set to before wins over the
+         machine's current volume, so the module reopens
+         where she left it; never set, the machine's own
+         volume shows and nothing is forced */
+      var savedVol = NaN;
+      try { savedVol = parseInt(localStorage.getItem('totlClockVolume'), 10); } catch(e){}
+      if (!isNaN(savedVol)){
+        volRange.value = savedVol;
+        fetch('/__system-volume?v=' + savedVol, { method: 'POST' }).catch(function(){});
+      } else {
+        fetch('/__system-volume').then(function(r){ return r.json(); }).then(function(d){
+          if (d && d.volume != null) volRange.value = d.volume;
+        }).catch(function(){});
+      }
     }
   }
   var dtEl = document.querySelector('.sh-datetime');
