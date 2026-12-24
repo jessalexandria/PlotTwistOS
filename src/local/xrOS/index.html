@@ -7934,7 +7934,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1457</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1458</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18911,7 +18911,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         }
         b.__fn = e.fn;
         b.__win = e.win || null;
-        b.title = e.title;
+        /* no title attribute on dock icons: the webview's
+           own hover tooltip is disabled (her word
+           2026-12-24). the name still reaches the custom
+           popup module through the img's ttitle, which is
+           set just below */
+        b.removeAttribute('title');
         var isFront = !!e.win && (e.win.__joinFront !== undefined ? e.win.__joinFront : wiFrontOf(e.win) === e.win);
         var wantDot = !!e.win; /* every open app, one dot per stack */
         b.__fresh = 0;
