@@ -7968,7 +7968,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1474</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1475</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19075,7 +19075,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             var dlR = window.__dockLayer ? window.__dockLayer.getBoundingClientRect().left : 0;
             pbLeft = Math.round(liveBtns[liveBtns.length - 1].getBoundingClientRect().right - dlR) + 8 + wiHoverExtra;
           }
-        } else pbLeft = 413.25 + wiHoverExtra;
+        } else if (!window.__wiModeSlide) pbLeft = 413.25 + wiHoverExtra;
+        /* mid-slide with the row momentarily empty the
+           plus keeps its last anchor instead of jumping
+           to the empty-row spot and gliding back right:
+           that read as the plus sliding left to right
+           when it should come in right to left */
         if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
@@ -19168,6 +19173,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       document.body.classList.toggle('wi-right-mode', right);
       document.body.classList.toggle('wi-xros', right);
       shWinIcons.classList.toggle('wi-right', right);
+      /* the slide anchor is set before the first refresh
+         of the flip, so no refresh ever anchors the plus
+         to a mid-flip state */
+      window.__wiModeSlide = { left: right ? Math.max(16, innerWidth - 16.5 - wiRowWidth()) : 425.25 };
+      clearTimeout(wiSetMode.msT);
+      wiSetMode.msT = setTimeout(function(){ window.__wiModeSlide = null; if (window.__refreshWinIcons) window.__refreshWinIcons(); }, 680);
       refreshWinIcons();
       wiPlace();
       /* on the way back the plus waits until the
@@ -19185,12 +19196,8 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          same trip as the icons, anchored to their landing
          spot (see refreshWinIcons), visible the whole way,
          in one fluid motion (her word 2026-12-24) */
-      window.__wiModeSlide = { left: right ? Math.max(16, innerWidth - 16.5 - wiRowWidth()) : 425.25 };
-      clearTimeout(wiSetMode.msT);
-      wiSetMode.msT = setTimeout(function(){ window.__wiModeSlide = null; if (window.__refreshWinIcons) window.__refreshWinIcons(); }, 680);
       var pb3 = document.getElementById('shPlusBtn');
       if (pb3) pb3.classList.remove('plus-wait');
-      refreshWinIcons();
     }
     new MutationObserver(function(){ wiSetMode(wiXrosOpen()); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     addEventListener('resize', wiPlace);
