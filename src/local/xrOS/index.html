@@ -3789,7 +3789,7 @@ body.os-shell.ps-game.ps-minimized #shAvatar{ animation:shGameRing 2.4s ease-in-
 body.os-shell.ps-game.ps-minimized .sh-nav,
 body.os-shell.ps-game.ps-minimized .sh-searchwrap,
 body.os-shell.ps-game.ps-minimized #shWinIcons,
-body.os-shell.ps-game.ps-minimized #shPlusBtn{ transform:translateX(1px); }
+body.os-shell.ps-game.ps-minimized #shPlusBtn{ transform:translateX(1px) !important; }
 /* thinner band, less glow, and the whole outline
    breathes, band included, not just the glow
    (her word 2026-12-24) */
@@ -7968,7 +7968,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1470</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1471</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19063,7 +19063,15 @@ document.getElementById('xrBtn').addEventListener('click', function(){
            the plus where it was */
         var pbLeft = refreshWinIcons.pbLast || 412.75;
         if (liveBtns.length){
-          if (!window.__wiDrag){
+          if (window.__wiModeSlide){
+            /* the icons are sliding between their desktop
+               and xrOS spots: anchoring the plus to their
+               live edge makes it chase a moving target in
+               steps. anchor it to where the last icon will
+               land instead, so the plus makes the whole
+               trip in one glide alongside them */
+            pbLeft = Math.round(window.__wiModeSlide.left + wiRowWidth() * .96) + 8 + wiHoverExtra;
+          } else if (!window.__wiDrag){
             var dlR = window.__dockLayer ? window.__dockLayer.getBoundingClientRect().left : 0;
             pbLeft = Math.round(liveBtns[liveBtns.length - 1].getBoundingClientRect().right - dlR) + 8 + wiHoverExtra;
           }
@@ -19171,15 +19179,18 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       } else {
         document.body.classList.remove('dock-right-wait');
       }
-      var pb2 = document.getElementById('shPlusBtn');
-      if (pb2){
-        clearTimeout(wiSetMode.pbT);
-        pb2.classList.remove('plus-wait');
-        if (!right && shWinIcons.children.length){
-          pb2.classList.add('plus-wait');
-          wiSetMode.pbT = setTimeout(function(){ pb2.classList.remove('plus-wait'); }, 150);
-        }
-      }
+      /* no plus-wait anymore: the plus used to be held
+         back and then released mid-slide, which read as a
+         delay and two split movements. it now rides the
+         same trip as the icons, anchored to their landing
+         spot (see refreshWinIcons), visible the whole way,
+         in one fluid motion (her word 2026-12-24) */
+      window.__wiModeSlide = { left: right ? Math.max(16, innerWidth - 17 - wiRowWidth()) : 424.75 };
+      clearTimeout(wiSetMode.msT);
+      wiSetMode.msT = setTimeout(function(){ window.__wiModeSlide = null; if (window.__refreshWinIcons) window.__refreshWinIcons(); }, 680);
+      var pb3 = document.getElementById('shPlusBtn');
+      if (pb3) pb3.classList.remove('plus-wait');
+      refreshWinIcons();
     }
     new MutationObserver(function(){ wiSetMode(wiXrosOpen()); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     addEventListener('resize', wiPlace);
