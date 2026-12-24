@@ -3357,7 +3357,7 @@ body.os-shell.xros-full-open:not(.win-full) .sh-nav{ opacity:0; visibility:hidde
 #shWinIcons{ position:absolute; left:425.25px; bottom:16px; z-index:2147483002; display:flex; align-items:center; gap:9px; transition:transform .45s ease, opacity .3s ease, visibility .3s ease; }
 /* the plus sits right of the search bar and slides right as
    window icons join the dock, always ending up on their right */
-#shPlusBtn{ position:absolute; left:413.25px; bottom:29px; z-index:2147483002; width:18px; height:18px; border-radius:0; border:0; background:none; color:rgba(255,255,255,.85); font-size:11px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .45s ease, opacity .3s ease, visibility .3s, transform .45s ease, filter .25s ease; }
+#shPlusBtn{ position:absolute; left:413.25px; bottom:29px; z-index:2147483002; width:18px; height:18px; border-radius:0; border:0; background:none; color:rgba(255,255,255,.85); font-size:11px; font-weight:100; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0; transition:left .6s cubic-bezier(.45,.05,.25,1), opacity .3s ease, visibility .3s, transform .45s ease, filter .25s ease; }
 .sh-win-ic{ width:44px; min-width:0; height:44px; border-radius:10px; border:0; background:none; padding:5px; cursor:pointer; transition:filter .15s ease, opacity .45s ease, width .45s ease, padding .45s ease, margin .45s ease, transform .45s ease, visibility .3s, background .25s ease, box-shadow .25s ease; }
 .sh-win-ic[data-wi="pin:apps"]:hover{ filter:brightness(.7); }
 #shPlusBtn:hover{ filter:brightness(.45); }
@@ -7968,7 +7968,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1476</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1477</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19075,7 +19075,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
             if (window.__wiModeSlide.pb != null) pbLeft = window.__wiModeSlide.pb;
           } else if (!window.__wiDrag){
             var dlR = window.__dockLayer ? window.__dockLayer.getBoundingClientRect().left : 0;
-            pbLeft = Math.round(liveBtns[liveBtns.length - 1].getBoundingClientRect().right - dlR) + 8 + wiHoverExtra;
+            pbLeft = Math.round(liveBtns[liveBtns.length - 1].getBoundingClientRect().right - dlR) + 8 + (window.__wiModeSlide ? window.__wiModeSlide.extra : wiHoverExtra);
           }
         } else if (!window.__wiModeSlide) pbLeft = 413.25 + wiHoverExtra;
         /* mid-slide with the row momentarily empty the
@@ -19182,7 +19182,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          that recorded spot is the target, no measuring
          anything mid-flip */
       if (right) wiSetMode.pbDesktop = refreshWinIcons.pbLast;
-      window.__wiModeSlide = { pb: right ? null : (wiSetMode.pbDesktop != null ? wiSetMode.pbDesktop : null) };
+      /* the hover stack extra is frozen for the trip: the
+         icons gliding under the pointer can fire the stack
+         spread mid-glide and drag the plus back right at
+         the end of its run, which reads as the plus
+         sliding left to right (her report 2026-12-24) */
+      window.__wiModeSlide = { pb: right ? null : (wiSetMode.pbDesktop != null ? wiSetMode.pbDesktop : null), extra: wiHoverExtra };
       clearTimeout(wiSetMode.msT);
       wiSetMode.msT = setTimeout(function(){ window.__wiModeSlide = null; if (window.__refreshWinIcons) window.__refreshWinIcons(); }, 680);
       refreshWinIcons();
