@@ -3172,7 +3172,13 @@ html body.os-shell.ps-avatars #shellBar{ transform:translateY(100%) !important; 
 body.ps-avatars #shVolPop, body.ps-avatars #shDatePop, body.ps-avatars #shSessPop{ display:none !important; }
 #shVolPop{ width:200px; }
 #shVolPop input[type=range]{ width:100%; accent-color:#c084fc; }
-#shDatePop{ width:300px; padding-bottom:20px; }
+/* the clock module is three sections side by side,
+   each one the size of the lifestyle wallet popup
+   module (288x200, the appsPop box), so the whole
+   module lands at three modules wide (her word
+   2026-12-24) */
+#shDatePop{ width:auto; display:flex; gap:12px; padding:14px 16px; }
+#shDatePop .sh-pop-sec{ width:288px; height:200px; flex:none; overflow:hidden; }
 #shDatePop .sh-pop-wx-big{ font-size:32px; font-weight:200; line-height:1.1; margin-top:14px; }
 #shDatePop .sh-pop-wx-sub{ font-size:13px; color:rgba(255,255,255,.75); margin-top:6px; }
 #shSessPop{ width:260px; padding-bottom:22px; }
@@ -3198,7 +3204,7 @@ body.ps-avatars #shVolPop, body.ps-avatars #shDatePop, body.ps-avatars #shSessPo
 #shDatePop .sh-pop-time{ font-size:32px; font-weight:600; }
 #shDatePop .sh-pop-date{ font-size:13px; color:rgba(255,255,255,.75); margin-top:2px; }
 #shDatePop .sh-pop-cal{ margin-top:10px; }
-#shDatePop .sh-pop-ctrls{ display:flex; align-items:center; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid #212121; }
+#shDatePop .sh-pop-ctrls{ display:flex; align-items:center; gap:8px; margin-top:0; padding-top:0; border-top:0; height:100%; }
 #shDatePop .sh-pop-ctrls input[type=range]{ flex:1; min-width:0; accent-color:#c084fc; cursor:pointer; }
 #shDatePop .sh-pop-ctrls #shFsBtn{ margin-left:-5px; }
 #shDatePop .sh-pop-ctrls #shMuteBtn{ width:26px; margin-left:0; }
@@ -5593,7 +5599,7 @@ body.xros-full-open .appwin.has-bar::before{ top:0 !important; }
     <button id="shSessBtn" class="sh-sess-btn" title="desktops"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg></button>
     <div class="sh-datetime" style="cursor:pointer"><span id="shTime">21:49</span><span id="shDate">23/11/2026</span></div>
   </div>
-  <div id="shDatePop"><div class="sh-pop-time" id="shPopTime">--:--</div><div class="sh-pop-date" id="shPopDate"></div><div class="sh-pop-cal" id="shPopCal"></div><div class="sh-pop-wx-big"><span id="shWxPopIcon"></span> <span id="shWxPopTemp"></span></div><div class="sh-pop-wx-sub" id="shWxPopSub"></div><div class="sh-pop-ctrls"><button id="shFsBtn" class="sh-ctrl" title="fullscreen"><svg class="fs-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button><button id="shMuteBtn" class="sh-ctrl" title="mute site sounds" aria-pressed="false"><svg class="mb-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><svg class="mb-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></button><input id="shVolRange" type="range" min="0" max="100" value="100" step="1" aria-label="volume"></div></div>
+  <div id="shDatePop"><div class="sh-pop-sec"><div class="sh-pop-time" id="shPopTime">--:--</div><div class="sh-pop-date" id="shPopDate"></div><div class="sh-pop-cal" id="shPopCal"></div></div><div class="sh-pop-sec"><div class="sh-pop-wx-big"><span id="shWxPopIcon"></span> <span id="shWxPopTemp"></span></div><div class="sh-pop-wx-sub" id="shWxPopSub"></div></div><div class="sh-pop-sec"><div class="sh-pop-ctrls"><button id="shFsBtn" class="sh-ctrl" title="fullscreen"><svg class="fs-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button><button id="shMuteBtn" class="sh-ctrl" title="mute site sounds" aria-pressed="false"><svg class="mb-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><svg class="mb-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg></button><input id="shVolRange" type="range" min="0" max="100" value="100" step="1" aria-label="volume"></div></div></div>
   <div id="shSessPop"><div class="sh-sess-head">TASKBAR SESSIONS</div><div id="shSessList"></div><button class="sh-sess-add" id="shSessAdd">+ New Session</button></div>
   <button class="sh-avatar" id="shAvatar" title="switch profile"><span class="sh-avatar-face"></span><span class="sh-avatar-pc"></span></button>
   <div id="shQuitModule"><div class="sh-qm-card"><div class="sh-qm-title">Are you sure you want to quit?</div><div class="sh-qm-sub">Your game session will end.</div><div class="sh-qm-row"><button id="shQuitYes" type="button">Quit</button><button id="shQuitNo" type="button">Keep playing</button></div></div></div>
@@ -7949,7 +7955,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1466</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1467</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
