@@ -3302,14 +3302,17 @@ body.os-shell .sh-searchwrap{ display:flex; }
   cursor:pointer; }
 /* join server lives on the xrOS page under the 3d
    avatar now, never in the dock */
-/* the join server button hides and unhides by sliding
-   with the rest of the dock, never by fading (her word
-   2026-12-23): the resting state is slid down out of the
-   way with the visibility flip delayed until the slide
-   lands, the shown states slide it back up */
-body.os-shell #shJoinBar{ display:flex; visibility:hidden; transform:translateY(calc(100% + 30px)); transition:transform .45s ease, visibility 0s linear .45s; }
+/* two motions, kept apart (her correction 2026-12-24):
+   xrOS opening and closing fades the join server button
+   in and out, like it always did. the slide belongs to
+   the dock showing and hiding during a game, where it
+   rides down and up with the rest of the dock elements */
+body.os-shell #shJoinBar{ display:flex; opacity:0; visibility:hidden; transition:opacity .3s ease, visibility 0s linear .3s, transform .45s ease; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.ps-game):not(.win-full) #shJoinBar,
-body.os-shell.xros-full-open:not(.win-full) #shJoinBar{ visibility:visible; transform:translateY(0) !important; transition:transform .45s ease, visibility 0s; }
+body.os-shell.xros-full-open:not(.win-full):not(.ps-game) #shJoinBar{ visibility:visible; opacity:1; transform:translateY(0) !important; transition:opacity .3s ease, visibility 0s, transform .45s ease; }
+/* a game up with the dock down: the button slides off
+   with the dock, and slides back when it is summoned */
+body.os-shell.ps-game:not(.ps-minimized):not(.dock-up) #shJoinBar{ transform:translateY(calc(100% + 30px)) !important; }
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) .sh-searchwrap,
 body.os-shell.xros-full-open:not(.win-full) .sh-searchwrap,
 body.os-shell.ps-launched:not(.ps-minimized):not(.ps-home-mini):not(.win-full) .sh-nav,
@@ -3771,7 +3774,7 @@ body.os-shell.ps-game.ps-minimized #shAvatar{ animation:shGameRing 2.4s ease-in-
 /* thinner band, less glow, and the whole outline
    breathes, band included, not just the glow
    (her word 2026-12-24) */
-@keyframes shGameRing{ 0%,100%{ box-shadow:0 0 0 2px rgba(255,255,255,.55), 0 0 10px 2px rgba(255,255,255,.28); } 50%{ box-shadow:0 0 0 3px rgba(255,255,255,.95), 0 0 18px 5px rgba(255,255,255,.45); } }
+@keyframes shGameRing{ 0%,100%{ box-shadow:0 0 0 1.5px rgba(255,255,255,.5), 0 0 14px 3px rgba(255,255,255,.35); } 50%{ box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 0 26px 8px rgba(255,255,255,.6); } }
 body.os-shell.ps-game.dock-up #shAvatar{ pointer-events:auto; transform:translateY(0); }
 #shGameBack{ position:absolute; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:9700; cursor:pointer; padding:0; }
 body.os-shell.ps-game:not(.ps-minimized) #shGameBack{ display:flex; }
@@ -7946,7 +7949,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1462</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1463</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
