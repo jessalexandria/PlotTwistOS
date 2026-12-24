@@ -7926,7 +7926,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1453</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1454</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -18974,7 +18974,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         /* the plus keeps the same 8px gap on its left
            that the dock icons keep between each other */
         pb.style.right = 'auto';
-        var pbLeft = (liveBtns.length ? (439.75 + Math.round(wiRowWidth() * .96)) : 413.75) + wiHoverExtra;
+        /* the old .96 factor only held the 8px gap at one
+           row width and ate it as the row grew: with a lot
+           of pins the plus ended up crowding the last icon.
+           the plus now sits off the last icon's own
+           rendered right edge, plus the same 8px the icons
+           keep between each other, at any icon count. the
+           layer's own rect converts it back to the plus's
+           coordinate space, and a drag in flight leaves
+           the plus where it was */
+        var pbLeft = refreshWinIcons.pbLast || 413.75;
+        if (liveBtns.length){
+          if (!window.__wiDrag){
+            var dlR = window.__dockLayer ? window.__dockLayer.getBoundingClientRect().left : 0;
+            pbLeft = Math.round(liveBtns[liveBtns.length - 1].getBoundingClientRect().right - dlR) + 8 + wiHoverExtra;
+          }
+        } else pbLeft = 413.75 + wiHoverExtra;
         if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
