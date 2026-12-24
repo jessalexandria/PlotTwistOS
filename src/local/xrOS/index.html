@@ -7968,7 +7968,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1478</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1479</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -10605,6 +10605,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   }
   function sessSwitch(id){
     if (id === sessActive){ renderSess(); return; }
+    sessSwitchAt = Date.now();
     var from = sessActive;
     sessDesktops[from] = captureDesktop();
     sessPause(from);
@@ -10693,6 +10694,22 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     var bootDesk = sessDesktops[sessActive];
     setTimeout(function(){ buildDesktop(bootDesk); }, 900);
   }
+  /* the active session's record is kept current while
+     the app runs, so what comes back at startup is what
+     was actually left open: a window closed before
+     quitting used to resurrect at launch because the
+     record was only written on a session switch (her
+     report 2026-12-24). while xrOS is open the windows
+     are parked in the room and the record is left alone,
+     and a switch in flight is never captured over */
+  var sessSwitchAt = 0;
+  var sessSwitchMark = window.__sessSwitchMark = function(){ sessSwitchAt = Date.now(); };
+  setInterval(function(){
+    if (document.body.classList.contains('ps-launched')) return;
+    if (Date.now() - sessSwitchAt < 2000) return;
+    sessDesktops[sessActive] = captureDesktop();
+    sessSave();
+  }, 4000);
 })();
 </script>
 <script>
@@ -19103,7 +19120,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
            to the empty-row spot and gliding back right:
            that read as the plus sliding left to right
            when it should come in right to left */
-        if (!refreshWinIcons.pbPlaced){
+        if (window.__wiModeSlide){
+          /* the mode slide tracker owns the plus: it sets
+             the plus's left every frame from the icons'
+             rendered edge, so refreshes do not write it
+             here at all while a slide runs */
+          refreshWinIcons.pbLast = pbLeft;
+        } else if (!refreshWinIcons.pbPlaced){
           refreshWinIcons.pbPlaced = true;
           refreshWinIcons.pbLast = pbLeft;
           pb.style.transition = 'none';
@@ -19210,6 +19233,30 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       window.__wiModeSlide = { pb: right ? null : (wiSetMode.pbDesktop != null ? wiSetMode.pbDesktop : null), extra: wiHoverExtra };
       clearTimeout(wiSetMode.msT);
       wiSetMode.msT = setTimeout(function(){ window.__wiModeSlide = null; if (window.__refreshWinIcons) window.__refreshWinIcons(); }, 680);
+      /* the plus is tracked to the icons frame by frame
+         for the whole slide: its own transition is off
+         and every frame its left is set from the last
+         icon's rendered right edge, so it moves with the
+         icons in exactly their motion and cannot split,
+         overshoot or drag behind them (her reports
+         2026-12-24, builds 1470 to 1477 all left a step
+         where its own glide diverged from theirs) */
+      cancelAnimationFrame(wiSetMode.pbRaf);
+      var pbT = document.getElementById('shPlusBtn');
+      if (pbT){
+        pbT.style.transition = 'none';
+        var pbStep = function(){
+          if (!window.__wiModeSlide){ pbT.style.transition = ''; if (window.__refreshWinIcons) window.__refreshWinIcons(); return; }
+          var bs = shWinIcons.querySelectorAll('.sh-win-ic');
+          var lb2 = bs[bs.length - 1];
+          if (lb2){
+            var dlR3 = window.__dockLayer ? window.__dockLayer.getBoundingClientRect().left : 0;
+            pbT.style.left = (Math.round(lb2.getBoundingClientRect().right - dlR3) + 8 + wiHoverExtra) + 'px';
+          }
+          wiSetMode.pbRaf = requestAnimationFrame(pbStep);
+        };
+        wiSetMode.pbRaf = requestAnimationFrame(pbStep);
+      }
       refreshWinIcons();
       wiPlace();
       /* on the way back the plus waits until the
