@@ -3781,6 +3781,15 @@ body.os-shell.ps-game:not(.ps-minimized) #shAvatar{ pointer-events:none; transfo
    anything, so the mini state never rings (her word
    2026-12-23, supersedes the purple ring of 1449) */
 body.os-shell.ps-game.ps-minimized #shAvatar{ animation:shGameRing 2.4s ease-in-out infinite; }
+/* while the ring is on, the rest of the dock makes a
+   little room for it: back and forward, the search
+   bar, the app icons and the plus all sit 1px further
+   right, and glide back when it goes (her word
+   2026-12-24) */
+body.os-shell.ps-game.ps-minimized .sh-nav,
+body.os-shell.ps-game.ps-minimized .sh-searchwrap,
+body.os-shell.ps-game.ps-minimized #shWinIcons,
+body.os-shell.ps-game.ps-minimized #shPlusBtn{ transform:translateX(1px); }
 /* thinner band, less glow, and the whole outline
    breathes, band included, not just the glow
    (her word 2026-12-24) */
@@ -7959,7 +7968,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1469</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1470</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19168,7 +19177,7 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         pb2.classList.remove('plus-wait');
         if (!right && shWinIcons.children.length){
           pb2.classList.add('plus-wait');
-          wiSetMode.pbT = setTimeout(function(){ pb2.classList.remove('plus-wait'); }, 450);
+          wiSetMode.pbT = setTimeout(function(){ pb2.classList.remove('plus-wait'); }, 150);
         }
       }
     }
