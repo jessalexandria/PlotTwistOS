@@ -3774,7 +3774,7 @@ body.os-shell.ps-game.ps-minimized #shAvatar{ animation:shGameRing 2.4s ease-in-
 /* thinner band, less glow, and the whole outline
    breathes, band included, not just the glow
    (her word 2026-12-24) */
-@keyframes shGameRing{ 0%,100%{ box-shadow:0 0 0 1.5px rgba(255,255,255,.5), 0 0 14px 3px rgba(255,255,255,.35); } 50%{ box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 0 26px 8px rgba(255,255,255,.6); } }
+@keyframes shGameRing{ 0%,100%{ box-shadow:0 0 0 1.5px rgba(255,255,255,.45), 0 0 12px 2px rgba(255,255,255,.3); } 50%{ box-shadow:0 0 0 2.5px rgba(255,255,255,.95), 0 0 22px 6px rgba(255,255,255,.5); } }
 body.os-shell.ps-game.dock-up #shAvatar{ pointer-events:auto; transform:translateY(0); }
 #shGameBack{ position:absolute; top:16px; left:16px; width:50px; height:50px; border-radius:50%; border:1px solid rgba(255,255,255,.13); background:rgba(20,20,30,.35); backdrop-filter:blur(20px) saturate(1.4); -webkit-backdrop-filter:blur(20px) saturate(1.4); box-shadow:0 8px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15); display:none; align-items:center; justify-content:center; z-index:9700; cursor:pointer; padding:0; }
 body.os-shell.ps-game:not(.ps-minimized) #shGameBack{ display:flex; }
@@ -7949,7 +7949,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1465</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1466</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -14424,8 +14424,25 @@ document.getElementById('xrBtn').addEventListener('click', function(){
          geometry: it takes the normal spawn instead of
          staying mini in the corner */
       var savedEls = saved ? saved.geo.map(function(g){ return g.el; }) : [];
-      document.querySelectorAll('.appwin.open:not(.full):not(.dock-min), #romsWindow.open:not(.full):not(.minimized), .roms-clone.open:not(.full):not(.minimized)').forEach(function(w){
-        if (savedEls.indexOf(w) === -1 && window.__placeSpawn) window.__placeSpawn(w, true);
+      document.querySelectorAll('.appwin.open:not(.full), #romsWindow.open:not(.full), .roms-clone.open:not(.full)').forEach(function(w){
+        if (savedEls.indexOf(w) !== -1) return;
+        /* a window born in the room and minimized while
+           the room was up is in no save and used to be
+           skipped here for carrying its minimized class:
+           it still takes the normal spawn geometry now
+           (it stays hidden in the dock), so reopening it
+           after the room closes lands it where a fresh
+           window lands (her word 2026-12-24) */
+        if (window.__placeSpawn) window.__placeSpawn(w, true);
+        /* a shrink still in flight would land its pin
+           (the parked geometry) over the spawn at the
+           end of the animation: sync the pin too */
+        [w.__dockPin, w.__dockAnim && w.__dockAnim.pin].forEach(function(pin){
+          if (!pin) return;
+          pin.left = w.style.left; pin.top = w.style.top;
+          pin.width = w.style.width; pin.height = w.style.height;
+          pin.transform = w.style.transform;
+        });
       });
       if (window.__syncWinShadow) window.__syncWinShadow();
     }
