@@ -3174,11 +3174,15 @@ body.ps-avatars #shVolPop, body.ps-avatars #shDatePop, body.ps-avatars #shSessPo
 #shVolPop input[type=range]{ width:100%; accent-color:#c084fc; }
 /* the clock module is three sections side by side,
    each one the size of the lifestyle wallet popup
-   module (288x200, the appsPop box), so the whole
-   module lands at three modules wide (her word
+   module as it sits by the clock: 83% of the screen
+   height with the width following at the iphone
+   ratio (390/844), same formula popShowSmall uses,
+   thin lines between the sections (her word
    2026-12-24) */
-#shDatePop{ width:auto; display:flex; gap:12px; padding:14px 16px; }
-#shDatePop .sh-pop-sec{ width:288px; height:200px; flex:none; overflow:hidden; }
+#shDatePop{ width:auto; display:flex; gap:0; padding:14px 16px; }
+#shDatePop .sh-pop-sec{ box-sizing:border-box; height:83vh; width:calc(83vh * 390 / 844); flex:none; overflow:hidden; padding:6px 18px; }
+#shDatePop .sh-pop-sec:first-child{ padding-left:2px; }
+#shDatePop .sh-pop-sec + .sh-pop-sec{ border-left:1px solid rgba(255,255,255,.13); }
 #shDatePop .sh-pop-wx-big{ font-size:32px; font-weight:200; line-height:1.1; margin-top:14px; }
 #shDatePop .sh-pop-wx-sub{ font-size:13px; color:rgba(255,255,255,.75); margin-top:6px; }
 #shSessPop{ width:260px; padding-bottom:22px; }
@@ -7955,7 +7959,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1467</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1468</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
