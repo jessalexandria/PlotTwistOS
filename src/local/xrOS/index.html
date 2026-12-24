@@ -7968,7 +7968,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1475</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1476</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -19065,12 +19065,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
         if (liveBtns.length){
           if (window.__wiModeSlide){
             /* the icons are sliding between their desktop
-               and xrOS spots: anchoring the plus to their
-               live edge makes it chase a moving target in
-               steps. anchor it to where the last icon will
-               land instead, so the plus makes the whole
-               trip in one glide alongside them */
-            pbLeft = Math.round(window.__wiModeSlide.left + wiRowWidth() * .96) + 8 + wiHoverExtra;
+               and xrOS spots. the plus rides to the anchor
+               recorded for this trip (its exact desktop
+               spot, captured on the way in): measuring the
+               row mid-flip read a wrong width, landed the
+               plus short of its spot, and the settle
+               afterwards dragged it back right, which read
+               as the plus sliding left to right */
+            if (window.__wiModeSlide.pb != null) pbLeft = window.__wiModeSlide.pb;
           } else if (!window.__wiDrag){
             var dlR = window.__dockLayer ? window.__dockLayer.getBoundingClientRect().left : 0;
             pbLeft = Math.round(liveBtns[liveBtns.length - 1].getBoundingClientRect().right - dlR) + 8 + wiHoverExtra;
@@ -19175,8 +19177,12 @@ document.getElementById('xrBtn').addEventListener('click', function(){
       shWinIcons.classList.toggle('wi-right', right);
       /* the slide anchor is set before the first refresh
          of the flip, so no refresh ever anchors the plus
-         to a mid-flip state */
-      window.__wiModeSlide = { left: right ? Math.max(16, innerWidth - 16.5 - wiRowWidth()) : 425.25 };
+         to a mid-flip state. on the way in, the plus's
+         exact desktop spot is recorded; on the way back
+         that recorded spot is the target, no measuring
+         anything mid-flip */
+      if (right) wiSetMode.pbDesktop = refreshWinIcons.pbLast;
+      window.__wiModeSlide = { pb: right ? null : (wiSetMode.pbDesktop != null ? wiSetMode.pbDesktop : null) };
       clearTimeout(wiSetMode.msT);
       wiSetMode.msT = setTimeout(function(){ window.__wiModeSlide = null; if (window.__refreshWinIcons) window.__refreshWinIcons(); }, 680);
       refreshWinIcons();
