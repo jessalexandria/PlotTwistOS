@@ -7968,7 +7968,7 @@ if (window.__placeChessPanel) window.__placeChessPanel();
     <div class="as-header">
       <div class="as-title"><span class="as-gradient">AVATAR</span></div>
       <input type="text" id="asSearch" placeholder="search avatars..." />
-      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1480</span>
+      <span id="buildStamp" style="font-size:10px; color:rgba(255,255,255,.35); white-space:nowrap;">build 1119-1481</span>
       <button class="as-close" id="asClose">✕</button>
     </div>
     <div class="as-themes">
@@ -10688,13 +10688,13 @@ document.getElementById('xrBtn').addEventListener('click', function(){
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape') sessPop.classList.remove('show'); });
   }
   renderSess();
-  /* a reload returns to the active session's desktop:
-     its windows are rebuilt from their saved records
-     once the shell has settled */
-  if (sessDesktops[sessActive] && sessDesktops[sessActive].windows && sessDesktops[sessActive].windows.length){
-    var bootDesk = sessDesktops[sessActive];
-    setTimeout(function(){ buildDesktop(bootDesk); }, 900);
-  }
+  /* a session's windows are rebuilt when she switches
+     into that session, never at startup: the boot restore
+     kept resurrecting a window she had not opened (hers
+     was spotify, someone else's the dashboard) and it
+     then parked into xrOS with her, a random window in
+     the room that should not be there (her reports
+     2026-12-24 and 2026-12-26) */
   /* the active session's record is kept current while
      the app runs, so what comes back at startup is what
      was actually left open: a window closed before
@@ -10706,7 +10706,14 @@ document.getElementById('xrBtn').addEventListener('click', function(){
   var sessSwitchAt = 0;
   var sessSwitchMark = window.__sessSwitchMark = function(){ sessSwitchAt = Date.now(); };
   setInterval(function(){
+    /* never capture a parked or moving desktop: while
+       the room is up or opening or closing, the windows
+       are minis in the room or mid-flight, and a record
+       taken then restores them as a phantom window
+       parked in the corner at the wrong size */
     if (document.body.classList.contains('ps-launched')) return;
+    if (document.body.classList.contains('xros-closing')) return;
+    if (document.body.classList.contains('xros-fluid')) return;
     if (Date.now() - sessSwitchAt < 2000) return;
     sessDesktops[sessActive] = captureDesktop();
     sessSave();
